@@ -1,0 +1,826 @@
+@page "/graph"
+@implements IAsyncDisposable
+@inject WorkspaceStateService Workspace
+@inject IJSRuntime JS
+@inject NavigationManager Nav
+
+<PageTitle>Graph - ReqPipeline V2</PageTitle>
+
+<div class="graph-page">
+    <!-- Compact 1-Row Toolbar -->
+    <div class="graph-toolbar v2-card">
+        <div class="graph-toolbar-left">
+            <span class="graph-toolbar-title">
+                <UiIcon Name="git-branch" Size="15" />
+                <span>ナレッジグラフ</span>
+            </span>
+
+            <div class="graph-layer-toggles" role="group" aria-label="表示レイヤー切替">
+                <label class="graph-toggle-pill @(_includeAtomic ? "active" : "")">
+                    <input type="checkbox" checked="@_includeAtomic" @onchange="OnToggleAtomic" />
+                    <span>子要求 (Atomic)</span>
+                </label>
+                <label class="graph-toggle-pill @(_includeGlossary ? "active" : "")">
+                    <input type="checkbox" checked="@_includeGlossary" @onchange="OnToggleGlossary" />
+                    <span>語彙 (Glossary)</span>
+                </label>
+                <label class="graph-toggle-pill @(_includeLateralImpact ? "active" : "")">
+                    <input type="checkbox" checked="@_includeLateralImpact" @onchange="OnToggleLateralImpact" />
+                    <span>横飛び火 (Impact)</span>
+                </label>
+                <label class="graph-toggle-pill @(_includeVerification ? "active" : "")">
+                    <input type="checkbox" checked="@_includeVerification" @onchange="OnToggleVerification" />
+                    <span>E2E / テスト</span>
+                </label>
+            </div>
+        </div>
+
+        <div class="graph-toolbar-right">
+            <div class="graph-legend" aria-label="ハイライト凡例">
+                <span class="graph-legend-item">
+                    <span class="graph-legend-line graph-legend-up"></span>
+                    <span>上流</span>
+                </span>
+                <span class="graph-legend-item">
+                    <span class="graph-legend-line graph-legend-down"></span>
+                    <span>下流</span>
+                </span>
+                <span class="graph-legend-item">
+                    <span class="graph-legend-line graph-legend-lateral"></span>
+                    <span>飛び火</span>
+                </span>
+            </div>
+
+            <div class="graph-toolbar-actions">
+                <button type="button"
+                        class="v2-btn v2-btn-sm v2-btn-outline"
+                        disabled="@(_graph.Nodes.Count == 0)"
+                        @onclick="FitGraphAsync">
+                    <UiIcon Name="compass" Size="13" />
+                    <span>全体表示 (Fit)</span>
+                </button>
+                <button type="button"
+                        class="v2-btn v2-btn-sm v2-btn-outline"
+                        disabled="@(string.IsNullOrEmpty(_selectedNodeId))"
+                        @onclick="ClearSelectionAsync">
+                    <UiIcon Name="x" Size="13" />
+                    <span>選択解除</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    @if (_graph.Nodes.Count == 0)
+    {
+        <div class="v2-card graph-empty-card">
+            <EmptyState Icon="git-branch"
+                        Title="まだグラフ化する要素がありません"
+                        Description="Workbench で理由（Rationale）・要求・達成基準（AC）を定義するか、Glossary に状態・語彙を登録すると、上流・下流・横飛び火の依存グラフが自動構築されます。">
+                <Actions>
+                    <a class="v2-btn v2-btn-primary" href="/">
+                        <UiIcon Name="layers" Size="14" />
+                        <span>Workbench を開く</span>
+                    </a>
+                    <a class="v2-btn v2-btn-outline" href="/glossary">
+                        <UiIcon Name="book-open" Size="14" />
+                        <span>Glossary を開く</span>
+                    </a>
+                </Actions>
+            </EmptyState>
+        </div>
+    }
+    else
+    {
+        <div class="graph-workspace">
+            <!-- Left Pane: Cytoscape.js Canvas (~70-72%) -->
+            <div class="graph-canvas-card v2-card">
+                @if (!string.IsNullOrWhiteSpace(_jsErrorMessage))
+                {
+                    <div class="graph-fallback-banner" role="alert">
+                        <UiIcon Name="alert-triangle" Size="18" />
+                        <div>
+                            <div class="graph-fallback-title">グラフ描画エラー</div>
+                            <div class="graph-fallback-text">@_jsErrorMessage</div>
+                        </div>
+                    </div>
+                }
+                <div id="@CanvasContainerId" class="graph-canvas" aria-label="ナレッジグラフキャンバス"></div>
+            </div>
+
+            <!-- Right Pane: Inspector (~28-30%, 340px) -->
+            <aside class="graph-inspector v2-card" aria-label="ノードインスペクタ">
+                @{
+                    var selectedNode = GetSelectedNode();
+                }
+
+                @if (selectedNode is null)
+                {
+                    <!-- Unselected Overview -->
+                    <div class="inspector-section">
+                        <div class="inspector-eyebrow">GRAPH OVERVIEW</div>
+                        <h5 class="inspector-title">@Workspace.Document.Title</h5>
+                        <p class="inspector-guide">
+                            <UiIcon Name="info" Size="14" />
+                            <span>ノードをクリックすると上流・下流・飛び火を表示します。語彙（ひし形）をクリックすると影響先の要求・AC まで一気通貫で強調表示されます。</span>
+                        </p>
+                    </div>
+
+                    <div class="inspector-stats-grid">
+                        <div class="inspector-stat-box">
+                            <div class="inspector-stat-label">AC 数</div>
+                            <div class="inspector-stat-value">@_acCount</div>
+                        </div>
+                        <div class="inspector-stat-box">
+                            <div class="inspector-stat-label">要求数</div>
+                            <div class="inspector-stat-value">@_reqCount</div>
+                        </div>
+                        <div class="inspector-stat-box inspector-stat-warn">
+                            <div class="inspector-stat-label">飛び火ペア</div>
+                            <div class="inspector-stat-value">@_lateralPairCount</div>
+                        </div>
+                    </div>
+
+                    <div class="inspector-section">
+                        <div class="inspector-section-header">
+                            <span>@(_acNodes.Count > 0 ? "AC クイックピボット" : "親要求クイックピボット")</span>
+                            <span class="v2-mono-id">@(_acNodes.Count > 0 ? _acNodes.Count : _compositeNodes.Count)</span>
+                        </div>
+
+                        @{
+                            var pivotTargets = _acNodes.Count > 0 ? _acNodes : _compositeNodes;
+                        }
+                        @if (pivotTargets.Count == 0)
+                        {
+                            <p class="inspector-muted-note">ピボット対象のノードがありません。</p>
+                        }
+                        else
+                        {
+                            <div class="inspector-pivot-list">
+                                @foreach (var target in pivotTargets)
+                                {
+                                    <button type="button"
+                                            class="inspector-pivot-item"
+                                            @onclick="() => PivotToNodeAsync(target.Id)">
+                                        <span class="inspector-pivot-head">
+                                            <span class="v2-mono-id">@target.Id</span>
+                                            <UiIcon Name="arrow-right" Size="12" />
+                                        </span>
+                                        <span class="inspector-pivot-title">@target.FullTitle</span>
+                                    </button>
+                                }
+                            </div>
+                        }
+                    </div>
+                }
+                else
+                {
+                    <!-- Selected Node Inspector -->
+                    var summary = ComputeInspectorSummary(selectedNode);
+
+                    <div class="inspector-section">
+                        <div class="inspector-node-meta">
+                            <span class="graph-kind-badge @GetKindBadgeClass(selectedNode.Kind)">@GetKindDisplayLabel(selectedNode.Kind)</span>
+                            <span class="v2-mono-id">@selectedNode.Id</span>
+                            @if (!string.IsNullOrWhiteSpace(selectedNode.SubKind))
+                            {
+                                <span class="inspector-subkind-chip">@selectedNode.SubKind</span>
+                            }
+                        </div>
+                        <h5 class="inspector-title">@selectedNode.FullTitle</h5>
+                        @if (!string.IsNullOrWhiteSpace(selectedNode.Description))
+                        {
+                            <p class="inspector-desc">@selectedNode.Description</p>
+                        }
+                    </div>
+
+                    <!-- 3-Count Impact Summary Cards -->
+                    <div class="inspector-impact-grid">
+                        <div class="inspector-impact-card impact-up">
+                            <div class="inspector-impact-label">上流</div>
+                            <div class="inspector-impact-count">@summary.UpstreamNodes.Count<span>件</span></div>
+                        </div>
+                        <div class="inspector-impact-card impact-down">
+                            <div class="inspector-impact-label">下流</div>
+                            <div class="inspector-impact-count">@summary.DownstreamNodes.Count<span>件</span></div>
+                        </div>
+                        <div class="inspector-impact-card impact-lateral">
+                            <div class="inspector-impact-label">飛び火 AC</div>
+                            <div class="inspector-impact-count">@summary.LateralLinks.Count<span>件</span></div>
+                        </div>
+                    </div>
+
+                    <!-- Lateral Impact Section -->
+                    @if (summary.LateralLinks.Count > 0)
+                    {
+                        <div class="inspector-section">
+                            <div class="inspector-section-header inspector-header-warn">
+                                <span>
+                                    <UiIcon Name="zap" Size="13" />
+                                    <span>横飛び火（共有語彙経由）</span>
+                                </span>
+                                <span class="v2-mono-id">@summary.LateralLinks.Count</span>
+                            </div>
+
+                            <div class="inspector-lateral-list">
+                                @foreach (var link in summary.LateralLinks)
+                                {
+                                    <button type="button"
+                                            class="inspector-lateral-card"
+                                            @onclick="() => PivotToNodeAsync(link.TargetAcId)">
+                                        <div class="inspector-lateral-terms">
+                                            @foreach (var term in link.SharedTerms)
+                                            {
+                                                <span class="inspector-term-chip">@term.DisplayName <small>(@term.ConceptType)</small></span>
+                                            }
+                                            <span class="inspector-lateral-via">経由</span>
+                                        </div>
+                                        <div class="inspector-lateral-target">
+                                            <UiIcon Name="arrow-right" Size="12" />
+                                            <span class="v2-mono-id">@link.TargetAcId</span>
+                                            <span class="inspector-lateral-title">@link.TargetAcTitle</span>
+                                        </div>
+                                    </button>
+                                }
+                            </div>
+                        </div>
+                    }
+
+                    <!-- Direct Upstream / Downstream Related Nodes -->
+                    @if (summary.DirectUpstream.Count > 0)
+                    {
+                        <div class="inspector-section">
+                            <div class="inspector-section-header">
+                                <span>直接の上流ノード</span>
+                                <span class="v2-mono-id">@summary.DirectUpstream.Count</span>
+                            </div>
+                            <div class="inspector-pill-list">
+                                @foreach (var node in summary.DirectUpstream)
+                                {
+                                    <button type="button"
+                                            class="inspector-node-pill pill-up"
+                                            title="@node.FullTitle"
+                                            @onclick="() => PivotToNodeAsync(node.Id)">
+                                        <span class="v2-mono-id">@node.Id</span>
+                                        <span class="inspector-pill-text">@node.FullTitle</span>
+                                    </button>
+                                }
+                            </div>
+                        </div>
+                    }
+
+                    @if (summary.DirectDownstream.Count > 0)
+                    {
+                        <div class="inspector-section">
+                            <div class="inspector-section-header">
+                                <span>直接の下流ノード</span>
+                                <span class="v2-mono-id">@summary.DirectDownstream.Count</span>
+                            </div>
+                            <div class="inspector-pill-list">
+                                @foreach (var node in summary.DirectDownstream)
+                                {
+                                    <button type="button"
+                                            class="inspector-node-pill pill-down"
+                                            title="@node.FullTitle"
+                                            @onclick="() => PivotToNodeAsync(node.Id)">
+                                        <span class="v2-mono-id">@node.Id</span>
+                                        <span class="inspector-pill-text">@node.FullTitle</span>
+                                    </button>
+                                }
+                            </div>
+                        </div>
+                    }
+
+                    <!-- Jump to Editor Button -->
+                    <div class="inspector-footer">
+                        <button type="button"
+                                class="v2-btn v2-btn-primary inspector-jump-btn"
+                                @onclick="() => JumpToNodeEditor(selectedNode)">
+                            <UiIcon Name="external-link" Size="14" />
+                            <span>@GetJumpButtonLabel(selectedNode)</span>
+                        </button>
+                    </div>
+                }
+            </aside>
+        </div>
+    }
+</div>
+
+@code {
+    private const string CanvasContainerId = "reqpipeline-trace-graph-canvas";
+
+    private TraceGraphViewModel _graph = new();
+    private Dictionary<string, TraceGraphNode> _nodeById = new(StringComparer.Ordinal);
+    private List<TraceGraphNode> _acNodes = [];
+    private List<TraceGraphNode> _compositeNodes = [];
+
+    private bool _includeAtomic = true;
+    private bool _includeGlossary = true;
+    private bool _includeLateralImpact = true;
+    private bool _includeVerification = true;
+
+    private int _acCount;
+    private int _reqCount;
+    private int _lateralPairCount;
+
+    private string? _selectedNodeId;
+    private string? _jsErrorMessage;
+    private bool _needsRender = true;
+    private bool _disposed;
+    private DotNetObjectReference<Graph>? _dotNetRef;
+
+    private sealed class JsGraphResult
+    {
+        public bool Ok { get; set; }
+        public string? Error { get; set; }
+    }
+
+    private sealed class InspectorSummary
+    {
+        public List<TraceGraphNode> UpstreamNodes { get; init; } = [];
+        public List<TraceGraphNode> DownstreamNodes { get; init; } = [];
+        public List<TraceGraphNode> DirectUpstream { get; init; } = [];
+        public List<TraceGraphNode> DirectDownstream { get; init; } = [];
+        public List<LateralImpactAcLink> LateralLinks { get; init; } = [];
+    }
+
+    protected override void OnInitialized()
+    {
+        Workspace.OnChange += HandleWorkspaceChanged;
+        RebuildGraph();
+    }
+
+    private void HandleWorkspaceChanged()
+    {
+        if (_disposed)
+        {
+            return;
+        }
+
+        RebuildGraph();
+        _needsRender = true;
+        _ = InvokeAsync(StateHasChanged);
+    }
+
+    private void RebuildGraph()
+    {
+        var options = new TraceGraphBuildOptions
+        {
+            IncludeAtomic = _includeAtomic,
+            IncludeGlossary = _includeGlossary,
+            IncludeLateralImpact = _includeLateralImpact,
+            IncludeVerification = _includeVerification
+        };
+
+        _graph = KnowledgeGraphViewModelBuilder.Build(Workspace.Document, options);
+        _nodeById = _graph.Nodes.ToDictionary(n => n.Id, StringComparer.Ordinal);
+        _acNodes = _graph.Nodes.Where(n => n.Kind == TraceGraphNodeKinds.Ac).ToList();
+        _compositeNodes = _graph.Nodes.Where(n => n.Kind == TraceGraphNodeKinds.Composite).ToList();
+
+        _acCount = Workspace.Document.AchievementCriteria.Count;
+        _reqCount = Workspace.Document.Requirements.Count;
+        _lateralPairCount = _graph.Edges.Count(e => e.Relation == TraceGraphEdgeRelations.LateralImpact);
+
+        if (!string.IsNullOrEmpty(_selectedNodeId) && !_nodeById.ContainsKey(_selectedNodeId))
+        {
+            _selectedNodeId = null;
+        }
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (_disposed || !_needsRender)
+        {
+            return;
+        }
+
+        _needsRender = false;
+        _dotNetRef ??= DotNetObjectReference.Create(this);
+
+        if (_graph.Nodes.Count == 0)
+        {
+            await SafeInvokeVoidAsync("reqPipelineGraph.dispose", CanvasContainerId);
+            return;
+        }
+
+        try
+        {
+            var result = await JS.InvokeAsync<JsGraphResult>(
+                "reqPipelineGraph.render",
+                CanvasContainerId,
+                _graph,
+                _dotNetRef,
+                _selectedNodeId);
+
+            var nextError = (result is not null && !result.Ok) ? result.Error : null;
+            if (!string.Equals(_jsErrorMessage, nextError, StringComparison.Ordinal))
+            {
+                _jsErrorMessage = nextError;
+                StateHasChanged();
+            }
+        }
+        catch (JSDisconnectedException)
+        {
+        }
+        catch (TaskCanceledException)
+        {
+        }
+        catch (Exception ex)
+        {
+            _jsErrorMessage = $"グラフ描画ライブラリの読み込みに失敗しました。ネットワーク接続を確認してください。（{ex.Message}）";
+            StateHasChanged();
+        }
+    }
+
+    [JSInvokable]
+    public Task OnNodeSelected(string? nodeId)
+    {
+        if (_disposed)
+        {
+            return Task.CompletedTask;
+        }
+
+        _selectedNodeId = !string.IsNullOrEmpty(nodeId) && _nodeById.ContainsKey(nodeId)
+            ? nodeId
+            : null;
+
+        StateHasChanged();
+        return Task.CompletedTask;
+    }
+
+    private void OnToggleAtomic(ChangeEventArgs e)
+    {
+        _includeAtomic = ParseCheckbox(e.Value);
+        ApplyFilterChange();
+    }
+
+    private void OnToggleGlossary(ChangeEventArgs e)
+    {
+        _includeGlossary = ParseCheckbox(e.Value);
+        ApplyFilterChange();
+    }
+
+    private void OnToggleLateralImpact(ChangeEventArgs e)
+    {
+        _includeLateralImpact = ParseCheckbox(e.Value);
+        ApplyFilterChange();
+    }
+
+    private void OnToggleVerification(ChangeEventArgs e)
+    {
+        _includeVerification = ParseCheckbox(e.Value);
+        ApplyFilterChange();
+    }
+
+    private static bool ParseCheckbox(object? value) =>
+        value is bool b ? b : string.Equals(value?.ToString(), "true", StringComparison.OrdinalIgnoreCase);
+
+    private void ApplyFilterChange()
+    {
+        RebuildGraph();
+        _needsRender = true;
+    }
+
+    private async Task PivotToNodeAsync(string nodeId)
+    {
+        if (!_nodeById.ContainsKey(nodeId))
+        {
+            return;
+        }
+
+        _selectedNodeId = nodeId;
+        await SafeInvokeVoidAsync("reqPipelineGraph.selectNode", CanvasContainerId, nodeId);
+    }
+
+    private async Task FitGraphAsync()
+    {
+        await SafeInvokeVoidAsync("reqPipelineGraph.fit", CanvasContainerId);
+    }
+
+    private async Task ClearSelectionAsync()
+    {
+        _selectedNodeId = null;
+        await SafeInvokeVoidAsync("reqPipelineGraph.resetSelection", CanvasContainerId);
+    }
+
+    private TraceGraphNode? GetSelectedNode() =>
+        !string.IsNullOrEmpty(_selectedNodeId) && _nodeById.TryGetValue(_selectedNodeId, out var node)
+            ? node
+            : null;
+
+    private InspectorSummary ComputeInspectorSummary(TraceGraphNode selected)
+    {
+        var nonLateralEdges = _graph.Edges
+            .Where(e => e.Relation != TraceGraphEdgeRelations.LateralImpact)
+            .ToList();
+
+        var incomingByTarget = nonLateralEdges
+            .GroupBy(e => e.Target, StringComparer.Ordinal)
+            .ToDictionary(g => g.Key, g => g.ToList(), StringComparer.Ordinal);
+
+        var outgoingBySource = nonLateralEdges
+            .GroupBy(e => e.Source, StringComparer.Ordinal)
+            .ToDictionary(g => g.Key, g => g.ToList(), StringComparer.Ordinal);
+
+        var upstreamIds = new HashSet<string>(StringComparer.Ordinal);
+        var downstreamIds = new HashSet<string>(StringComparer.Ordinal);
+        var directUpIds = new HashSet<string>(StringComparer.Ordinal);
+        var directDownIds = new HashSet<string>(StringComparer.Ordinal);
+        var relevantAcIds = new HashSet<string>(StringComparer.Ordinal);
+
+        if (selected.Kind == TraceGraphNodeKinds.Glossary)
+        {
+            // Glossary special case: UsesTerm (in) -> Atomic/Composite -> Derive (up) -> Composite -> Verify -> AC -> Test -> Journey/TestSummary
+            var reqQueue = new Queue<string>();
+            if (incomingByTarget.TryGetValue(selected.Id, out var usesEdges))
+            {
+                foreach (var edge in usesEdges.Where(e => e.Relation == TraceGraphEdgeRelations.UsesTerm))
+                {
+                    if (downstreamIds.Add(edge.Source))
+                    {
+                        directDownIds.Add(edge.Source);
+                        reqQueue.Enqueue(edge.Source);
+                    }
+                }
+            }
+
+            var composites = new List<string>();
+            while (reqQueue.Count > 0)
+            {
+                var curr = reqQueue.Dequeue();
+                if (_nodeById.TryGetValue(curr, out var currNode) && currNode.Kind == TraceGraphNodeKinds.Composite)
+                {
+                    composites.Add(curr);
+                }
+
+                if (incomingByTarget.TryGetValue(curr, out var inEdges))
+                {
+                    foreach (var edge in inEdges.Where(e => e.Relation == TraceGraphEdgeRelations.Derive))
+                    {
+                        if (downstreamIds.Add(edge.Source))
+                        {
+                            reqQueue.Enqueue(edge.Source);
+                        }
+                    }
+                }
+            }
+
+            var fwdQueue = new Queue<string>(composites);
+            while (fwdQueue.Count > 0)
+            {
+                var curr = fwdQueue.Dequeue();
+                if (outgoingBySource.TryGetValue(curr, out var outEdges))
+                {
+                    foreach (var edge in outEdges.Where(e =>
+                        e.Relation is TraceGraphEdgeRelations.Verify or TraceGraphEdgeRelations.Test))
+                    {
+                        if (downstreamIds.Add(edge.Target))
+                        {
+                            if (_nodeById.TryGetValue(edge.Target, out var nxtNode) && nxtNode.Kind == TraceGraphNodeKinds.Ac)
+                            {
+                                relevantAcIds.Add(edge.Target);
+                            }
+                            fwdQueue.Enqueue(edge.Target);
+                        }
+                    }
+                }
+            }
+        }
+        else
+        {
+            // Upstream BFS
+            var upQueue = new Queue<string>();
+            var upstreamComposites = new List<string>();
+            upQueue.Enqueue(selected.Id);
+
+            if (incomingByTarget.TryGetValue(selected.Id, out var directIn))
+            {
+                foreach (var edge in directIn)
+                {
+                    directUpIds.Add(edge.Source);
+                }
+            }
+
+            while (upQueue.Count > 0)
+            {
+                var curr = upQueue.Dequeue();
+                if (!incomingByTarget.TryGetValue(curr, out var inEdges))
+                {
+                    continue;
+                }
+
+                foreach (var edge in inEdges)
+                {
+                    if (edge.Source == selected.Id || !upstreamIds.Add(edge.Source))
+                    {
+                        continue;
+                    }
+
+                    if (_nodeById.TryGetValue(edge.Source, out var srcNode) && srcNode.Kind == TraceGraphNodeKinds.Composite)
+                    {
+                        upstreamComposites.Add(edge.Source);
+                    }
+                    upQueue.Enqueue(edge.Source);
+                }
+            }
+
+            if (selected.Kind is TraceGraphNodeKinds.Ac or TraceGraphNodeKinds.Journey or TraceGraphNodeKinds.TestSummary)
+            {
+                var deriveQueue = new Queue<string>(upstreamComposites);
+                while (deriveQueue.Count > 0)
+                {
+                    var compId = deriveQueue.Dequeue();
+                    if (!outgoingBySource.TryGetValue(compId, out var outEdges))
+                    {
+                        continue;
+                    }
+
+                    foreach (var edge in outEdges.Where(e => e.Relation == TraceGraphEdgeRelations.Derive))
+                    {
+                        if (edge.Target != selected.Id && upstreamIds.Add(edge.Target))
+                        {
+                            deriveQueue.Enqueue(edge.Target);
+                        }
+                    }
+                }
+            }
+
+            // Downstream BFS
+            var downQueue = new Queue<string>();
+            downQueue.Enqueue(selected.Id);
+            if (selected.Kind == TraceGraphNodeKinds.Ac)
+            {
+                relevantAcIds.Add(selected.Id);
+            }
+
+            if (outgoingBySource.TryGetValue(selected.Id, out var directOut))
+            {
+                foreach (var edge in directOut)
+                {
+                    directDownIds.Add(edge.Target);
+                }
+            }
+
+            while (downQueue.Count > 0)
+            {
+                var curr = downQueue.Dequeue();
+                if (!outgoingBySource.TryGetValue(curr, out var outEdges))
+                {
+                    continue;
+                }
+
+                foreach (var edge in outEdges)
+                {
+                    if (edge.Target == selected.Id || !downstreamIds.Add(edge.Target))
+                    {
+                        continue;
+                    }
+
+                    if (_nodeById.TryGetValue(edge.Target, out var tgtNode) && tgtNode.Kind == TraceGraphNodeKinds.Ac)
+                    {
+                        relevantAcIds.Add(edge.Target);
+                    }
+                    downQueue.Enqueue(edge.Target);
+                }
+            }
+
+            if (selected.Kind is TraceGraphNodeKinds.Atomic or TraceGraphNodeKinds.Prohibit)
+            {
+                foreach (var compId in upstreamComposites)
+                {
+                    if (outgoingBySource.TryGetValue(compId, out var outEdges))
+                    {
+                        foreach (var edge in outEdges.Where(e => e.Relation == TraceGraphEdgeRelations.Verify))
+                        {
+                            relevantAcIds.Add(edge.Target);
+                        }
+                    }
+                }
+            }
+        }
+
+        // Collect LateralImpact links with SharedTermInfo from AcTraceabilityAnalyzer
+        var lateralByTarget = new Dictionary<string, LateralImpactAcLink>(StringComparer.Ordinal);
+        foreach (var acId in relevantAcIds.OrderBy(id => id, StringComparer.Ordinal))
+        {
+            var analysis = AcTraceabilityAnalyzer.Analyze(Workspace.Document, acId);
+            if (!analysis.Found)
+            {
+                continue;
+            }
+
+            foreach (var link in analysis.LateralImpactAcLinks)
+            {
+                if (link.TargetAcId == selected.Id || !_nodeById.ContainsKey(link.TargetAcId))
+                {
+                    continue;
+                }
+
+                lateralByTarget.TryAdd(link.TargetAcId, link);
+            }
+        }
+
+        return new InspectorSummary
+        {
+            UpstreamNodes = ResolveSortedNodes(upstreamIds),
+            DownstreamNodes = ResolveSortedNodes(downstreamIds),
+            DirectUpstream = ResolveSortedNodes(directUpIds),
+            DirectDownstream = ResolveSortedNodes(directDownIds),
+            LateralLinks = lateralByTarget.Values
+                .OrderBy(l => l.TargetAcId, StringComparer.Ordinal)
+                .ToList()
+        };
+    }
+
+    private List<TraceGraphNode> ResolveSortedNodes(IEnumerable<string> ids) =>
+        ids.Where(id => _nodeById.ContainsKey(id))
+           .OrderBy(id => id, StringComparer.Ordinal)
+           .Select(id => _nodeById[id])
+           .ToList();
+
+    private void JumpToNodeEditor(TraceGraphNode node)
+    {
+        switch (node.Kind)
+        {
+            case TraceGraphNodeKinds.Ac:
+                Workspace.SelectAc(node.Id, switchToAcMode: true);
+                break;
+            case TraceGraphNodeKinds.Rationale:
+                Workspace.SetWorkbenchMode("usdm");
+                Workspace.SelectRationale(node.Id);
+                break;
+            case TraceGraphNodeKinds.Composite:
+            case TraceGraphNodeKinds.Atomic:
+            case TraceGraphNodeKinds.Prohibit:
+                Workspace.SetWorkbenchMode("usdm");
+                Workspace.SelectRequirement(node.Id);
+                break;
+            case TraceGraphNodeKinds.Journey:
+                Workspace.SelectJourney(node.Id);
+                break;
+        }
+
+        Nav.NavigateTo(node.TargetRoute);
+    }
+
+    private static string GetJumpButtonLabel(TraceGraphNode node) => node.TargetRoute switch
+    {
+        "/glossary" => "Glossary で編集",
+        "/journey" => "Journey で確認",
+        "/tests" => "Tests で確認",
+        _ => "Workbench で編集"
+    };
+
+    private static string GetKindDisplayLabel(string kind) => kind switch
+    {
+        TraceGraphNodeKinds.Rationale => "Rationale (根拠)",
+        TraceGraphNodeKinds.Composite => "Composite (親要求)",
+        TraceGraphNodeKinds.Atomic => "Atomic (子要求)",
+        TraceGraphNodeKinds.Prohibit => "Prohibit (禁止・安全)",
+        TraceGraphNodeKinds.Ac => "AC (達成基準)",
+        TraceGraphNodeKinds.Glossary => "Glossary (語彙)",
+        TraceGraphNodeKinds.Journey => "Journey (E2E)",
+        TraceGraphNodeKinds.TestSummary => "Test Summary",
+        _ => kind
+    };
+
+    private static string GetKindBadgeClass(string kind) => kind switch
+    {
+        TraceGraphNodeKinds.Rationale => "kind-rationale",
+        TraceGraphNodeKinds.Composite => "kind-composite",
+        TraceGraphNodeKinds.Atomic => "kind-atomic",
+        TraceGraphNodeKinds.Prohibit => "kind-prohibit",
+        TraceGraphNodeKinds.Ac => "kind-ac",
+        TraceGraphNodeKinds.Glossary => "kind-glossary",
+        TraceGraphNodeKinds.Journey => "kind-journey",
+        TraceGraphNodeKinds.TestSummary => "kind-test",
+        _ => "kind-atomic"
+    };
+
+    private async Task SafeInvokeVoidAsync(string identifier, params object?[] args)
+    {
+        try
+        {
+            await JS.InvokeVoidAsync(identifier, args);
+        }
+        catch (JSDisconnectedException)
+        {
+        }
+        catch (TaskCanceledException)
+        {
+        }
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        if (_disposed)
+        {
+            return;
+        }
+
+        _disposed = true;
+        Workspace.OnChange -= HandleWorkspaceChanged;
+        await SafeInvokeVoidAsync("reqPipelineGraph.dispose", CanvasContainerId);
+        _dotNetRef?.Dispose();
+        _dotNetRef = null;
+    }
+}
