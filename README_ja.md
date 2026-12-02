@@ -11,7 +11,7 @@
 
 自然言語の仕様書で見落とされがちな論理矛盾・前提条件の抜け・到達不能状態や行き止まり状態・シナリオの断絶・共有状態変数を介した**横飛び火（Lateral Impact）**をコードを1行も書く前に **100%決定論的** に検知し、単一の正本から **Unit / Component (FSM) / E2E** のテスト仕様を **Gherkin (`.feature`) / CSV（UTF-8 BOM・RFC 4180） / Markdown** の 3 形式、および **SysML 要求図 / SysML v2 テキスト**へ自動出力できます。
 
-![ReqPipeline デモンストレーション](docs/images/demo_v2.gif)
+![ReqPipeline V2.1 デモンストレーション](docs/images/demo_v2_1.gif)
 
 ## 背景と解決したい課題
 

@@ -11,7 +11,7 @@
 
 It catches specification contradictions, missing preconditions, unreachable/dead-end states, broken end-to-end flows, and cross-requirement **Lateral Impact** across shared domain states **100% deterministically**, and automatically derives **Unit / Component (FSM) / E2E** test specifications exported to **Gherkin (`.feature`), CSV (UTF-8 BOM / RFC 4180), and Markdown** — plus **SysML Requirement Diagrams** and **SysML v2** text — before a single line of implementation code is written.
 
-![ReqPipeline DEMO](docs/images/demo_v2.gif)
+![ReqPipeline V2.1 DEMO](docs/images/demo_v2_1.gif)
 
 ## Vision & Motivation
 
