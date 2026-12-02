@@ -86,10 +86,10 @@
     display: inline-flex;
     align-items: center;
     height: 100%;
-    padding: 0 0.62rem;
+    padding: 0 0.54rem;
     color: var(--text-secondary);
     text-decoration: none;
-    font-size: 0.82rem;
+    font-size: 0.81rem;
     font-weight: 500;
     white-space: nowrap;
     border-bottom: 2px solid transparent;
