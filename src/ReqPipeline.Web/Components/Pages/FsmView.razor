@@ -16,18 +16,41 @@
         </div>
 
         <div class="d-flex align-items-center gap-2 flex-wrap">
-            <div class="v2-segment" role="group" aria-label="ラベル表示モード">
+            <!-- 2-mode segmented control: Diagram vs SysML v2 -->
+            <div class="v2-segment" role="tablist" aria-label="FSM 表示モード">
                 <button type="button"
-                        class="v2-segment-item @(_useJapaneseLabels ? "active" : "")"
-                        @onclick="() => SetLabelMode(true)">
-                    日本語ラベル
+                        role="tab"
+                        aria-selected="@(_activeMode == FsmViewMode.Diagram)"
+                        class="v2-segment-item @(_activeMode == FsmViewMode.Diagram ? "active" : "")"
+                        @onclick="() => SetViewMode(FsmViewMode.Diagram)">
+                    <UiIcon Name="git-branch" Size="13" />
+                    <span>状態遷移図</span>
                 </button>
                 <button type="button"
-                        class="v2-segment-item @(!_useJapaneseLabels ? "active" : "")"
-                        @onclick="() => SetLabelMode(false)">
-                    英語正本
+                        role="tab"
+                        aria-selected="@(_activeMode == FsmViewMode.SysmlV2)"
+                        class="v2-segment-item @(_activeMode == FsmViewMode.SysmlV2 ? "active" : "")"
+                        @onclick="() => SetViewMode(FsmViewMode.SysmlV2)">
+                    <UiIcon Name="file-code" Size="13" />
+                    <span>SysML v2 (.sysml)</span>
                 </button>
             </div>
+
+            @if (_activeMode == FsmViewMode.Diagram)
+            {
+                <div class="v2-segment" role="group" aria-label="ラベル表示モード">
+                    <button type="button"
+                            class="v2-segment-item @(_useJapaneseLabels ? "active" : "")"
+                            @onclick="() => SetLabelMode(true)">
+                        日本語ラベル
+                    </button>
+                    <button type="button"
+                            class="v2-segment-item @(!_useJapaneseLabels ? "active" : "")"
+                            @onclick="() => SetLabelMode(false)">
+                        英語正本
+                    </button>
+                </div>
+            }
 
             @if (_selectedModel is not null)
             {
@@ -38,14 +61,29 @@
                         <span>コピーしました</span>
                     </span>
                 }
-                <button type="button" class="v2-btn v2-btn-sm v2-btn-outline" @onclick="CopyMermaid">
-                    <UiIcon Name="copy" Size="13" />
-                    <span>Mermaid コピー</span>
-                </button>
-                <button type="button" class="v2-btn v2-btn-sm v2-btn-primary" @onclick="DownloadMermaid">
-                    <UiIcon Name="download" Size="13" />
-                    <span>.mmd ダウンロード</span>
-                </button>
+
+                @if (_activeMode == FsmViewMode.Diagram)
+                {
+                    <button type="button" class="v2-btn v2-btn-sm v2-btn-outline" @onclick="CopyMermaid">
+                        <UiIcon Name="copy" Size="13" />
+                        <span>Mermaid コピー</span>
+                    </button>
+                    <button type="button" class="v2-btn v2-btn-sm v2-btn-primary" @onclick="DownloadMermaid">
+                        <UiIcon Name="download" Size="13" />
+                        <span>.mmd ダウンロード</span>
+                    </button>
+                }
+                else
+                {
+                    <button type="button" class="v2-btn v2-btn-sm v2-btn-outline" @onclick="CopySysmlV2">
+                        <UiIcon Name="copy" Size="13" />
+                        <span>コピー</span>
+                    </button>
+                    <button type="button" class="v2-btn v2-btn-sm v2-btn-primary" @onclick="DownloadSysmlV2">
+                        <UiIcon Name="download" Size="13" />
+                        <span>.sysml DL</span>
+                    </button>
+                }
             }
         </div>
     </div>
@@ -62,6 +100,17 @@
                 </button>
             </Actions>
         </EmptyState>
+    }
+    else if (_activeMode == FsmViewMode.SysmlV2)
+    {
+        var fsmSysmlCode = SysmlV2Exporter.Export(Workspace.Document, SysmlV2ExportScope.StateMachinesOnly);
+        <div class="v2-card">
+            <div class="d-flex align-items-center justify-content-between mb-2 flex-wrap gap-2">
+                <div class="wb-section-title mb-0">SysML v2 State Machine Definition (state def)</div>
+                <span class="v2-mono-id">@GetFsmSysmlFileName()</span>
+            </div>
+            <SysmlCodeViewer Code="@fsmSysmlCode" />
+        </div>
     }
     else
     {
@@ -253,6 +302,13 @@
 </div>
 
 @code {
+    private enum FsmViewMode
+    {
+        Diagram,
+        SysmlV2
+    }
+
+    private FsmViewMode _activeMode = FsmViewMode.Diagram;
     private List<FsmModel> _models = [];
     private string? _selectedStateTermId;
     private FsmModel? _selectedModel;
@@ -268,7 +324,7 @@
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
-        if (_models.Count == 0 || _selectedModel is null)
+        if (_activeMode != FsmViewMode.Diagram || _models.Count == 0 || _selectedModel is null)
         {
             return;
         }
@@ -279,6 +335,37 @@
             _lastRenderedMermaid = mermaidCode;
             await JS.InvokeVoidAsync("reqPipelineV2.renderMermaid", "fsm-mermaid-container", mermaidCode);
         }
+    }
+
+    private void SetViewMode(FsmViewMode mode)
+    {
+        if (_activeMode == mode)
+        {
+            return;
+        }
+
+        _activeMode = mode;
+        _lastRenderedMermaid = null;
+    }
+
+    private string GetFsmSysmlFileName() =>
+        $"{SysmlV2Exporter.GetSafePackageName(Workspace.Document).ToLowerInvariant()}.fsm.sysml";
+
+    private async Task CopySysmlV2()
+    {
+        var code = SysmlV2Exporter.Export(Workspace.Document, SysmlV2ExportScope.StateMachinesOnly);
+        await JS.InvokeVoidAsync("reqPipelineV2.copyToClipboard", code);
+        _copied = true;
+        StateHasChanged();
+        await Task.Delay(2000);
+        _copied = false;
+        StateHasChanged();
+    }
+
+    private async Task DownloadSysmlV2()
+    {
+        var code = SysmlV2Exporter.Export(Workspace.Document, SysmlV2ExportScope.StateMachinesOnly);
+        await JS.InvokeVoidAsync("reqPipelineV2.downloadTextFile", GetFsmSysmlFileName(), code, "text/plain;charset=utf-8");
     }
 
     private void RebuildModels()
