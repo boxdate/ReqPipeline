@@ -1439,3 +1439,137 @@ hr {
     color: var(--cud-warning-fg);
     box-shadow: inset 3px 0 0 var(--cud-warning-accent);
 }
+
+/* ==========================================================================
+   Phase 2: SysML Requirement Diagram & SysML v2 Code Viewer
+   ========================================================================== */
+
+.v2-sysml-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    background: var(--surface-sidebar);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-md);
+    padding: 0.65rem 0.9rem;
+    margin-bottom: 0.75rem;
+}
+
+.v2-sysml-legend {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 1rem;
+    padding: 0.45rem 0.85rem;
+    background: var(--surface-card);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-sm);
+    font-size: 0.75rem;
+    color: var(--text-secondary);
+    margin-bottom: 0.75rem;
+}
+
+.v2-sysml-legend-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+}
+
+.v2-legend-line-solid {
+    display: inline-block;
+    width: 22px;
+    height: 0;
+    border-top: 2px solid #57534E;
+}
+
+.v2-legend-line-verify {
+    display: inline-block;
+    width: 22px;
+    height: 0;
+    border-top: 2px dashed var(--cud-success-accent);
+}
+
+.v2-legend-line-test {
+    display: inline-block;
+    width: 22px;
+    height: 0;
+    border-top: 2px dashed var(--cud-primary-accent);
+}
+
+.v2-legend-box-prohibit {
+    display: inline-block;
+    width: 14px;
+    height: 12px;
+    background: var(--cud-danger-bg);
+    border: 1.5px solid var(--cud-danger-accent);
+    border-radius: 2px;
+}
+
+.v2-sysml-canvas-scroll {
+    background: var(--surface-app);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-sm);
+    padding: 1rem;
+    min-height: 360px;
+    max-height: 68vh;
+    overflow: auto;
+}
+
+.v2-sysml-canvas-inner {
+    display: inline-block;
+    min-width: 100%;
+    text-align: center;
+    transform-origin: top left;
+    transition: transform 0.12s ease;
+}
+
+.v2-sysml-code-wrap {
+    background: #F8F7F4;
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-sm);
+    overflow: auto;
+    max-height: 68vh;
+}
+
+.v2-sysml-code-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    line-height: 1.6;
+}
+
+.v2-sysml-line-no {
+    width: 3.2rem;
+    min-width: 3.2rem;
+    padding: 0 0.75rem 0 0.5rem;
+    text-align: right;
+    color: var(--text-muted);
+    background: var(--surface-sidebar);
+    border-right: 1px solid var(--border-subtle);
+    user-select: none;
+    vertical-align: top;
+}
+
+.v2-sysml-line-code {
+    padding: 0 1rem;
+    white-space: pre;
+    color: var(--text-primary);
+    vertical-align: top;
+}
+
+.v2-syn-kw {
+    color: var(--cud-primary-fg);
+    font-weight: 600;
+}
+
+.v2-syn-comment {
+    color: var(--cud-success-fg);
+}
+
+.v2-syn-shortname {
+    color: var(--cud-warning-fg);
+    font-weight: 600;
+}

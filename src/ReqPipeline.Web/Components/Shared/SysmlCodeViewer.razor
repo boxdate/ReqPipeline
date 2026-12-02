@@ -1,0 +1,54 @@
+@using System.Net
+@using System.Text.RegularExpressions
+
+<div class="v2-sysml-code-wrap">
+    <table class="v2-sysml-code-table" aria-label="SysML v2 ソースコード">
+        <tbody>
+            @{
+                var lines = (Code ?? string.Empty).Replace("\r\n", "\n", StringComparison.Ordinal).TrimEnd('\n').Split('\n');
+                for (var i = 0; i < lines.Length; i++)
+                {
+                    <tr>
+                        <td class="v2-sysml-line-no">@(i + 1)</td>
+                        <td class="v2-sysml-line-code">@((MarkupString)HighlightLine(lines[i]))</td>
+                    </tr>
+                }
+            }
+        </tbody>
+    </table>
+</div>
+
+@code {
+    private static readonly Regex TokenRegex = new(
+        @"(?<comment>//.*$|/\*.*?\*/)|(?<shortname>&lt;&#39;.*?&#39;&gt;)|(?<kw>\b(?:package|part def|item def|attribute def|concern def|state def|requirement|verification|objective|verify|transition|first|accept|then|entry|state|doc)\b)",
+        RegexOptions.Compiled);
+
+    [Parameter]
+    public string Code { get; set; } = string.Empty;
+
+    private static string HighlightLine(string rawLine)
+    {
+        if (string.IsNullOrEmpty(rawLine))
+        {
+            return " ";
+        }
+
+        var encoded = WebUtility.HtmlEncode(rawLine);
+        return TokenRegex.Replace(encoded, match =>
+        {
+            if (match.Groups["comment"].Success)
+            {
+                return $"<span class=\"v2-syn-comment\">{match.Value}</span>";
+            }
+            if (match.Groups["shortname"].Success)
+            {
+                return $"<span class=\"v2-syn-shortname\">{match.Value}</span>";
+            }
+            if (match.Groups["kw"].Success)
+            {
+                return $"<span class=\"v2-syn-kw\">{match.Value}</span>";
+            }
+            return match.Value;
+        });
+    }
+}

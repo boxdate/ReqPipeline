@@ -26,6 +26,23 @@ window.reqPipelineV2 = {
         document.body.removeChild(anchor);
         setTimeout(() => URL.revokeObjectURL(url), 1000);
     },
+    downloadSvgFromElement: function (elementId, fileName) {
+        const container = document.getElementById(elementId);
+        if (!container) {
+            return false;
+        }
+        const svg = container.querySelector("svg");
+        if (!svg) {
+            return false;
+        }
+        const serializer = new XMLSerializer();
+        let svgText = serializer.serializeToString(svg);
+        if (!svgText.includes('xmlns="http://www.w3.org/2000/svg"')) {
+            svgText = svgText.replace("<svg", '<svg xmlns="http://www.w3.org/2000/svg"');
+        }
+        this.downloadTextFile(fileName, svgText, "image/svg+xml;charset=utf-8");
+        return true;
+    },
     copyToClipboard: async function (text) {
         if (navigator.clipboard && navigator.clipboard.writeText) {
             await navigator.clipboard.writeText(text);
