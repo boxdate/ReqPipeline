@@ -28,7 +28,8 @@ public class V2DoorLockSampleTests
     {
         var doc = KnowledgeGraphDocument.FromJson(File.ReadAllText(GetSamplePath()));
 
-        Assert.Equal("2.1", doc.SchemaVersion);
+        Assert.Equal("2.2", doc.SchemaVersion);
+        Assert.Equal("en", doc.Language);
         Assert.Equal("DOC-DOORLOCK-001", doc.DocumentId);
         Assert.Equal(3, doc.Rationales.Count);
         Assert.Equal(11, doc.Glossary.Count);
@@ -112,9 +113,9 @@ public class V2DoorLockSampleTests
             Assert.Equal(1, s.OutgoingCount);
         });
 
-        var mermaid = FsmMermaidRenderer.Render(fsm, useJapaneseLabels: true);
-        Assert.Contains("Unlocked --> Locked : 施錠スイッチ押下 [REQ-001-1]", mermaid);
-        Assert.Contains("Locked --> Unlocked : 解錠スイッチ押下 [REQ-001-2]", mermaid);
+        var mermaid = FsmMermaidRenderer.Render(fsm, useJapaneseLabels: false);
+        Assert.Contains("Unlocked --> Locked : LockSwitchPressed [REQ-001-1]", mermaid);
+        Assert.Contains("Locked --> Unlocked : UnlockSwitchPressed [REQ-001-2]", mermaid);
     }
 
     [Fact]
@@ -143,21 +144,21 @@ public class V2DoorLockSampleTests
     }
 
     [Fact]
-    public void DoorLockSampleJson_RendersExpectedJapaneseAndEnglishEarsSentences()
+    public void DoorLockSampleJson_RendersExpectedEnglishEarsSentences()
     {
         var doc = KnowledgeGraphDocument.FromJson(File.ReadAllText(GetSamplePath()));
         var reqById = doc.Requirements.ToDictionary(r => r.Id);
 
         Assert.Equal(
-            "ドア開閉状態が全閉の状態で、運転者による施錠スイッチ押下が発生したとき、ドアロック制御ECUは、即座にドアロック状態を解錠から施錠へ施錠すること。",
-            JapaneseRequirementRenderer.Render(reqById["REQ-001-1"], doc.Glossary, doc.EscapeRecords, doc.BehaviorCatalog));
+            "While DoorAjarState is Closed, when Driver triggers LockSwitchPressed, the DoorLockECU shall immediately lock DoorLockState from Unlocked to Locked.",
+            RequirementRenderer.Render(doc, reqById["REQ-001-1"]));
 
         Assert.Equal(
-            "もし走行状態が走行中であり、運転者による解錠スイッチ押下が発生したならば、ドアロック制御ECUは、即座にドアロック状態の解錠をインターロックすること。",
-            JapaneseRequirementRenderer.Render(reqById["REQ-002-2"], doc.Glossary, doc.EscapeRecords, doc.BehaviorCatalog));
+            "While DoorAjarState is Ajar, the DoorLockECU shall immediately interlock lock on DoorLockState.",
+            RequirementRenderer.Render(doc, reqById["REQ-002-1"]));
 
         Assert.Equal(
             "If DrivingState is Driving and Driver triggers UnlockSwitchPressed, then the DoorLockECU shall immediately interlock unlock on DoorLockState.",
-            EnglishRequirementRenderer.Render(reqById["REQ-002-2"], doc.Glossary, doc.EscapeRecords, doc.BehaviorCatalog));
+            RequirementRenderer.Render(doc, reqById["REQ-002-2"]));
     }
 }

@@ -349,7 +349,7 @@ public class TestSpecificationTests
         Assert.Contains("@RAT-001", gherkinJa);
         Assert.Contains("@REQ-001-1", gherkinJa);
         Assert.Contains("@safety", gherkinJa);
-        Assert.Contains("\"ドアロック状態\"", gherkinJa);
+        Assert.Contains("\"Door Lock State\"", gherkinJa);
 
         // セクション 7.3: 前提条件 0 個かつケース 1 件のみの REQ-003-1 は Scenario Outline ではなく Scenario (シナリオ) で出力
         var req003RuleIdx = gherkinJa.IndexOf("@REQ-003-1", StringComparison.Ordinal);
@@ -441,44 +441,154 @@ public class TestSpecificationTests
     }
 
     [Fact]
-    public void JourneyTestCase_ThenIsMultilineAndLocalizedForJaAndEn()
+    public void JourneyTestCase_ThenIsMultilineAndLocalizedForEnAndJa()
     {
         var crudSpec = TestSpecificationGenerator.Generate(LoadSample("crud-sample.v2.json"));
+        Assert.Equal("en", crudSpec.Language);
+        Assert.Equal(TestExportLanguage.English, crudSpec.DefaultExportLanguage);
+
         var jrn1 = Assert.Single(crudSpec.AllTestCases, c => c.TestCaseId == "TC-JRN-001");
 
-        // 日本語: 改行区切り＋日本語ラベル（英語 Canonical 名が混在しない）
-        var jaLines = jrn1.ThenTextJa.Split('\n');
-        Assert.Equal(9, jaLines.Length); // 8 steps + 最終状態行
-        Assert.Equal("1. (REQ-001-4) 成功 [画面状態: 一覧 → 作成]", jaLines[0]);
-        Assert.Equal("2. (REQ-001-1) 成功 [顧客: 作成]", jaLines[1]);
-        Assert.StartsWith("最終状態: ", jaLines[^1]);
-        Assert.DoesNotContain("ScreenState", jrn1.ThenTextJa);
-
-        // 英語: 改行区切り＋Canonical 名
+        // English: multiline + Canonical names
         var enLines = jrn1.ThenTextEn.Split('\n');
-        Assert.Equal(9, enLines.Length);
+        Assert.Equal(9, enLines.Length); // 8 steps + final states
         Assert.Equal("1. (REQ-001-4) Passed [ScreenState: List -> Create]", enLines[0]);
         Assert.Equal("2. (REQ-001-1) Passed [Customer: create]", enLines[1]);
         Assert.StartsWith("Final states: ", enLines[^1]);
 
-        // DoorLock ブロックありジャーニーの日本語表記および 3 形式エクスポート整合性
+        // DoorLock blocked journey in English (default for en document) and 3-format export consistency
         var doorSpec = TestSpecificationGenerator.Generate(LoadSample("doorlock-sample.v2.json"));
         var jrn2 = Assert.Single(doorSpec.AllTestCases, c => c.TestCaseId == "TC-JRN-002");
-        var doorJaLines = jrn2.ThenTextJa.Split('\n');
-        Assert.Equal("1. (REQ-002-2) ブロック [ドアロック状態の解錠を禁止]", doorJaLines[0]);
-        Assert.StartsWith("最終状態: ", doorJaLines[^1]);
+        var doorEnLines = jrn2.ThenTextEn.Split('\n');
+        Assert.Equal("1. (REQ-002-2) Blocked [PROHIBIT unlock on DoorLockState]", doorEnLines[0]);
+        Assert.StartsWith("Final states: ", doorEnLines[^1]);
 
-        // CSV セル内改行・Markdown <br>・Gherkin ならば/かつ 分割
         var csvRows = ParseRfc4180Csv(CsvTestExporter.Export(doorSpec));
         var jrn2Row = csvRows.Single(r => r[0] == "TC-JRN-002");
         Assert.Contains('\n', jrn2Row[10]);
+        Assert.Contains("Blocked [PROHIBIT unlock on DoorLockState]", jrn2Row[10]);
 
-        var md = MarkdownTestExporter.Export(doorSpec, TestExportLanguage.Japanese);
-        Assert.Contains("1. (REQ-002-2) ブロック [ドアロック状態の解錠を禁止]<br>最終状態:", md);
+        var md = MarkdownTestExporter.Export(doorSpec);
+        Assert.Contains("# Test Specification:", md);
+        Assert.Contains("1. (REQ-002-2) Blocked [PROHIBIT unlock on DoorLockState]<br>Final states:", md);
 
-        var gherkinE2e = GherkinTestExporter.Export(doorSpec, TestExportLanguage.Japanese, TestLevel.E2E);
-        Assert.Contains("ならば 1. (REQ-002-2) ブロック [ドアロック状態の解錠を禁止]", gherkinE2e);
-        Assert.Contains("かつ 最終状態:", gherkinE2e);
+        var gherkinE2e = GherkinTestExporter.Export(doorSpec, filterLevel: TestLevel.E2E);
+        Assert.DoesNotContain("# language: ja", gherkinE2e);
+        Assert.Contains("Then 1. (REQ-002-2) Blocked [PROHIBIT unlock on DoorLockState]", gherkinE2e);
+        Assert.Contains("And Final states:", gherkinE2e);
+
+        // Japanese regression fixture: verify Japanese wording & default Japanese export
+        var jaDoc = new KnowledgeGraphDocument
+        {
+            SchemaVersion = "2.2",
+            DocumentId = "DOC-JA-TEST",
+            Title = "日本語テスト文書",
+            Language = "ja",
+            Rationales = [new RationaleNode { Id = "RAT-1", Title = "理由1", Description = "説明1" }],
+            Glossary =
+            [
+                new ApprovedGlossaryTerm { Id = "SYS-1", CanonicalName = "DoorLockECU", DisplayName = "ドアロック制御ECU", ConceptType = ConceptType.System },
+                new ApprovedGlossaryTerm { Id = "ACT-1", CanonicalName = "Driver", DisplayName = "運転者", ConceptType = ConceptType.Actor },
+                new ApprovedGlossaryTerm { Id = "EVT-1", CanonicalName = "UnlockSwitchPressed", DisplayName = "解錠スイッチ押下", ConceptType = ConceptType.Event },
+                new ApprovedGlossaryTerm
+                {
+                    Id = "LC-1",
+                    CanonicalName = "DoorLockState",
+                    DisplayName = "ドアロック状態",
+                    ConceptType = ConceptType.LifecycleState,
+                    LogicalType = new LogicalTypeDefinition
+                    {
+                        Kind = LogicalTypeKind.Enum,
+                        AllowedValues = ["Unlocked", "Locked"],
+                        ValueLabels = new Dictionary<string, string> { ["Unlocked"] = "解錠", ["Locked"] = "施錠" }
+                    }
+                },
+                new ApprovedGlossaryTerm
+                {
+                    Id = "SV-1",
+                    CanonicalName = "DrivingState",
+                    DisplayName = "走行状態",
+                    ConceptType = ConceptType.StateVariable,
+                    LogicalType = new LogicalTypeDefinition
+                    {
+                        Kind = LogicalTypeKind.Enum,
+                        AllowedValues = ["Parked", "Driving"],
+                        ValueLabels = new Dictionary<string, string> { ["Parked"] = "停車中", ["Driving"] = "走行中" }
+                    }
+                }
+            ],
+            BehaviorCatalog =
+            [
+                new BehaviorDefinition
+                {
+                    BehaviorDefId = "BEH-UNLOCK",
+                    CanonicalLabel = "unlock",
+                    JapaneseLabel = "解錠",
+                    Effect = SemanticEffect.MutateState,
+                    AllowedTargetTypes = [ConceptType.LifecycleState],
+                    RequiresFromValue = true,
+                    RequiresToValue = true,
+                    JapaneseTemplate = "{target}を{from}から{to}へ解錠すること",
+                    EnglishTemplate = "unlock {target} from {from} to {to}"
+                },
+                new BehaviorDefinition
+                {
+                    BehaviorDefId = "BEH-INTERLOCK",
+                    CanonicalLabel = "interlock",
+                    JapaneseLabel = "インターロック",
+                    Effect = SemanticEffect.Prohibit,
+                    AllowedTargetTypes = [ConceptType.LifecycleState],
+                    JapaneseTemplate = "{target}の{prohibitedAction}をインターロックすること",
+                    EnglishTemplate = "interlock {prohibitedAction} on {target}"
+                }
+            ],
+            Requirements =
+            [
+                new CanonicalRequirementNode { Id = "REQ-1", Title = "安全制御", NodeKind = RequirementNodeKind.Composite, RationaleRefs = ["RAT-1"], SubjectSystemRef = "SYS-1" },
+                new CanonicalRequirementNode
+                {
+                    Id = "REQ-1-1",
+                    Title = "走行中の解錠インターロック",
+                    NodeKind = RequirementNodeKind.Atomic,
+                    ParentRequirementId = "REQ-1",
+                    RationaleRefs = ["RAT-1"],
+                    EarsPattern = EarsEntryPattern.UnwantedBehavior,
+                    SubjectSystemRef = "SYS-1",
+                    ActorRef = "ACT-1",
+                    TriggerEventRef = "EVT-1",
+                    Preconditions = [new PreconditionClause { StateTermRef = "SV-1", Operator = ComparisonOperator.EQ, ExpectedValues = ["Driving"] }],
+                    Behavior = new BehaviorNode { BehaviorDefRef = "BEH-INTERLOCK", TargetTermRef = "LC-1", ProhibitedBehaviorDefRef = "BEH-UNLOCK" }
+                }
+            ],
+            Journeys =
+            [
+                new UserJourney
+                {
+                    Id = "JRN-1",
+                    Title = "走行中解錠ブロック",
+                    InitialStates = new Dictionary<string, string> { ["LC-1"] = "Locked", ["SV-1"] = "Driving" },
+                    Steps = [new JourneyStep { StepId = "STEP-1", UserAction = "走行中に解錠スイッチを押下", RequirementRef = "REQ-1-1" }]
+                }
+            ]
+        };
+
+        var jaSpec = TestSpecificationGenerator.Generate(jaDoc);
+        Assert.Equal("ja", jaSpec.Language);
+        Assert.Equal(TestExportLanguage.Japanese, jaSpec.DefaultExportLanguage);
+
+        var jaJrn = Assert.Single(jaSpec.AllTestCases, c => c.TestCaseId == "TC-JRN-1");
+        var jaLines = jaJrn.ThenTextJa.Split('\n');
+        Assert.Equal("1. (REQ-1-1) ブロック [ドアロック状態の解錠を禁止]", jaLines[0]);
+        Assert.StartsWith("最終状態: ", jaLines[^1]);
+
+        var jaMd = MarkdownTestExporter.Export(jaSpec);
+        Assert.Contains("# テスト仕様書:", jaMd);
+        Assert.Contains("1. (REQ-1-1) ブロック [ドアロック状態の解錠を禁止]<br>最終状態:", jaMd);
+
+        var jaGherkin = GherkinTestExporter.Export(jaSpec, filterLevel: TestLevel.E2E);
+        Assert.StartsWith("# language: ja", jaGherkin);
+        Assert.Contains("ならば 1. (REQ-1-1) ブロック [ドアロック状態の解錠を禁止]", jaGherkin);
+        Assert.Contains("かつ 最終状態:", jaGherkin);
     }
 
     /// <summary>

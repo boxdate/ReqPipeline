@@ -9,8 +9,11 @@ public sealed class UsdmMarkdownRenderer
     {
         ArgumentNullException.ThrowIfNull(document);
 
+        var isJa = document.IsJapanese;
         var sb = new StringBuilder();
-        var title = string.IsNullOrWhiteSpace(document.Title) ? "要件仕様書 (USDM View)" : document.Title;
+        var title = string.IsNullOrWhiteSpace(document.Title)
+            ? (isJa ? "要件仕様書 (Spec)" : "Requirements Specification")
+            : document.Title;
         sb.AppendLine($"# {title}");
         sb.AppendLine();
 
@@ -53,10 +56,14 @@ public sealed class UsdmMarkdownRenderer
         {
             sb.AppendLine($"## [{rationale.Id}] {rationale.Title}");
             sb.AppendLine();
-            sb.AppendLine($"> **理由 (Rationale):** {rationale.Description}");
+            sb.AppendLine(isJa
+                ? $"> **理由 (Rationale):** {rationale.Description}"
+                : $"> **Rationale:** {rationale.Description}");
             if (!string.IsNullOrWhiteSpace(rationale.Stakeholder))
             {
-                sb.AppendLine($"> **ステークホルダー:** {rationale.Stakeholder}");
+                sb.AppendLine(isJa
+                    ? $"> **ステークホルダー:** {rationale.Stakeholder}"
+                    : $"> **Stakeholder:** {rationale.Stakeholder}");
             }
             sb.AppendLine();
 
@@ -67,7 +74,7 @@ public sealed class UsdmMarkdownRenderer
             foreach (var req in linkedTopLevels)
             {
                 renderedTopLevelIds.Add(req.Id);
-                RenderRequirementHierarchy(sb, req, childrenByParent, glossaryById, behaviorCatalogById, document.EscapeRecords);
+                RenderRequirementHierarchy(sb, req, childrenByParent, glossaryById, behaviorCatalogById, document.EscapeRecords, isJa);
             }
         }
 
@@ -77,11 +84,11 @@ public sealed class UsdmMarkdownRenderer
 
         if (orphanTopLevels.Count > 0)
         {
-            sb.AppendLine("## 未紐付け要求 (Unlinked Requirements)");
+            sb.AppendLine(isJa ? "## 未紐付け要求 (Unlinked Requirements)" : "## Unlinked Requirements");
             sb.AppendLine();
             foreach (var req in orphanTopLevels)
             {
-                RenderRequirementHierarchy(sb, req, childrenByParent, glossaryById, behaviorCatalogById, document.EscapeRecords);
+                RenderRequirementHierarchy(sb, req, childrenByParent, glossaryById, behaviorCatalogById, document.EscapeRecords, isJa);
             }
         }
 
@@ -94,7 +101,8 @@ public sealed class UsdmMarkdownRenderer
         Dictionary<string, List<CanonicalRequirementNode>> childrenByParent,
         Dictionary<string, ApprovedGlossaryTerm> glossaryById,
         Dictionary<string, BehaviorDefinition> behaviorCatalogById,
-        List<FreeTextEscapeRecord> escapeRecords)
+        List<FreeTextEscapeRecord> escapeRecords,
+        bool isJa)
     {
         if (req.NodeKind == RequirementNodeKind.Composite)
         {
@@ -114,15 +122,22 @@ public sealed class UsdmMarkdownRenderer
                 {
                     if (child.NodeKind == RequirementNodeKind.Atomic)
                     {
-                        var jaSentence = JapaneseRequirementRenderer.Render(child, glossaryById, escapeRecords, behaviorCatalogById);
                         var enSentence = EnglishRequirementRenderer.Render(child, glossaryById, escapeRecords, behaviorCatalogById);
-                        sb.AppendLine($"{step}. **[{child.Id}] {child.Title}** (`{child.EarsPattern}`): {jaSentence}");
-                        sb.AppendLine($"   - *Canonical EARS:* `{enSentence}`");
+                        if (isJa)
+                        {
+                            var jaSentence = JapaneseRequirementRenderer.Render(child, glossaryById, escapeRecords, behaviorCatalogById);
+                            sb.AppendLine($"{step}. **[{child.Id}] {child.Title}** (`{child.EarsPattern}`): {jaSentence}");
+                            sb.AppendLine($"   - *Canonical EARS:* `{enSentence}`");
+                        }
+                        else
+                        {
+                            sb.AppendLine($"{step}. **[{child.Id}] {child.Title}** (`{child.EarsPattern}`): {enSentence}");
+                        }
                         step++;
                     }
                     else
                     {
-                        RenderRequirementHierarchy(sb, child, childrenByParent, glossaryById, behaviorCatalogById, escapeRecords);
+                        RenderRequirementHierarchy(sb, child, childrenByParent, glossaryById, behaviorCatalogById, escapeRecords, isJa);
                     }
                 }
                 sb.AppendLine();
@@ -130,10 +145,17 @@ public sealed class UsdmMarkdownRenderer
         }
         else
         {
-            var jaSentence = JapaneseRequirementRenderer.Render(req, glossaryById, escapeRecords, behaviorCatalogById);
             var enSentence = EnglishRequirementRenderer.Render(req, glossaryById, escapeRecords, behaviorCatalogById);
-            sb.AppendLine($"- **[{req.Id}] {req.Title}** (`{req.EarsPattern}`): {jaSentence}");
-            sb.AppendLine($"  - *Canonical EARS:* `{enSentence}`");
+            if (isJa)
+            {
+                var jaSentence = JapaneseRequirementRenderer.Render(req, glossaryById, escapeRecords, behaviorCatalogById);
+                sb.AppendLine($"- **[{req.Id}] {req.Title}** (`{req.EarsPattern}`): {jaSentence}");
+                sb.AppendLine($"  - *Canonical EARS:* `{enSentence}`");
+            }
+            else
+            {
+                sb.AppendLine($"- **[{req.Id}] {req.Title}** (`{req.EarsPattern}`): {enSentence}");
+            }
             sb.AppendLine();
         }
     }

@@ -1,36 +1,37 @@
 {
-  "schemaVersion": "2.1",
+  "schemaVersion": "2.2",
   "documentId": "DOC-DOORLOCK-001",
-  "title": "車両ドアロック＆警告制御システム要件仕様",
-  "description": "車載ドアロック制御ECUにおける施錠・解錠遷移、半ドア／走行中インターロック、アンサーバック鳴動および故障コード記録を定義する多ドメイン検証サンプル。",
+  "title": "Automotive Door Lock Control System",
+  "description": "Embedded automotive door lock ECU specification covering lock/unlock transitions, door-ajar and driving-speed safety interlocks, answer-back chime feedback, and diagnostic trouble code (DTC) logging.",
+  "language": "en",
   "rationales": [
     {
       "id": "RAT-001",
-      "title": "乗員の乗降利便性と施錠状態フィードバック",
-      "description": "運転者のスイッチ操作に応じて確実に施錠・解錠を行い、施錠完了をブザーで分かりやすく通知する。",
-      "stakeholder": "車両商品企画・乗員"
+      "title": "Occupant Entry/Exit Convenience and Lock Feedback",
+      "description": "Reliably lock and unlock vehicle doors in response to driver switch input, providing clear audible feedback when locking completes.",
+      "stakeholder": "Vehicle Product Planning & Occupants"
     },
     {
       "id": "RAT-002",
-      "title": "誤動作・走行中誤解錠に対する車両安全性確保",
-      "description": "半ドア状態での誤施錠や走行中の誤解錠をインターロックし、乗員の安全を確保する。",
-      "stakeholder": "車両機能安全担当"
+      "title": "Occupant Safety Against Erroneous Locking and Driving-Speed Unlocking",
+      "description": "Enforce safety interlocks that prevent locking while any door is ajar and prevent unlocking while the vehicle is in motion.",
+      "stakeholder": "Functional Safety Engineering"
     },
     {
       "id": "RAT-003",
-      "title": "故障診断・保守性の確保",
-      "description": "ドアロック機構の異常検知時に故障コード(DTC)を記録し、整備時の原因特定を容易にする。",
-      "stakeholder": "サービス・保守部門"
+      "title": "Fault Diagnostics and Serviceability",
+      "description": "Record a Diagnostic Trouble Code (DTC) in non-volatile memory upon detecting a door lock actuator fault to support rapid root-cause analysis during service.",
+      "stakeholder": "Service & Diagnostics Team"
     }
   ],
   "glossary": [
     {
       "id": "TERM-SYS-001",
       "canonicalName": "DoorLockECU",
-      "displayName": "ドアロック制御ECU",
+      "displayName": "Door Lock ECU",
       "conceptType": "System",
-      "description": "車両ドアの施錠・解錠および警告出力を統括する制御ユニット。",
-      "aliases": ["ボディECU", "ドアロックECU"],
+      "description": "Electronic control unit responsible for vehicle door locking, unlocking, interlock enforcement, and audible notifications.",
+      "aliases": ["BodyECU", "LockController"],
       "logicalType": {
         "kind": "None",
         "allowedValues": []
@@ -39,10 +40,10 @@
     {
       "id": "TERM-ACT-001",
       "canonicalName": "Driver",
-      "displayName": "運転者",
+      "displayName": "Driver",
       "conceptType": "Actor",
-      "description": "車室内またはキーレスで施錠・解錠スイッチを操作する乗員。",
-      "aliases": ["ドライバー"],
+      "description": "Vehicle occupant operating the interior or keyless lock/unlock switch.",
+      "aliases": ["Operator"],
       "logicalType": {
         "kind": "None",
         "allowedValues": []
@@ -51,58 +52,46 @@
     {
       "id": "TERM-LC-001",
       "canonicalName": "DoorLockState",
-      "displayName": "ドアロック状態",
+      "displayName": "Door Lock State",
       "conceptType": "LifecycleState",
-      "description": "車両全ドアの現在の施錠状態。",
-      "aliases": ["ロック状態"],
+      "description": "Current lock state across all vehicle doors.",
+      "aliases": ["LockStatus"],
       "logicalType": {
         "kind": "Enum",
-        "allowedValues": ["Unlocked", "Locked"],
-        "valueLabels": {
-          "Unlocked": "解錠",
-          "Locked": "施錠"
-        }
+        "allowedValues": ["Unlocked", "Locked"]
       }
     },
     {
       "id": "TERM-SV-001",
       "canonicalName": "DoorAjarState",
-      "displayName": "ドア開閉状態",
+      "displayName": "Door Ajar State",
       "conceptType": "StateVariable",
-      "description": "全ドアの開閉状態（全閉か半ドアか）。",
-      "aliases": ["半ドア状態"],
+      "description": "Aggregate door closure state indicating whether all doors are closed or at least one door is ajar.",
+      "aliases": ["DoorClosureState"],
       "logicalType": {
         "kind": "Enum",
-        "allowedValues": ["Closed", "Ajar"],
-        "valueLabels": {
-          "Closed": "全閉",
-          "Ajar": "半ドア"
-        }
+        "allowedValues": ["Closed", "Ajar"]
       }
     },
     {
       "id": "TERM-SV-002",
       "canonicalName": "DrivingState",
-      "displayName": "走行状態",
+      "displayName": "Driving State",
       "conceptType": "StateVariable",
-      "description": "車速から抽象化された車両の停車・走行状態。",
-      "aliases": ["車両状態"],
-      "abstractionNote": "車速 > 0 km/h を Driving として抽象化",
+      "description": "Discrete vehicle motion state abstracted from vehicle speed.",
+      "aliases": ["VehicleMotionState"],
+      "abstractionNote": "VehicleSpeed > 0 km/h is abstracted as Driving; 0 km/h as Parked.",
       "logicalType": {
         "kind": "Enum",
-        "allowedValues": ["Parked", "Driving"],
-        "valueLabels": {
-          "Parked": "停車中",
-          "Driving": "走行中"
-        }
+        "allowedValues": ["Parked", "Driving"]
       }
     },
     {
       "id": "TERM-EVT-001",
       "canonicalName": "LockSwitchPressed",
-      "displayName": "施錠スイッチ押下",
+      "displayName": "Lock Switch Pressed",
       "conceptType": "Event",
-      "description": "運転者がドアロックスイッチの施錠側を押下したイベント。",
+      "description": "Event triggered when the driver presses the door lock switch.",
       "aliases": [],
       "logicalType": {
         "kind": "None",
@@ -112,9 +101,9 @@
     {
       "id": "TERM-EVT-002",
       "canonicalName": "UnlockSwitchPressed",
-      "displayName": "解錠スイッチ押下",
+      "displayName": "Unlock Switch Pressed",
       "conceptType": "Event",
-      "description": "運転者がドアロックスイッチの解錠側を押下したイベント。",
+      "description": "Event triggered when the driver presses the door unlock switch.",
       "aliases": [],
       "logicalType": {
         "kind": "None",
@@ -124,9 +113,9 @@
     {
       "id": "TERM-EVT-003",
       "canonicalName": "LockCompleted",
-      "displayName": "施錠完了イベント",
+      "displayName": "Lock Completed",
       "conceptType": "Event",
-      "description": "ドアロック状態が施錠へ遷移完了した内部イベント。",
+      "description": "Internal event raised once DoorLockState transitions to Locked.",
       "aliases": [],
       "logicalType": {
         "kind": "None",
@@ -136,9 +125,9 @@
     {
       "id": "TERM-EVT-004",
       "canonicalName": "LockFaultDetected",
-      "displayName": "ロック異常検知",
+      "displayName": "Lock Fault Detected",
       "conceptType": "Event",
-      "description": "アクチュエータ固着等のロック異常が検知されたイベント。",
+      "description": "Fault event raised when a lock actuator jam or electrical fault is detected.",
       "aliases": [],
       "logicalType": {
         "kind": "None",
@@ -148,10 +137,10 @@
     {
       "id": "TERM-OBJ-001",
       "canonicalName": "AnswerbackBuzzer",
-      "displayName": "アンサーバックブザー",
+      "displayName": "Answerback Buzzer",
       "conceptType": "DomainObject",
-      "description": "施錠完了を車外・車内へ通知するワンショット鳴動ブザー。",
-      "aliases": ["確認ブザー"],
+      "description": "One-shot audible buzzer that confirms door lock completion.",
+      "aliases": ["ConfirmationChime"],
       "logicalType": {
         "kind": "None",
         "allowedValues": []
@@ -160,9 +149,9 @@
     {
       "id": "TERM-OBJ-002",
       "canonicalName": "DiagnosticTroubleCode",
-      "displayName": "故障コード(DTC)",
+      "displayName": "Diagnostic Trouble Code (DTC)",
       "conceptType": "DomainObject",
-      "description": "不揮発性メモリへ記録される車載故障診断コード。",
+      "description": "On-board diagnostic fault code stored in non-volatile memory.",
       "aliases": ["DTC"],
       "logicalType": {
         "kind": "None",
@@ -174,69 +163,59 @@
     {
       "behaviorDefId": "BEH-LOCK",
       "canonicalLabel": "lock",
-      "japaneseLabel": "施錠",
-      "description": "ドアロック状態を遷移元から遷移先へ施錠する。",
+      "description": "Transition the door lock lifecycle state to Locked.",
       "effect": "MutateState",
       "allowedTargetTypes": ["LifecycleState"],
       "requiresFromValue": true,
       "requiresToValue": true,
-      "japaneseTemplate": "{target}を{from}から{to}へ施錠すること",
       "englishTemplate": "lock {target} from {from} to {to}"
     },
     {
       "behaviorDefId": "BEH-UNLOCK",
       "canonicalLabel": "unlock",
-      "japaneseLabel": "解錠",
-      "description": "ドアロック状態を遷移元から遷移先へ解錠する。",
+      "description": "Transition the door lock lifecycle state to Unlocked.",
       "effect": "MutateState",
       "allowedTargetTypes": ["LifecycleState"],
       "requiresFromValue": true,
       "requiresToValue": true,
-      "japaneseTemplate": "{target}を{from}から{to}へ解錠すること",
       "englishTemplate": "unlock {target} from {from} to {to}"
     },
     {
       "behaviorDefId": "BEH-CHIME",
       "canonicalLabel": "chime",
-      "japaneseLabel": "鳴動",
-      "description": "警告・通知用ブザーをワンショット鳴動させる。",
+      "description": "Sound a one-shot notification buzzer.",
       "effect": "EmitAction",
       "allowedTargetTypes": ["DomainObject"],
       "requiresFromValue": false,
       "requiresToValue": false,
-      "japaneseTemplate": "{target}を鳴動させること",
       "englishTemplate": "chime {target}"
     },
     {
       "behaviorDefId": "BEH-RECORD-DTC",
       "canonicalLabel": "record DTC",
-      "japaneseLabel": "記録",
-      "description": "診断メモリへ故障コード(DTC)を記録する。",
+      "description": "Record a Diagnostic Trouble Code (DTC) in non-volatile diagnostic memory.",
       "effect": "ManageEntity",
       "allowedTargetTypes": ["DomainObject"],
       "requiresFromValue": false,
       "requiresToValue": false,
-      "japaneseTemplate": "{target}を記録すること",
       "englishTemplate": "record {target}"
     },
     {
       "behaviorDefId": "BEH-INTERLOCK",
       "canonicalLabel": "interlock",
-      "japaneseLabel": "インターロック",
-      "description": "安全条件・状態制約に基づき対象への操作をインターロック（禁止）する。",
+      "description": "Interlock (prohibit) a specific action on the target based on safety conditions.",
       "effect": "Prohibit",
       "allowedTargetTypes": ["LifecycleState", "DomainObject"],
       "requiresFromValue": false,
       "requiresToValue": false,
-      "japaneseTemplate": "{target}の{prohibitedAction}をインターロックすること",
       "englishTemplate": "interlock {prohibitedAction} on {target}"
     }
   ],
   "requirements": [
     {
       "id": "REQ-001",
-      "title": "ドアの通常施錠・解錠およびアンサーバック通知",
-      "summary": "全閉状態での施錠、停車中での解錠、および施錠完了時のアンサーバックブザー鳴動を制御する。",
+      "title": "Normal Door Locking, Unlocking, and Answer-Back Feedback",
+      "summary": "Control door locking when all doors are closed, unlocking while parked, and answer-back buzzer notification upon lock completion.",
       "namespace": "vehicle.doorlock.control",
       "nodeKind": "Composite",
       "rationaleRefs": ["RAT-001"],
@@ -247,7 +226,7 @@
     },
     {
       "id": "REQ-001-1",
-      "title": "全閉状態でのドア施錠",
+      "title": "Lock Doors When Closed",
       "nodeKind": "Atomic",
       "parentRequirementId": "REQ-001",
       "rationaleRefs": ["RAT-001"],
@@ -272,7 +251,7 @@
     },
     {
       "id": "REQ-001-2",
-      "title": "停車中でのドア解錠",
+      "title": "Unlock Doors While Parked",
       "nodeKind": "Atomic",
       "parentRequirementId": "REQ-001",
       "rationaleRefs": ["RAT-001"],
@@ -297,7 +276,7 @@
     },
     {
       "id": "REQ-001-3",
-      "title": "施錠完了時のアンサーバック鳴動",
+      "title": "Answer-Back Buzzer on Lock Completion",
       "nodeKind": "Atomic",
       "parentRequirementId": "REQ-001",
       "rationaleRefs": ["RAT-001"],
@@ -319,8 +298,8 @@
     },
     {
       "id": "REQ-002",
-      "title": "半ドア施錠防止および走行中解錠インターロック",
-      "summary": "半ドア中の施錠禁止および走行中の解錠スイッチ操作インターロックにより誤作動を防止する。",
+      "title": "Ajar-Door Lock Prevention and Driving-Speed Unlock Interlock",
+      "summary": "Prevent unsafe actuation by interlocking door locking while any door is ajar and interlocking door unlocking while driving.",
       "namespace": "vehicle.doorlock.safety",
       "nodeKind": "Composite",
       "rationaleRefs": ["RAT-002"],
@@ -330,7 +309,7 @@
     },
     {
       "id": "REQ-002-1",
-      "title": "半ドア状態での施錠インターロック",
+      "title": "Ajar-Door Lock Interlock",
       "nodeKind": "Atomic",
       "parentRequirementId": "REQ-002",
       "rationaleRefs": ["RAT-002"],
@@ -352,7 +331,7 @@
     },
     {
       "id": "REQ-002-2",
-      "title": "走行中の解錠インターロック",
+      "title": "Driving-Speed Unlock Interlock",
       "nodeKind": "Atomic",
       "parentRequirementId": "REQ-002",
       "rationaleRefs": ["RAT-002"],
@@ -376,8 +355,8 @@
     },
     {
       "id": "REQ-003",
-      "title": "ドアロック異常時の故障コード記録",
-      "summary": "ロック異常検知イベント発生時に故障コード(DTC)を不揮発メモリへ記録する。",
+      "title": "Diagnostic Trouble Code Logging on Actuator Fault",
+      "summary": "Log a Diagnostic Trouble Code (DTC) in non-volatile memory whenever a door lock fault event is detected.",
       "namespace": "vehicle.doorlock.diagnostics",
       "nodeKind": "Composite",
       "rationaleRefs": ["RAT-003"],
@@ -388,7 +367,7 @@
     },
     {
       "id": "REQ-003-1",
-      "title": "ロック異常検知時のDTC記録",
+      "title": "Record DTC on Lock Fault Detection",
       "nodeKind": "Atomic",
       "parentRequirementId": "REQ-003",
       "rationaleRefs": ["RAT-003"],
@@ -407,8 +386,8 @@
   "journeys": [
     {
       "id": "JRN-001",
-      "title": "正常施錠＋アンサーバック鳴動フロー",
-      "description": "ドア全閉・解錠状態から施錠スイッチを押下して施錠し、アンサーバックブザー鳴動まで正常に疎通することを確認する。",
+      "title": "Normal Lock and Answer-Back Chime Flow",
+      "description": "Verify that pressing the lock switch with all doors closed transitions DoorLockState from Unlocked to Locked and triggers the answer-back buzzer.",
       "initialStates": {
         "TERM-LC-001": "Unlocked",
         "TERM-SV-001": "Closed",
@@ -417,20 +396,20 @@
       "steps": [
         {
           "stepId": "STEP-001",
-          "userAction": "ドア全閉の状態で運転者が施錠スイッチを押下する",
+          "userAction": "Driver presses the lock switch while all doors are closed",
           "requirementRef": "REQ-001-1"
         },
         {
           "stepId": "STEP-002",
-          "userAction": "施錠完了イベントを受けてアンサーバックブザーが鳴動する",
+          "userAction": "DoorLockECU sounds the answer-back buzzer upon lock completion",
           "requirementRef": "REQ-001-3"
         }
       ]
     },
     {
       "id": "JRN-002",
-      "title": "走行中解錠インターロック検証フロー",
-      "description": "走行中・施錠状態で解錠スイッチを押下した際、インターロックによりBLOCKEDとなり施錠状態が維持されることを確認する。",
+      "title": "Driving-Speed Unlock Interlock Flow",
+      "description": "Verify that pressing the unlock switch while driving is blocked by the safety interlock and keeps DoorLockState Locked.",
       "initialStates": {
         "TERM-LC-001": "Locked",
         "TERM-SV-001": "Closed",
@@ -439,7 +418,7 @@
       "steps": [
         {
           "stepId": "STEP-001",
-          "userAction": "走行中に運転者が解錠スイッチを押下する",
+          "userAction": "Driver presses the unlock switch while the vehicle is driving",
           "requirementRef": "REQ-002-2"
         }
       ]
@@ -449,31 +428,31 @@
     {
       "id": "AC-001",
       "rationaleId": "RAT-001",
-      "title": "通常施錠・解錠とアンサーバック通知の確実な動作",
-      "description": "全閉状態での施錠・停車中での解錠が即座に遷移し、施錠完了時にアンサーバックブザーが鳴動すること。",
+      "title": "Reliable Locking/Unlocking with Answer-Back Feedback",
+      "description": "Locking while closed and unlocking while parked transition immediately, and the answer-back buzzer chimes on lock completion.",
       "linkedCompositeIds": ["REQ-001"],
       "linkedJourneyIds": ["JRN-001"],
-      "viewpointTags": ["正", "通知"]
+      "viewpointTags": ["Normal", "Feedback"]
     },
     {
       "id": "AC-002",
       "rationaleId": "RAT-002",
-      "title": "半ドア・走行中の誤操作に対する安全インターロック",
-      "description": "半ドア中の施錠および走行中の解錠操作が確実にインターロックされ、通常施錠・解錠制御と競合しないこと。",
+      "title": "Safety Interlock Against Ajar-Door Locking and Driving-Speed Unlocking",
+      "description": "Ajar-door locking and driving-speed unlocking are reliably interlocked without conflicting with normal lock/unlock control.",
       "linkedCompositeIds": ["REQ-002", "REQ-001"],
       "linkedJourneyIds": ["JRN-002"],
-      "viewpointTags": ["禁", "安全", "物理:連打"],
-      "manualVerificationNote": "施錠・解錠スイッチの同時押しおよびチャタリング（50ms未満の連打）時に誤遷移や異常鳴動が発生しないことを実機ベンチで確認する。"
+      "viewpointTags": ["Prohibit", "Safety", "Physical:Bounce"],
+      "manualVerificationNote": "Verify on the hardware bench that simultaneous lock/unlock switch presses and contact bounce (< 50 ms rapid pulses) do not cause unintended state transitions or spurious chimes."
     },
     {
       "id": "AC-003",
       "rationaleId": "RAT-003",
-      "title": "故障検知時のフェールセーフ・診断コード記録",
-      "description": "ロック異常検知イベント発生時に、故障コード(DTC)が確実に不揮発メモリへ記録され整備時に参照できること。",
+      "title": "Fail-Safe Behavior and Diagnostic Logging on Actuator Fault",
+      "description": "Upon detecting a lock actuator fault, a DTC is persisted to non-volatile memory and remains readable for service diagnostics.",
       "linkedCompositeIds": ["REQ-003"],
       "linkedJourneyIds": [],
-      "viewpointTags": ["異", "保守"],
-      "manualVerificationNote": "アクチュエータ固着模擬環境で異常検知を発生させ、IG-OFF/ON後も診断ツールからDTCが読み出せることを実機確認する。"
+      "viewpointTags": ["Fault", "Diagnostics"],
+      "manualVerificationNote": "Simulate an actuator stall on the HIL rig, trigger LockFaultDetected, cycle ignition OFF/ON, and confirm the DTC is readable via the diagnostic scan tool."
     }
   ]
 }

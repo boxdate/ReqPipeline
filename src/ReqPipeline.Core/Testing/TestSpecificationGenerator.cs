@@ -207,6 +207,7 @@ public static class TestSpecificationGenerator
             DocumentId = document.DocumentId,
             Title = document.Title,
             Description = document.Description,
+            Language = document.Language,
             Summary = summary,
             ViewpointContainers = containers,
             TransitionMatrices = matrices,

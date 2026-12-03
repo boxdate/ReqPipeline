@@ -90,14 +90,19 @@ public class GraphViewModelBuilderTests
         var lateralEdge = Assert.Single(vm.Edges, e => e.Relation == TraceGraphEdgeRelations.LateralImpact);
         Assert.Equal("AC-001", lateralEdge.Source);
         Assert.Equal("AC-002", lateralEdge.Target);
-        Assert.Contains("ドアロック状態", lateralEdge.SharedTermNames);
-        Assert.Contains("ドア開閉状態", lateralEdge.SharedTermNames);
-        Assert.Contains("走行状態", lateralEdge.SharedTermNames);
-        Assert.DoesNotContain("ドアロック制御ECU", lateralEdge.SharedTermNames);
-        Assert.DoesNotContain("運転者", lateralEdge.SharedTermNames);
+        Assert.Contains("Door Lock State", lateralEdge.SharedTermNames);
+        Assert.Contains("Door Ajar State", lateralEdge.SharedTermNames);
+        Assert.Contains("Driving State", lateralEdge.SharedTermNames);
+        Assert.DoesNotContain("Door Lock ECU", lateralEdge.SharedTermNames);
+        Assert.DoesNotContain("Driver", lateralEdge.SharedTermNames);
         Assert.False(string.IsNullOrWhiteSpace(lateralEdge.Label));
 
-        // Verification edges: AC -> Journey and AC -> TestSummary
+        // Verification edges: AC -> Journey and AC -> TestSummary (English labels)
+        var testNode = Assert.Single(vm.Nodes, n => n.Id == "TEST-AC-002");
+        Assert.Contains("Tests + Manual", testNode.Label);
+        Assert.Contains("Derived Test Summary", testNode.FullTitle);
+        var jrnNode = Assert.Single(vm.Nodes, n => n.Id == "JRN-001");
+        Assert.Equal("2 steps", jrnNode.SubKind);
         var testEdges = vm.Edges.Where(e => e.Relation == TraceGraphEdgeRelations.Test).ToList();
         Assert.Contains(testEdges, e => e.Source == "AC-001" && e.Target == "JRN-001");
         Assert.Contains(testEdges, e => e.Source == "AC-001" && e.Target == "TEST-AC-001");
@@ -125,10 +130,10 @@ public class GraphViewModelBuilderTests
         var lateralEdge = Assert.Single(vm.Edges, e => e.Relation == TraceGraphEdgeRelations.LateralImpact);
         Assert.Equal("AC-001", lateralEdge.Source);
         Assert.Equal("AC-002", lateralEdge.Target);
-        Assert.Contains("顧客", lateralEdge.SharedTermNames);
-        Assert.Contains("画面状態", lateralEdge.SharedTermNames);
-        Assert.DoesNotContain("顧客管理システム", lateralEdge.SharedTermNames);
-        Assert.DoesNotContain("利用者", lateralEdge.SharedTermNames);
+        Assert.Contains("Customer", lateralEdge.SharedTermNames);
+        Assert.Contains("Screen State", lateralEdge.SharedTermNames);
+        Assert.DoesNotContain("Customer Management System", lateralEdge.SharedTermNames);
+        Assert.DoesNotContain("User", lateralEdge.SharedTermNames);
 
         Assert.Contains(vm.Edges, e => e.Relation == TraceGraphEdgeRelations.Test && e.Source == "AC-001" && e.Target == "JRN-001");
         Assert.Contains(vm.Edges, e => e.Relation == TraceGraphEdgeRelations.Test && e.Source == "AC-002" && e.Target == "JRN-002");
