@@ -90,7 +90,7 @@ window.reqPipelineV2 = {
             return false;
         }
         if (typeof window.mermaid === "undefined") {
-            container.textContent = "Mermaid.js が読み込まれていません（オフライン環境の可能性があります）。";
+            container.textContent = "Mermaid.js failed to load (you may be offline).";
             return false;
         }
         try {
@@ -132,7 +132,7 @@ window.reqPipelineV2 = {
             container.innerHTML = result.svg;
             return true;
         } catch (err) {
-            container.textContent = "Mermaid 描画エラー: " + (err && err.message ? err.message : String(err));
+            container.textContent = "Mermaid render error: " + (err && err.message ? err.message : String(err));
             return false;
         }
     }
@@ -146,13 +146,13 @@ window.reqPipelineGraph = {
         if (typeof window.cytoscape !== "function") {
             return {
                 ok: false,
-                error: "グラフ描画ライブラリの読み込みに失敗しました。ネットワーク接続を確認してください。"
+                error: "Failed to load the graph rendering library (Cytoscape.js). Please check your network connection."
             };
         }
         if (typeof window.dagre === "undefined" || typeof window.cytoscapeDagre !== "function") {
             return {
                 ok: false,
-                error: "グラフレイアウトライブラリ（dagre）の読み込みに失敗しました。ネットワーク接続を確認してください。"
+                error: "Failed to load the graph layout library (dagre). Please check your network connection."
             };
         }
         if (!this._dagreRegistered) {
@@ -162,7 +162,7 @@ window.reqPipelineGraph = {
             } catch (err) {
                 return {
                     ok: false,
-                    error: "グラフレイアウトの初期化に失敗しました: " + (err && err.message ? err.message : String(err))
+                    error: "Failed to initialize graph layout: " + (err && err.message ? err.message : String(err))
                 };
             }
         }
@@ -631,7 +631,7 @@ window.reqPipelineGraph = {
 
         const container = document.getElementById(containerId);
         if (!container) {
-            return { ok: false, error: "グラフ描画コンテナが見つかりませんでした。" };
+            return { ok: false, error: "Graph rendering container was not found." };
         }
 
         this.dispose(containerId);
@@ -715,7 +715,7 @@ window.reqPipelineGraph = {
         } catch (err) {
             return {
                 ok: false,
-                error: "グラフの描画中にエラーが発生しました: " + (err && err.message ? err.message : String(err))
+                error: "Error while rendering graph: " + (err && err.message ? err.message : String(err))
             };
         }
     },

@@ -1,152 +1,108 @@
-# ReqPipeline V2.1.0
+# ReqPipeline V2.2.0
 
 [![.NET](https://img.shields.io/badge/.NET-10.0-purple.svg)](https://dotnet.microsoft.com/)
 [![Blazor](https://img.shields.io/badge/Blazor-Interactive_Server-512BD4.svg)](https://dotnet.microsoft.com/apps/aspnet/web-apps/blazor)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 
-[🇺🇸 Read this in English](README.md)
-[🇯🇵 Read this in Japanese](README_ja.md)
+> Looking for the Japanese UI? See release [v2.1.0](https://github.com/boxdate/ReqPipeline/releases/tag/v2.1.0).
 
-**ReqPipeline V2.1.0** is a deterministic requirements specification workbench, static verification engine, MBSE/SysML exporter, and interactive knowledge graph suite combining **WDD (Achievement Criteria)**, **USDM**, **EARS**, **User-Defined Behavior Catalogs**, **FSM Analysis**, **Journey Simulation**, **SysML v2 Export**, **Interactive Knowledge Graph (`/graph`)**, and **Test View**.
-
-It catches specification contradictions, missing preconditions, unreachable/dead-end states, broken end-to-end flows, and cross-requirement **Lateral Impact** across shared domain states **100% deterministically**, and automatically derives **Unit / Component (FSM) / E2E** test specifications exported to **Gherkin (`.feature`), CSV (UTF-8 BOM / RFC 4180), and Markdown** — plus **SysML Requirement Diagrams** and **SysML v2** text — before a single line of implementation code is written.
+**ReqPipeline V2.2.0** is an English-first deterministic requirements workbench, static verification engine, MBSE / SysML v2 exporter, and 3DEX-style interactive knowledge graph suite. From a single strongly-typed JSON source of truth (`SchemaVersion = "2.2"`, backward-compatible with `"2.0"` and `"2.1"`), it deterministically projects **EARS Specifications**, **SysML Requirement Diagrams**, **Finite State Machines (FSM)**, **SysML v2 (`.sysml`)**, an interactive **Knowledge Graph (`/graph`)**, and **Unit / Component / E2E Test Cases** — with zero LLM hallucinations and zero external database dependencies.
 
 ![ReqPipeline V2.1 DEMO](docs/images/demo_v2_1.gif)
 
-## Vision & Motivation
+---
 
-In software and systems engineering, **requirements definition is both where defects are most easily introduced and where fixing them is cheapest**. Traditional natural-language specs suffer from:
+## Key Capabilities
 
-* **Context Mismatch**: Unspoken assumptions between authors, reviewers, and developers.
-* **Ambiguity & Omission**: Missing abnormal/safety conditions and undefined edge cases.
-* **Silent Contradictions & Hidden Ripple Effects**: Conflicting requirements or unintended side effects across features that share the same state variables or domain objects.
+From a single JSON source of truth (`KnowledgeGraphDocument`), ReqPipeline deterministically produces:
 
-**ReqPipeline V2.1** eliminates these specification bugs upstream (Shift-Left) by modeling requirements as a strongly-typed **Knowledge Graph (`SchemaVersion = "2.1"`, backward-compatible with `"2.0"`)** instead of free-form prose:
-
-1. **Glossary (`ApprovedGlossaryTerm`)**: Defines `System`, `Actor`, `DomainObject`, `Attribute`, `Event`, `StateVariable`, and `LifecycleState` with closed `Boolean` / `Enum` value domains, Japanese display labels (`ValueLabels`), and banned terminology (`DeprecatedLabels`).
-2. **2-Layer Behavior Architecture (`SemanticEffect` × `BehaviorCatalog`)**:
-   * **4 Core Semantic Primitives (`SemanticEffect`)**: `MutateState`, `ManageEntity`, `EmitAction`, `Prohibit`.
-   * **User-Defined `BehaviorCatalog` (`BehaviorDefinition`)**: Define domain-specific verbs (e.g., CRUD verbs or automotive ECU verbs like `BEH-LOCK`, `BEH-UNLOCK`, `BEH-INTERLOCK`) with allowed target types, required slots (`FromValue` / `ToValue`), and bilingual EARS templates (`{target}`, `{from}`, `{to}`, `{prohibitedAction}`).
-3. **WDD Achievement Criteria (`AchievementCriterion`) & Lateral Impact Traceability**:
-   * Connects `Rationale`, `CompositeRequirement` (many-to-many), `UserJourney`, and manual verification notes as first-class **Achievement Criteria (AC)**.
-   * **`AcTraceabilityAnalyzer`**: Deterministically resolves all Atomic requirements and referenced Glossary terms per AC, and detects **Lateral Impact** links between ACs that share `LifecycleState`, `StateVariable`, `DomainObject`, `Attribute`, or `Event` terms (automatically excluding `System` and `Actor` to prevent graph noise).
-4. **Deterministic Verification, MBSE Export & Graph Visualization Engines**:
-   * **`GraphLinter` (`LINT-001` – `LINT-013`, `AC-ERR-001` – `AC-ERR-004`, `AC-WARN-001` – `AC-WARN-003`)**: Verifies reference integrity, concept types, logical domain closure, precondition satisfiability & requirement conflicts (`LINT-008`), FSM completeness (`LINT-012`), glossary hygiene (`LINT-009` – `LINT-011`, `LINT-013`), and AC traceability coverage.
-   * **`FsmGraphBuilder` & `FsmMermaidRenderer`**: Builds live state-transition graphs for `LifecycleState` terms and flags unreachable or dead-end states.
-   * **`JourneySimulator`**: Deterministically walks through multi-step user journeys, verifying preconditions, state transitions (`StateMismatch`), and safety interlocks (`Blocked`).
-   * **`SysmlRequirementDiagramRenderer` & `SysmlV2Exporter`**: Generates Mermaid `requirementDiagram` views and **SysML v2** textual models (`requirement def`, `state def`, `derive`, `verify`) directly from the single JSON source of truth.
-   * **`KnowledgeGraphViewModelBuilder` & Interactive Graph (`/graph`)**: Projects Rationale, Composite, Atomic/Prohibit, AC, Glossary, Journey, and Test Summary nodes into a **Cytoscape.js + `dagre`** hierarchical graph with 3-direction impact highlighting (**Upstream / Downstream / Lateral Impact**).
-   * **`TestSpecificationGenerator` & 3-Format Exporters (`Gherkin` / `CSV` / `Markdown`)**: Deterministically derives Unit (1-condition negation & safety interlocks with full-requirement re-evaluation), Component (2D state-transition matrices), and E2E (Journey) test cases with stable natural-key IDs.
-   * **Bilingual EARS / USDM Renderers**: Generates consistent Japanese and English EARS sentences plus hierarchical USDM Markdown from the single JSON source of truth.
-
-### End-to-End Workflow (`WDD (AC) ➔ Glossary ➔ ReqPipeline V2.1 ➔ Graph / SysML / Test View`)
-
-ReqPipeline V2.1.0 keeps a clean separation of responsibilities between human test analysis and deterministic verification/expansion:
-
-1. **WDD / Upstream Test Analysis (Human)**: Elicit **Achievement Criteria (AC)**, QA *What if* questions, and non-functional/environmental viewpoints into `Rationale → AC ↔ CompositeRequirement` containers.
-2. **Glossary & BehaviorCatalog**: Establish closed domain vocabulary (`Boolean` / `Enum`), display labels, and domain verbs (`SemanticEffect`).
-3. **ReqPipeline V2.1 Workbench (`GraphLinter` / `FSM` / `Journey`)**: Author structured `AtomicRequirement` specs and eliminate contradictions, dead-end states, and broken flows statically.
-4. **Knowledge Graph (`/graph`), SysML (`/usdm`, `/fsm`), & Test View (`/tests`)**: Visually inspect 3-direction impact & shared-state ripple effects, export SysML Requirement Diagrams / SysML v2 text, and automatically expand deterministic test cases into **Gherkin**, **CSV**, or **Markdown**.
+* **Structured EARS Specifications (`/spec`)**: Mavin-style EARS requirements (`Ubiquitous`, `Event-Driven`, `State-Driven`, `Unwanted / Prohibit`, `Optional Feature`) backed by a closed `Glossary` and user-defined `BehaviorCatalog`.
+* **Per-Document Template Language (`en` / `ja`)**: The UI, linter, and bundled samples are English-first, while each project can select `English (Default)` or `Japanese (EARS / Test Templates)` for generated EARS statements and test case wording. Legacy `v2.0` / `v2.1` JSON files without a `language` field automatically default to `"ja"`.
+* **SysML Requirement Diagrams & SysML v2 Export (`/spec`, `/fsm`)**: Live Mermaid requirement diagrams (solid decomposition × dashed `«verify»` / `«test»`) and deterministic **SysML v2** textual notation (`.sysml`) covering `part def`, `item def`, `attribute def`, `concern def`, `requirement`, `verification`, and `state def`.
+* **3DEX-Style Interactive Knowledge Graph (`/graph`)**: Cytoscape.js + `dagre` hierarchical graph with 3-direction impact highlighting (**Upstream**, **Downstream**, and **Lateral Impact** via shared Glossary terms).
+* **Deterministic Static Verification (`GraphLinter`)**: Catches missing references, type mismatches, logical domain violations, precondition/behavior conflicts (`LINT-008`), unreachable or dead-end FSM states (`LINT-012`), unused or deprecated glossary terms (`LINT-011`, `LINT-013`), and AC realization/verification gaps (`AC-ERR-*`, `AC-WARN-*`).
+* **Deterministic Test Case Derivation (`/tests`)**: Auto-derives Unit (1-condition negation & safety interlocks with full-requirement re-evaluation), Component (interactive 2D FSM transition matrices), and E2E (Journey) test cases, exportable to **Gherkin (`.feature`)**, **CSV (UTF-8 BOM / RFC 4180)**, and **Markdown**.
 
 ---
 
-## Getting Started
+## Methodology: USDM × WDD × MBSE
 
-ReqPipeline V2.1 runs cross-platform on Windows, macOS, and Linux. **No external database or LLM is required** for the Web Workbench or unit test suite.
+ReqPipeline integrates two practical Japanese requirements-engineering practices into a formal MBSE workflow:
 
-### 1. Prerequisites
+1. **USDM (Universal Specification Describing Manner)**: Enforces a **Rationale-first** hierarchy (`Rationale → Composite Requirement → Atomic Requirement`). Every top-level requirement must trace back to an explicit *Why / User Story*, and high-level composite requirements are decomposed into verifiable atomic behaviors before implementation begins.
+2. **WDD (Why-Driven Development) Achievement Criteria (`AC`)**: Introduces **Achievement Criteria (AC)** as a first-class **many-to-many traceability hub** between realizing `Composite Requirements` and verifying `E2E Journeys` (or `Manual Verification Notes` for physical/bench checks outside discrete logic). Because ACs resolve down to shared domain states and events in the `Glossary`, ReqPipeline automatically surfaces **Lateral Impact**—cross-cutting ripple effects between seemingly independent features that touch the same state variables.
 
-* [**.NET 10.0 SDK**](https://dotnet.microsoft.com/download/dotnet/10.0)
+---
 
-### 2. Clone, Test, and Run
+## Quick Start
+
+### Prerequisites
+
+* [**.NET 10.0 SDK**](https://dotnet.microsoft.com/download/dotnet/10.0) (Windows, macOS, or Linux — no external database or LLM required)
+
+### Run Tests & Launch Workbench
 
 ```bash
-# Clone the repository
 git clone https://github.com/boxdate/ReqPipeline.git
 cd ReqPipeline
 
-# Run the unit test suite (104 tests: Core AST, AC Traceability, GraphLinter, FSM, Journey, SysML, Graph Builder, Test Spec)
+# Run the unit test suite (117 xUnit tests)
 dotnet test
 
-# Run the Blazor Web Workbench
+# Launch the Blazor Web Workbench (default: http://localhost:5087)
 dotnet run --project src/ReqPipeline.Web
 ```
 
-### 3. Open in Browser
+### Try Lateral Impact in 3 Steps
 
-Open the URL shown in the terminal (default: `http://localhost:5087`) in your browser.
-
----
-
-## Basic Usage (Blazor Workbench)
-
-The Web UI features **8 tabs** in the header (`Workbench`, `Glossary`, `Behaviors`, `USDM`, `FSM`, `Journey`, `Tests`, `Graph`) along with real-time `Errors` / `Warnings` badges, a **Project Switcher** (Create New Empty Project, switch between **`CRUD`** / **`DoorLock`** samples, local draft auto-save/restore, and unsaved-change `IsDirty` guard), and **JSON Import / Export**:
-
-1. **Workbench (`/`)**:
-   * Left pane: Switchable **`USDM` (`Rationale → Composite → Atomic`)** and **`Rationale & AC`** tree views.
-   * Center pane: Structured EARS 5-pattern & dynamic `BehaviorCatalog` slot editor, Escape Hatch for non-formalizable constraints, and **AC Editor** (many-to-many Composite/Journey links, viewpoint tags, manual verification notes, and Lateral Impact summary).
-   * Right pane: Live Japanese & English EARS preview and real-time `GraphLinter` diagnostics.
-2. **Glossary (`/glossary`)**:
-   * Manage `ApprovedGlossaryTerm` entries, `Boolean` / `Enum` domains, `ValueLabels`, `DeprecatedLabels`, and Glossary JSON import/export.
-3. **Behaviors (`/behaviors`)**:
-   * Add, edit, and delete `BehaviorDefinition` entries in `BehaviorCatalog`. Selecting a `SemanticEffect` auto-fills recommended `AllowedTargetTypes`, slot flags, and bilingual templates with a live dummy-vocabulary preview.
-4. **USDM View (`/usdm`)**:
-   * 3-mode viewer: **USDM Markdown** (Japanese & Canonical English EARS), **SysML Requirement Diagram** (Mermaid `requirementDiagram`), and **SysML v2** textual export with copy/download.
-5. **FSM View (`/fsm`)**:
-   * View live Mermaid `stateDiagram-v2` diagrams, state health (`Initial`, `Reachable`, `Dead-end`, incoming/outgoing counts), and **SysML v2 `state def`** textual export for every `LifecycleState`.
-6. **Journey (`/journey`)**:
-   * Create and run deterministic walkthrough scenarios (`InitialStates` + `Steps`) to verify happy paths (`Passed`) and interlock/prohibition rules (`Blocked`).
-7. **Test View (`/tests`)**:
-   * Left pane: Viewpoint container tree (`Show All`, `AC Axis` summary & coverage, `Rationale → CompositeRequirement` with `EscapeRecord` manual-review badges, `FSM Transition Matrices` with undefined cell counts, and `E2E Scenarios`).
-   * Right pane: Interactive 2D state-transition matrix (`ValidTransition`, `ConditionalTransition`, `ExplicitProhibit`, `UndefinedNoOp`, plus `HasProhibit` coexistence badges, "Highlight Undefined Cells Only" toggle, and click-to-expand cell details) and filtered test case cards with direct `Open in Workbench →` / `Open in Journey →` links.
-   * Top bar: Summary metrics (viewpoints, total cases, Atomic requirement coverage %, undefined cells, Escape manual review count), Japanese/English toggle, and 3-format export (**Markdown** copy/DL, **CSV** UTF-8 BOM DL with optional execution columns, **Gherkin `.feature`** copy/DL with level filter).
-8. **Graph (`/graph`)**:
-   * Interactive **Cytoscape.js + `dagre` (Left → Right)** knowledge graph with non-color cues (distinct node `shape` × Warm Document CUD palette) and 4 layer toggles (`Atomic`, `Glossary`, `Lateral Impact`, `E2E / Tests`).
-   * Click any node to highlight **Upstream (Slate Blue)**, **Downstream (Deep Teal)**, and **Lateral Impact (Warm Amber dashed)** in 3 directions. Clicking a `Glossary` diamond traces downstream through `Atomic → Composite → AC → Journey / TestSummary`.
-   * Right-pane inspector shows graph statistics, **AC Quick Pivot**, `SharedTermInfo`-backed lateral impact cards (click to smoothly pivot to the impacted AC), direct upstream/downstream pills, and one-click jump to the corresponding editor. Safely shows `EmptyState` on empty projects.
+1. Open the header **Project Switcher** and select **`DoorLock (Embedded Safety)`**.
+2. Navigate to the **`Graph`** tab (`/graph`).
+3. Click **`AC-001`** (either on the canvas or via **AC Quick Pivot** in the right inspector) to see **Upstream**, **Downstream**, and the warm-amber dashed **Lateral Impact** edge to **`AC-002`** via shared terms (`Door Lock State`, `Door Ajar State`, `Driving State`).
 
 ---
 
-## Multi-Domain Sample Datasets
+## 8-Tab Web Workbench
 
-Use the **Project Switcher** in the header to start from an empty project or explore two contrasting Schema `2.1` domains running on the exact same verification engine:
+The header provides 8 tabs (`Workbench`, `Glossary`, `Behaviors`, `Spec`, `FSM`, `Journey`, `Tests`, `Graph`), real-time `Errors` / `Warnings` badges, a **Project Switcher** (`+ New Project...` with `Template Language`, bundled samples, local draft auto-save/restore, and unsaved-changes guard), and **Import JSON / Export JSON**:
+
+1. **Workbench (`/`)**: Switch between **Requirements** and **Achievement Criteria (AC)** trees, edit structured EARS slots or Escape Hatch records, toggle `EARS: EN / JA` template language, and inspect live `GraphLinter` diagnostics.
+2. **Glossary (`/glossary`)**: Manage approved terms (`System`, `Actor`, `DomainObject`, `LifecycleState`, `StateVariable`, `Attribute`, `Event`), `Boolean` / `Enum` domains, `Unit`, `AbstractionNote`, `DeprecatedLabels`, and Glossary JSON import/export.
+3. **Behaviors (`/behaviors`)**: Define domain-specific verbs mapped to the 4 `SemanticEffect` primitives (`MutateState`, `ManageEntity`, `EmitAction`, `Prohibit`), or load the 6 standard CRUD verb presets.
+4. **Spec (`/spec`, alias `/usdm`)**: 3-mode viewer — **Document** (structured preview & Markdown), **SysML Diagram** (Mermaid with Rationale filter, layer toggles, and `.mmd` / SVG export), and **SysML v2 (`.sysml`)** with scope selection (`Full Model`, `Requirements & Verification`, `State Machines Only`).
+5. **FSM (`/fsm`)**: 2-mode viewer — **State Diagram** (live Mermaid `stateDiagram-v2`, state health table, transition table) and **SysML v2 (`.sysml`)** state machine export.
+6. **Journey (`/journey`)**: Author and simulate deterministic multi-step E2E scenarios (`Initial States` + `Steps`) to verify state handoffs (`PASS`), mismatches (`STATE MISMATCH`), and safety interlocks (`BLOCKED`).
+7. **Tests (`/tests`)**: Inspect derived test cases grouped by **Achievement Criteria (AC)**, **Unassigned to AC**, **FSM Transition Matrices** (interactive 2D matrix with undefined-cell highlighting), and **E2E Scenarios**, with **Markdown**, **CSV (UTF-8 BOM)**, and **Gherkin (`.feature`)** export.
+8. **Graph (`/graph`)**: Explore the full dependency network with layer toggles (`Atomic`, `Glossary`, `Lateral Impact`, `E2E / Tests`), 3-direction impact highlighting, and one-click navigation back to editors.
+
+---
+
+## Bundled Sample Datasets (Schema `2.2`, English)
 
 | Sample | File | Domain | Verbs in `BehaviorCatalog` | Highlights |
 | --- | --- | --- | --- | --- |
-| **CRUD** | `samples/crud-sample.v2.json` | Customer Management Web App | `BEH-CREATE`, `BEH-DELETE`, `BEH-SET`, `BEH-TRANSITION`, `BEH-DISPLAY`, `BEH-PROHIBIT` | 4-state screen lifecycle (`List`, `Create`, `Detail`, `Edit`), non-Admin delete prohibition (`JRN-002` `Blocked`), `AC-001 ↔ AC-002` lateral impact via `Customer` & `ScreenState` |
-| **DoorLock** | `samples/doorlock-sample.v2.json` | Vehicle Door Lock & Warning ECU | `BEH-LOCK`, `BEH-UNLOCK`, `BEH-CHIME`, `BEH-RECORD-DTC`, `BEH-INTERLOCK` (no CRUD verbs) | Cyclic `Unlocked ⇄ Locked` FSM, half-door lock & driving unlock interlocks (`LINT-008` fires if preconditions are removed), many-to-many `REQ-001 → AC-001/AC-002`, `AC-001 ↔ AC-002` lateral impact via `DoorLockState`/`DoorAjarState`/`DrivingState` (`AC-003` isolated) |
+| **DoorLock (Embedded Safety)** | `samples/doorlock-sample.v2.json` | Automotive Door Lock Control System | `BEH-LOCK`, `BEH-UNLOCK`, `BEH-CHIME`, `BEH-RECORD-DTC`, `BEH-INTERLOCK` | Cyclic `Unlocked ⇄ Locked` FSM, ajar-door lock & driving-speed unlock interlocks (`LINT-008` fires if preconditions are removed), many-to-many `AC-002 → REQ-002 & REQ-001`, `AC-001 ↔ AC-002` Lateral Impact (`AC-003` isolated) |
+| **CRUD (Web Business)** | `samples/crud-sample.v2.json` | Customer Management CRUD Service | `BEH-CREATE`, `BEH-DELETE`, `BEH-SET`, `BEH-TRANSITION`, `BEH-DISPLAY`, `BEH-PROHIBIT` | 4-state screen lifecycle (`List`, `Create`, `Detail`, `Edit`), non-Admin delete prohibition (`JRN-002` `BLOCKED`), `AC-001 ↔ AC-002` Lateral Impact via `Customer` & `ScreenState` |
 
 ---
 
 ## Project Structure
 
-* `src/ReqPipeline.Core/`: V2.1 Domain AST (`KnowledgeGraphDocument`, `AchievementCriterion`, `BehaviorCatalogModels`), `AcTraceabilityAnalyzer`, `KnowledgeGraphViewModelBuilder`, `GraphLinter`, `FsmGraphBuilder`, `JourneySimulator`, `Testing` (`TestSpecificationGenerator`, `GherkinTestExporter`, `CsvTestExporter`, `MarkdownTestExporter`), and EARS/USDM/Mermaid/SysML v2 renderers (`SysmlRequirementDiagramRenderer`, `SysmlV2Exporter`).
-* `src/ReqPipeline.Web/`: Blazor Interactive Server Workbench (`Home`, `GlossaryEditor`, `BehaviorsEditor`, `UsdmView`, `FsmView`, `JourneyView`, `TestView`, `Graph`, shared `EmptyState` & `UiIcon`).
-* `tests/ReqPipeline.UnitTests/`: 104 xUnit tests covering `AchievementCriteriaTests`, `GraphViewModelBuilderTests`, `SysmlGenerationTests`, `GraphLinter`, `FsmGraphBuilder`, `JourneySimulator`, `TestSpecificationGenerator` + 3-format exporters, and both V2.1 sample datasets.
-* `samples/`: V2.1 sample knowledge graph documents (`crud-sample.v2.json`, `doorlock-sample.v2.json`).
-* `docs/requirements_dev/`: V2.0 / V2.1 design notes and implementation specifications.
-* `src/ReqPipeline.Linter/`: Legacy V1 CLI prototype (optional Ollama LLM integration via `OllamaSettings__ModelName`).
+* `src/ReqPipeline.Core/`: Schema `2.2` Domain AST (`KnowledgeGraphDocument`, `AchievementCriterion`, `BehaviorCatalogModels`), `AcTraceabilityAnalyzer`, `KnowledgeGraphViewModelBuilder`, `GraphLinter`, `FsmGraphBuilder`, `JourneySimulator`, `Testing` (`TestSpecificationGenerator`, `GherkinTestExporter`, `CsvTestExporter`, `MarkdownTestExporter`), and renderers (`RequirementRenderer`, `EnglishRequirementRenderer`, `JapaneseRequirementRenderer`, `UsdmMarkdownRenderer`, `FsmMermaidRenderer`, `SysmlRequirementDiagramRenderer`, `SysmlV2Exporter`).
+* `src/ReqPipeline.Web/`: Blazor Interactive Server Workbench (`Home`, `GlossaryEditor`, `BehaviorsEditor`, `UsdmView`, `FsmView`, `JourneyView`, `TestView`, `Graph`, shared `EmptyState`, `SysmlCodeViewer`, `UiIcon`).
+* `tests/ReqPipeline.UnitTests/`: 117 xUnit tests covering Schema `2.2` & `Language` backward compatibility, AC Traceability, `GraphLinter`, `FsmGraphBuilder`, `JourneySimulator`, SysML diagram & SysML v2 export, `KnowledgeGraphViewModelBuilder`, `TestSpecificationGenerator`, and both sample datasets.
+* `samples/`: Native English Schema `2.2` sample documents (`doorlock-sample.v2.json`, `crud-sample.v2.json`).
+* `docs/requirements_dev/`: Design notes and versioned implementation specifications.
 
 ---
 
 ## Contributing
 
-ReqPipeline is an open-source project aiming for a world where everyone can write unambiguous, verifiable specifications.
+Contributions are welcome!
 
-### Ways to Contribute
+1. Fork this repository and create a feature branch (`git checkout -b feature/my-feature`).
+2. Make your changes and verify `dotnet build` and `dotnet test` pass cleanly.
+3. Open a Pull Request.
 
-* **Domain Sample Datasets**: Real-world `*.v2.json` knowledge graphs from embedded control, workflow, inventory, or web domains to stress-test `SemanticEffect`, `GraphLinter`, and `AcTraceabilityAnalyzer`.
-* **Verification & Analysis Rules**: New deterministic checks, FSM/Journey/AC diagnostics, and edge-case tests in `tests/ReqPipeline.UnitTests/`.
-* **UI/UX Improvements (Blazor)**: Enhancements to the Workbench, Knowledge Graph View, Behaviors editor, FSM View, and Journey Simulator.
-* **Bug Reports & Documentation**: Issues, reproduction steps, and bilingual documentation improvements.
+## License
 
-### How to Start Developing
-
-1. Fork this repository.
-2. Create a new branch (`git checkout -b feature/amazing-feature`).
-3. Make your changes and verify `dotnet build` and `dotnet test` pass.
-4. Commit and push your branch, then open a Pull Request.
-
-## Tested Environments
-
-Built on .NET 10, ReqPipeline is designed for Windows, macOS, and Linux (verified on Ubuntu / Linux). Feedback and test reports on Windows and macOS (including Apple Silicon) are very welcome via Issues!
+MIT License.

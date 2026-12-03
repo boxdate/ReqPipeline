@@ -21,14 +21,14 @@
                 </div>
             </div>
             <div class="d-flex gap-1 flex-shrink-0">
-                <button type="button" class="v2-btn v2-btn-xs v2-btn-outline" title="理由 (Rationale) を追加"
+                <button type="button" class="v2-btn v2-btn-xs v2-btn-outline" title="Add Rationale"
                         @onclick="() => Workspace.AddRationale()">
                     <UiIcon Name="plus" Size="12" />
-                    <span>理由</span>
+                    <span>Rationale</span>
                 </button>
                 @if (isAcMode)
                 {
-                    <button type="button" class="v2-btn v2-btn-xs v2-btn-outline-primary" title="達成基準 (AC) を追加"
+                    <button type="button" class="v2-btn v2-btn-xs v2-btn-outline-primary" title="Add Achievement Criterion (AC)"
                             @onclick="() => Workspace.AddAchievementCriterion()">
                         <UiIcon Name="plus" Size="12" />
                         <span>AC</span>
@@ -36,10 +36,10 @@
                 }
                 else
                 {
-                    <button type="button" class="v2-btn v2-btn-xs v2-btn-outline-primary" title="親要求を追加"
+                    <button type="button" class="v2-btn v2-btn-xs v2-btn-outline-primary" title="Add Composite Requirement"
                             @onclick="() => Workspace.AddCompositeRequirement()">
                         <UiIcon Name="plus" Size="12" />
-                        <span>親要求</span>
+                        <span>Composite</span>
                     </button>
                 }
             </div>
@@ -65,7 +65,7 @@
                         <span class="text-truncate">
                             <span class="v2-mono-id me-1">@rationale.Id</span>@rationale.Title
                         </span>
-                        <button type="button" class="v2-btn v2-btn-xs v2-btn-ghost p-1" title="この理由に達成基準 (AC) を追加"
+                        <button type="button" class="v2-btn v2-btn-xs v2-btn-ghost p-1" title="Add Achievement Criterion (AC) under this Rationale"
                                 @onclick:stopPropagation="true"
                                 @onclick="() => Workspace.AddAchievementCriterion(rationale.Id)">
                             <UiIcon Name="plus" Size="12" />
@@ -74,7 +74,7 @@
 
                     @if (linkedAcs.Count == 0)
                     {
-                        <div class="small v2-text-muted ps-2 py-1" style="font-size: 0.74rem;">AC 未登録</div>
+                        <div class="small v2-text-muted ps-2 py-1" style="font-size: 0.74rem;">No ACs</div>
                     }
                     else
                     {
@@ -96,7 +96,7 @@
                     <div class="tree-rationale-header tree-rationale-header-danger">
                         <span class="d-inline-flex align-items-center gap-1">
                             <UiIcon Name="alert-triangle" Size="13" />
-                            <span>根拠未設定 AC (AC-ERR-001)</span>
+                            <span>Unlinked AC (AC-ERR-001)</span>
                         </span>
                     </div>
                     @foreach (var ac in orphanAcs)
@@ -128,7 +128,7 @@
                     <span class="text-truncate">
                         <span class="v2-mono-id me-1">@rationale.Id</span>@rationale.Title
                     </span>
-                    <button type="button" class="v2-btn v2-btn-xs v2-btn-ghost p-1" title="この理由に親要求を追加"
+                    <button type="button" class="v2-btn v2-btn-xs v2-btn-ghost p-1" title="Add Composite Requirement under this Rationale"
                             @onclick:stopPropagation="true"
                             @onclick="() => Workspace.AddCompositeRequirement(rationale.Id)">
                         <UiIcon Name="plus" Size="12" />
@@ -155,7 +155,7 @@
                 <div class="tree-rationale-header tree-rationale-header-danger">
                     <span class="d-inline-flex align-items-center gap-1">
                         <UiIcon Name="alert-triangle" Size="13" />
-                        <span>未紐付け要求 (LINT-006)</span>
+                        <span>Unlinked Requirements (LINT-006)</span>
                     </span>
                 </div>
                 @foreach (var orphan in orphans)
@@ -180,7 +180,7 @@
                         aria-selected="@(!isAcMode)"
                         class="v2-segment-item @(!isAcMode ? "active" : "")"
                         @onclick='() => Workspace.SetWorkbenchMode("usdm")'>
-                    <span>要求 (USDM)</span>
+                    <span>Requirements</span>
                     <span class="v2-mono-id">@Workspace.Document.Requirements.Count</span>
                 </button>
                 <button type="button"
@@ -188,18 +188,33 @@
                         aria-selected="@isAcMode"
                         class="v2-segment-item @(isAcMode ? "active" : "")"
                         @onclick='() => Workspace.SetWorkbenchMode("ac")'>
-                    <span>達成基準 (AC)</span>
+                    <span>Achievement Criteria (AC)</span>
                     <span class="v2-mono-id">@Workspace.Document.AchievementCriteria.Count</span>
                 </button>
             </div>
 
-            @if (isAcMode)
-            {
-                <button type="button" class="v2-btn v2-btn-xs v2-btn-primary" @onclick="() => Workspace.AddAchievementCriterion()">
-                    <UiIcon Name="plus" Size="12" />
-                    <span>達成基準 (AC) を追加</span>
-                </button>
-            }
+            <div class="d-flex align-items-center gap-2">
+                <div class="v2-segment" role="group" aria-label="Template Language" title="EARS and Test Template Language">
+                    <button type="button"
+                            class="v2-segment-item @(!Workspace.Document.IsJapanese ? "active" : "")"
+                            @onclick='() => Workspace.SetDocumentLanguage("en")'>
+                        EARS: EN
+                    </button>
+                    <button type="button"
+                            class="v2-segment-item @(Workspace.Document.IsJapanese ? "active" : "")"
+                            @onclick='() => Workspace.SetDocumentLanguage("ja")'>
+                        JA
+                    </button>
+                </div>
+
+                @if (isAcMode)
+                {
+                    <button type="button" class="v2-btn v2-btn-xs v2-btn-primary" @onclick="() => Workspace.AddAchievementCriterion()">
+                        <UiIcon Name="plus" Size="12" />
+                        <span>Add AC</span>
+                    </button>
+                }
+            </div>
         </div>
 
         @{
@@ -212,18 +227,18 @@
             @if (Workspace.Document.AchievementCriteria.Count == 0)
             {
                 <EmptyState Icon="clipboard-check"
-                            Title="達成基準（AC）がまだ登録されていません"
-                            Description="WDD（Why Driven Development）の達成基準を作成し、実現側の親要求（Composite）と検証側の E2E（Journey）を多対多で紐づけましょう。">
+                            Title="No Achievement Criteria (AC) Yet"
+                            Description="Create WDD Achievement Criteria to connect realizing Composite Requirements and verifying E2E Journeys in a many-to-many traceability hub.">
                     <Actions>
                         <button type="button" class="v2-btn v2-btn-sm v2-btn-primary" @onclick="() => Workspace.AddAchievementCriterion()">
                             <UiIcon Name="plus" Size="13" />
-                            <span>最初の達成基準 (AC) を作成</span>
+                            <span>Create First AC</span>
                         </button>
                         @if (Workspace.Document.Rationales.Count == 0)
                         {
                             <button type="button" class="v2-btn v2-btn-sm v2-btn-outline" @onclick="() => { Workspace.AddRationale(); }">
                                 <UiIcon Name="plus" Size="13" />
-                                <span>先に Rationale を作成</span>
+                                <span>Create Rationale First</span>
                             </button>
                         }
                     </Actions>
@@ -233,8 +248,8 @@
             {
                 <EmptyState Icon="clipboard-check"
                             Compact="true"
-                            Title="編集する達成基準（AC）を選択してください"
-                            Description="左のツリーから AC を選択するか、新しく作成してください。" />
+                            Title="Select an Achievement Criterion (AC)"
+                            Description="Select an AC from the left tree or create a new one." />
             }
             else
             {
@@ -251,17 +266,17 @@
 
                 <div class="d-flex align-items-center justify-content-between mb-3 flex-wrap gap-2">
                     <div class="d-flex align-items-center gap-2">
-                        <span class="v2-badge v2-badge-outline">AchievementCriterion (AC)</span>
+                        <span class="v2-badge v2-badge-outline">Achievement Criterion (AC)</span>
                         <span class="v2-mono-id fw-bold">@selectedAc.Id</span>
                     </div>
                     <button type="button" class="v2-btn v2-btn-sm v2-btn-outline-danger"
                             @onclick="() => Workspace.DeleteAchievementCriterion(selectedAc.Id)">
                         <UiIcon Name="trash" Size="13" />
-                        <span>削除</span>
+                        <span>Delete</span>
                     </button>
                 </div>
 
-                <!-- 1. 基本情報 -->
+                <!-- 1. Basic Information -->
                 <div class="slot-card">
                     <div class="row g-3">
                         <div class="col-md-4">
@@ -272,13 +287,13 @@
                         </div>
                         <div class="col-md-8">
                             <label class="slot-label">
-                                親 Rationale (US / Why)
-                                <span class="slot-type-hint">必須 (AC-ERR-001)</span>
+                                Parent Rationale (Why / User Story)
+                                <span class="slot-type-hint">Required · AC-ERR-001</span>
                             </label>
                             <select class="form-select form-select-sm"
                                     value="@selectedAc.RationaleId"
                                     @onchange="e => { selectedAc.RationaleId = e.Value?.ToString() ?? string.Empty; Workspace.NotifyChanged(); }">
-                                <option value="">-- Rationale を選択 --</option>
+                                <option value="">-- Select Rationale --</option>
                                 @foreach (var rat in Workspace.Document.Rationales)
                                 {
                                     <option value="@rat.Id">[@rat.Id] @rat.Title</option>
@@ -286,53 +301,53 @@
                                 @if (!string.IsNullOrWhiteSpace(selectedAc.RationaleId)
                                     && !Workspace.Document.Rationales.Any(r => string.Equals(r.Id, selectedAc.RationaleId, StringComparison.Ordinal)))
                                 {
-                                    <option value="@selectedAc.RationaleId">[未定義] @selectedAc.RationaleId</option>
+                                    <option value="@selectedAc.RationaleId">[Missing] @selectedAc.RationaleId</option>
                                 }
                             </select>
                         </div>
                         <div class="col-12">
                             <label class="slot-label">
-                                タイトル (達成基準・観点名)
-                                <span class="slot-type-hint">必須 (AC-ERR-004)</span>
+                                Title (Achievement Criterion / Viewpoint)
+                                <span class="slot-type-hint">Required · AC-ERR-004</span>
                             </label>
                             <input type="text" class="form-control form-control-sm"
-                                   placeholder="例: 通常施錠・解錠とアンサーバック通知"
+                                   placeholder="e.g., Reliable locking/unlocking with answer-back feedback"
                                    value="@selectedAc.Title"
                                    @oninput="e => { selectedAc.Title = e.Value?.ToString() ?? string.Empty; Workspace.NotifyChanged(); }" />
                         </div>
                         <div class="col-12">
-                            <label class="slot-label">達成基準の説明 (Description)</label>
+                            <label class="slot-label">Description</label>
                             <textarea class="form-control form-control-sm v2-prose" rows="3"
-                                      placeholder="WDD で合意した達成基準本文や完了条件を記述"
+                                      placeholder="Describe the agreed acceptance or completion criteria..."
                                       value="@selectedAc.Description"
                                       @oninput="e => { selectedAc.Description = e.Value?.ToString() ?? string.Empty; Workspace.NotifyChanged(); }"></textarea>
                         </div>
                     </div>
                 </div>
 
-                <!-- 2. 実現側: 親要求 (Composite) 紐づけ -->
+                <!-- 2. Realization: Linked Composite Requirements -->
                 <div class="slot-card">
                     <div class="slot-card-header">
                         <label class="slot-label mb-0">
-                            実現側: 親要求 (Composite) 紐づけ
-                            <span class="slot-type-hint">多対多可 · AC-WARN-001</span>
+                            Realization: Linked Composite Requirements
+                            <span class="slot-type-hint">Many-to-many · AC-WARN-001</span>
                         </label>
                         <span class="v2-badge @(selectedAc.LinkedCompositeIds.Count > 0 ? "v2-badge-primary" : "v2-badge-warning")">
-                            @selectedAc.LinkedCompositeIds.Count 件選択中
+                            @selectedAc.LinkedCompositeIds.Count selected
                         </span>
                     </div>
 
                     @if (allComposites.Count == 0)
                     {
                         <div class="small v2-text-muted">
-                            親要求（Composite）がまだありません。「要求 (USDM)」モードで親要求を作成してください。
+                            No Composite Requirements exist yet. Create one in the Requirements tab.
                         </div>
                     }
                     else
                     {
                         <div class="mb-2">
                             <input type="text" class="form-control form-control-sm"
-                                   placeholder="親要求を ID・タイトルで絞り込み..."
+                                   placeholder="Filter Composite Requirements by ID or title..."
                                    @bind="_acCompositeSearch" @bind:event="oninput" />
                         </div>
                         <div class="v2-checklist-scroll">
@@ -356,28 +371,28 @@
                             }
                             @if (filteredComposites.Count == 0)
                             {
-                                <div class="small v2-text-muted p-2 text-center">一致する親要求がありません。</div>
+                                <div class="small v2-text-muted p-2 text-center">No matching Composite Requirements.</div>
                             }
                         </div>
                     }
                 </div>
 
-                <!-- 3. 検証側: E2E (Journey) 紐づけ -->
+                <!-- 3. Verification: Linked E2E Journeys -->
                 <div class="slot-card">
                     <div class="slot-card-header">
                         <label class="slot-label mb-0">
-                            検証側: E2E シナリオ (Journey) 紐づけ
-                            <span class="slot-type-hint">多対多可 · AC-WARN-002</span>
+                            Verification: Linked E2E Journeys
+                            <span class="slot-type-hint">Many-to-many · AC-WARN-002</span>
                         </label>
                         <span class="v2-badge @(selectedAc.LinkedJourneyIds.Count > 0 ? "v2-badge-success" : "v2-badge-outline")">
-                            @selectedAc.LinkedJourneyIds.Count 件選択中
+                            @selectedAc.LinkedJourneyIds.Count selected
                         </span>
                     </div>
 
                     @if (Workspace.Document.Journeys.Count == 0)
                     {
                         <div class="small v2-text-muted">
-                            Journey が未登録です。<button type="button" class="v2-btn-link" @onclick='() => Navigation.NavigateTo("/journey")'>Journey ビューで作成</button>するか、下の手動検証観点メモを記入してください。
+                            No Journeys defined yet. <button type="button" class="v2-btn-link" @onclick='() => Navigation.NavigateTo("/journey")'>Create one in Journey</button> or add a Manual Verification Note below.
                         </div>
                     }
                     else
@@ -394,7 +409,7 @@
                                     <span class="flex-grow-1" style="min-width: 0;">
                                         <span class="v2-mono-id me-1">@jrn.Id</span>
                                         <span class="fw-semibold v2-text-primary">@jrn.Title</span>
-                                        <span class="small v2-text-muted ms-1">(@jrn.Steps.Count ステップ)</span>
+                                        <span class="small v2-text-muted ms-1">(@jrn.Steps.Count @(jrn.Steps.Count == 1 ? "step" : "steps"))</span>
                                     </span>
                                 </label>
                             }
@@ -402,19 +417,19 @@
                     }
                 </div>
 
-                <!-- 4. 観点タグ & 手動検証観点メモ -->
+                <!-- 4. Viewpoint Tags & Manual Verification Note -->
                 <div class="slot-card">
                     <div class="mb-3">
-                        <label class="slot-label">観点タグ (ViewpointTags)</label>
+                        <label class="slot-label">Viewpoint Tags</label>
                         <div class="d-flex gap-1 mb-2">
                             <input type="text" class="form-control form-control-sm"
-                                   placeholder="例: 正, 禁, 安全, 物理:連打（カンマ区切り可）"
+                                   placeholder="e.g., Normal, Prohibit, Safety, Physical:Bounce (comma-separated)"
                                    @bind="_newAcTag"
                                    @onkeydown="e => OnAcTagKeyDown(e, selectedAc)" />
                             <button type="button" class="v2-btn v2-btn-sm v2-btn-outline-primary"
                                     @onclick="() => AddAcTags(selectedAc)">
                                 <UiIcon Name="plus" Size="12" />
-                                <span>追加</span>
+                                <span>Add</span>
                             </button>
                         </div>
                         @if (selectedAc.ViewpointTags.Count > 0)
@@ -425,7 +440,7 @@
                                     <span class="v2-badge v2-badge-outline">
                                         <span>@tag</span>
                                         <button type="button" class="v2-btn v2-btn-ghost p-0" style="color: inherit;"
-                                                aria-label="タグを削除"
+                                                aria-label="Remove tag"
                                                 @onclick="() => RemoveAcTag(selectedAc, tag)">
                                             <UiIcon Name="x" Size="11" />
                                         </button>
@@ -437,39 +452,39 @@
 
                     <div>
                         <label class="slot-label">
-                            手動検証観点メモ (ManualVerificationNote)
-                            <span class="slot-type-hint">任意 · 離散論理外の物理・運用観点</span>
+                            Manual Verification Note
+                            <span class="slot-type-hint">Optional · Physical / bench / operational checks outside discrete logic</span>
                         </label>
                         <textarea class="form-control form-control-sm v2-prose" rows="2"
-                                  placeholder="例: チャタリング・同時押し時の実機応答確認、500ms 以内のハードウェア遮断確認"
+                                  placeholder="e.g., Verify switch bounce (< 50 ms) and simultaneous press behavior on hardware bench"
                                   value="@selectedAc.ManualVerificationNote"
                                   @oninput="e => { selectedAc.ManualVerificationNote = EmptyToNull(e.Value?.ToString()); Workspace.NotifyChanged(); }"></textarea>
                     </div>
                 </div>
 
-                <!-- 5. 関連・横飛び火プレビュー (AcTraceabilityAnalyzer) -->
+                <!-- 5. Lateral Impact Preview (AcTraceabilityAnalyzer) -->
                 <div class="slot-card">
                     <div class="slot-card-header">
-                        <span class="slot-label mb-0">関連・横飛び火プレビュー（自動導出）</span>
+                        <span class="slot-label mb-0">Traceability &amp; Lateral Impact Preview (Auto-derived)</span>
                         <span class="v2-mono-id">AcTraceabilityAnalyzer</span>
                     </div>
 
                     <div class="d-flex align-items-center flex-wrap gap-2 mb-2 small">
                         <span class="v2-badge v2-badge-outline">
-                            配下 Atomic: @acTrace.ResolvedAtomicIds.Count 件
+                            Resolved Atomic: @acTrace.ResolvedAtomicIds.Count
                         </span>
                         <span class="v2-badge v2-badge-outline">
-                            参照 Glossary: @acTrace.ReferencedTermIds.Count 語彙
+                            Glossary Terms: @acTrace.ReferencedTermIds.Count
                         </span>
                         <span class="v2-badge @(acTrace.LateralImpactAcLinks.Count > 0 ? "v2-badge-warning" : "v2-badge-outline")">
-                            横飛び火候補: @acTrace.LateralImpactAcLinks.Count 件
+                            Lateral Impact: @acTrace.LateralImpactAcLinks.Count
                         </span>
                     </div>
 
                     @if (acTrace.ResolvedAtomicIds.Count > 0)
                     {
                         <div class="mb-3">
-                            <div class="small v2-text-muted mb-1">解決された Atomic 要求（クリックで USDM エディタへ移動）:</div>
+                            <div class="small v2-text-muted mb-1">Resolved Atomic Requirements (click to open in editor):</div>
                             <div class="chip-group">
                                 @foreach (var atomicId in acTrace.ResolvedAtomicIds)
                                 {
@@ -485,10 +500,10 @@
                     }
 
                     <div>
-                        <div class="small v2-text-muted mb-1">共有 Glossary 経由の横飛び火候補（他 AC）:</div>
+                        <div class="small v2-text-muted mb-1">Lateral Impact via Shared Terms (other ACs):</div>
                         @if (acTrace.LateralImpactAcLinks.Count == 0)
                         {
-                            <div class="small v2-text-muted">同じ状態・ドメイン語彙を共有する他の AC は検出されていません。</div>
+                            <div class="small v2-text-muted">No other ACs share state or domain glossary terms with this AC.</div>
                         }
                         else
                         {
@@ -498,7 +513,7 @@
                                     var sharedLabels = string.Join(", ", link.SharedTerms.Select(t => t.DisplayName));
                                     <button type="button"
                                             class="v2-lateral-badge"
-                                            title="共有語彙: @sharedLabels"
+                                            title="Shared Terms: @sharedLabels"
                                             @onclick="() => Workspace.SelectAc(link.TargetAcId, switchToAcMode: true)">
                                         <UiIcon Name="git-branch" Size="12" />
                                         <span class="font-monospace">@link.TargetAcId</span>
@@ -521,44 +536,44 @@
 
             <div class="d-flex align-items-center justify-content-between mb-3 flex-wrap gap-2">
                 <div class="d-flex align-items-center gap-2">
-                    <span class="v2-badge v2-badge-outline">Rationale (理由)</span>
+                    <span class="v2-badge v2-badge-outline">Rationale</span>
                     <span class="v2-mono-id fw-bold">@selectedRationale.Id</span>
                 </div>
                 <div class="d-flex gap-2">
                     <button type="button" class="v2-btn v2-btn-sm v2-btn-primary"
                             @onclick="() => Workspace.AddCompositeRequirement(selectedRationale.Id)">
                         <UiIcon Name="plus" Size="13" />
-                        <span>この理由に親要求を追加</span>
+                        <span>Add Composite Requirement</span>
                     </button>
                     <button type="button" class="v2-btn v2-btn-sm v2-btn-outline-danger"
                             @onclick="() => Workspace.DeleteRationale(selectedRationale.Id)">
                         <UiIcon Name="trash" Size="13" />
-                        <span>削除</span>
+                        <span>Delete</span>
                     </button>
                 </div>
             </div>
 
             <div class="slot-card">
                 <div class="small v2-text-muted mb-3 v2-prose">
-                    本来は上流（WDD 等）で導出した理由をインポートして利用しますが、テスト・試作時の微修正や追加をここで行えます。
+                    Capture the business objective, Why, or User Story that motivates downstream Composite Requirements and Achievement Criteria.
                 </div>
                 <div class="row g-3">
                     <div class="col-md-8">
-                        <label class="slot-label">タイトル</label>
+                        <label class="slot-label">Title</label>
                         <input type="text" class="form-control form-control-sm"
                                value="@selectedRationale.Title"
                                @oninput="e => { selectedRationale.Title = e.Value?.ToString() ?? string.Empty; Workspace.NotifyChanged(); }" />
                     </div>
                     <div class="col-md-4">
-                        <label class="slot-label">ステークホルダー</label>
-                        <input type="text" class="form-control form-control-sm" placeholder="例: 営業部門"
+                        <label class="slot-label">Stakeholder</label>
+                        <input type="text" class="form-control form-control-sm" placeholder="e.g., Functional Safety"
                                value="@selectedRationale.Stakeholder"
                                @oninput="e => { selectedRationale.Stakeholder = EmptyToNull(e.Value?.ToString()); Workspace.NotifyChanged(); }" />
                     </div>
                     <div class="col-12">
-                        <label class="slot-label">理由本文 (Description)</label>
+                        <label class="slot-label">Rationale Description (Why / User Story)</label>
                         <textarea class="form-control form-control-sm v2-prose" rows="3"
-                                  placeholder="なぜこの要求群が必要か（背景・目的・課題）を記述"
+                                  placeholder="Explain why this requirement group is needed (context, goal, or user story)"
                                   value="@selectedRationale.Description"
                                   @oninput="e => { selectedRationale.Description = e.Value?.ToString() ?? string.Empty; Workspace.NotifyChanged(); }"></textarea>
                     </div>
@@ -567,11 +582,11 @@
 
             <div class="slot-card">
                 <div class="slot-card-header">
-                    <span class="slot-label mb-0">紐付く親要求 (@linkedParents.Count 件)</span>
+                    <span class="slot-label mb-0">Linked Composite Requirements (@linkedParents.Count)</span>
                 </div>
                 @if (linkedParents.Count == 0)
                 {
-                    <div class="small v2-text-muted">まだ親要求が紐付いていません。</div>
+                    <div class="small v2-text-muted">No Composite Requirements are linked to this Rationale yet.</div>
                 }
                 else
                 {
@@ -584,7 +599,7 @@
                                     <span class="v2-mono-id me-1">@p.Id</span>@p.Title
                                 </span>
                                 <span class="v2-btn-link">
-                                    <span>開く</span>
+                                    <span>Open</span>
                                     <UiIcon Name="arrow-right" Size="13" />
                                 </span>
                             </button>
@@ -598,16 +613,16 @@
             @if (Workspace.Document.Rationales.Count == 0 && Workspace.Document.Requirements.Count == 0)
             {
                 <EmptyState Icon="file-text"
-                            Title="まだ根拠（US / Rationale）がありません"
-                            Description="まずは要求の背景となる根拠（Rationale）を作成するか、Glossary でドメイン語彙を定義して仕様設計を始めましょう。">
+                            Title="No Rationales Defined Yet"
+                            Description="Start by creating a Rationale (Why / User Story) or defining domain terms in the Glossary.">
                     <Actions>
                         <button type="button" class="v2-btn v2-btn-sm v2-btn-primary" @onclick="() => Workspace.AddRationale()">
                             <UiIcon Name="plus" Size="13" />
-                            <span>最初の Rationale を作成</span>
+                            <span>Create First Rationale</span>
                         </button>
                         <button type="button" class="v2-btn v2-btn-sm v2-btn-outline" @onclick='() => Navigation.NavigateTo("/glossary")'>
                             <UiIcon Name="book-open" Size="13" />
-                            <span>Glossary から語彙を定義</span>
+                            <span>Open Glossary</span>
                         </button>
                     </Actions>
                 </EmptyState>
@@ -616,12 +631,12 @@
             {
                 <EmptyState Icon="file-text"
                             Compact="true"
-                            Title="編集するノードを選択してください"
-                            Description="左のツリーから Rationale または要求ノードを選択するか、新しく親要求を追加してください。">
+                            Title="Select a Node to Edit"
+                            Description="Select a Rationale or Requirement from the left tree, or add a new Composite Requirement.">
                     <Actions>
                         <button type="button" class="v2-btn v2-btn-sm v2-btn-outline-primary" @onclick="() => Workspace.AddCompositeRequirement()">
                             <UiIcon Name="plus" Size="13" />
-                            <span>親要求を追加</span>
+                            <span>Add Composite Requirement</span>
                         </button>
                     </Actions>
                 </EmptyState>
@@ -631,17 +646,17 @@
         {
             <div class="d-flex align-items-center justify-content-between mb-3 flex-wrap gap-2">
                 <div class="d-flex align-items-center gap-2">
-                    <span class="v2-badge v2-badge-outline">Composite (親要求)</span>
+                    <span class="v2-badge v2-badge-outline">Composite Requirement</span>
                     <span class="v2-mono-id fw-bold">@selected.Id</span>
                 </div>
                 <div class="d-flex gap-2">
                     <button type="button" class="v2-btn v2-btn-sm v2-btn-primary" @onclick="() => Workspace.AddAtomicChild(selected)">
                         <UiIcon Name="plus" Size="13" />
-                        <span>子要求（動作）を追加</span>
+                        <span>Add Atomic Requirement</span>
                     </button>
                     <button type="button" class="v2-btn v2-btn-sm v2-btn-outline-danger" @onclick="() => Workspace.DeleteRequirement(selected.Id)">
                         <UiIcon Name="trash" Size="13" />
-                        <span>削除</span>
+                        <span>Delete</span>
                     </button>
                 </div>
             </div>
@@ -649,24 +664,24 @@
             <div class="slot-card">
                 <div class="row g-3">
                     <div class="col-md-8">
-                        <label class="slot-label">タイトル</label>
+                        <label class="slot-label">Title</label>
                         <input type="text" class="form-control form-control-sm"
                                value="@selected.Title"
                                @oninput="e => { selected.Title = e.Value?.ToString() ?? string.Empty; Workspace.NotifyChanged(); }" />
                     </div>
                     <div class="col-md-4">
                         <label class="slot-label">Namespace</label>
-                        <input type="text" class="form-control form-control-sm" placeholder="例: customer.crud"
+                        <input type="text" class="form-control form-control-sm" placeholder="e.g., customer.crud"
                                value="@selected.Namespace"
                                @oninput="e => { selected.Namespace = EmptyToNull(e.Value?.ToString()); Workspace.NotifyChanged(); }" />
                     </div>
                     <div class="col-12">
                         <label class="slot-label">
-                            親要求の文章（分解前の要求文）
-                            <span class="slot-type-hint">自然言語で記述可</span>
+                            Composite Summary (High-Level Requirement Statement)
+                            <span class="slot-type-hint">Natural language allowed</span>
                         </label>
                         <textarea class="form-control form-control-sm v2-prose" rows="3"
-                                  placeholder="例: 利用者が新規顧客を登録し、一覧から選択して詳細画面へ遷移できること。"
+                                  placeholder="e.g., Control normal door locking, unlocking while parked, and answer-back chime notification."
                                   value="@selected.Summary"
                                   @oninput="e => { selected.Summary = EmptyToNull(e.Value?.ToString()); Workspace.NotifyChanged(); }"></textarea>
                     </div>
@@ -675,8 +690,8 @@
 
             <div class="slot-card">
                 <label class="slot-label">
-                    RationaleRefs (理由の紐付け)
-                    <span class="slot-type-hint">最上位要求は1つ以上必須 (LINT-006)</span>
+                    RationaleRefs
+                    <span class="slot-type-hint">At least one required for top-level requirements · LINT-006</span>
                 </label>
                 <div class="chip-group mt-2">
                     @foreach (var rat in Workspace.Document.Rationales)
@@ -698,13 +713,13 @@
             <div class="slot-card">
                 <div class="slot-card-header">
                     <span class="slot-label mb-0">
-                        分解前の共通要素（子要求へ自動引き継ぎ）
+                        Shared Context (Inherited by Child Atomic Requirements)
                         <span class="slot-type-hint">Context / Actor / Trigger / Subject</span>
                     </span>
                 </div>
 
                 <div class="mb-3">
-                    <label class="slot-label">既定の EARS パターン</label>
+                    <label class="slot-label">Default EARS Pattern</label>
                     <div class="chip-group">
                         @foreach (var pattern in Enum.GetValues<EarsEntryPattern>())
                         {
@@ -719,11 +734,11 @@
 
                 <div class="row g-3 mb-3">
                     <div class="col-md-4">
-                        <label class="slot-label">対象システム <span class="slot-type-hint">System</span></label>
+                        <label class="slot-label">Subject System <span class="slot-type-hint">System</span></label>
                         <select class="form-select form-select-sm"
                                 value="@(selected.SubjectSystemRef ?? "")"
                                 @onchange="e => { selected.SubjectSystemRef = EmptyToNull(e.Value?.ToString()); Workspace.NotifyChanged(); }">
-                            <option value="">-- 未選択 --</option>
+                            <option value="">-- Unselected --</option>
                             @foreach (var sys in Workspace.GetGlossaryByTypes(ConceptType.System))
                             {
                                 <option value="@sys.Id">@FormatTermOption(sys)</option>
@@ -731,11 +746,11 @@
                         </select>
                     </div>
                     <div class="col-md-4">
-                        <label class="slot-label">共通アクター <span class="slot-type-hint">Actor</span></label>
+                        <label class="slot-label">Shared Actor <span class="slot-type-hint">Actor</span></label>
                         <select class="form-select form-select-sm"
                                 value="@(selected.ActorRef ?? "")"
                                 @onchange="e => { selected.ActorRef = EmptyToNull(e.Value?.ToString()); Workspace.NotifyChanged(); }">
-                            <option value="">-- 指定なし --</option>
+                            <option value="">-- None --</option>
                             @foreach (var actor in Workspace.GetGlossaryByTypes(ConceptType.Actor))
                             {
                                 <option value="@actor.Id">@FormatTermOption(actor)</option>
@@ -743,11 +758,11 @@
                         </select>
                     </div>
                     <div class="col-md-4">
-                        <label class="slot-label">共通トリガー <span class="slot-type-hint">Event</span></label>
+                        <label class="slot-label">Shared Trigger <span class="slot-type-hint">Event</span></label>
                         <select class="form-select form-select-sm"
                                 value="@(selected.TriggerEventRef ?? "")"
                                 @onchange="e => { selected.TriggerEventRef = EmptyToNull(e.Value?.ToString()); Workspace.NotifyChanged(); }">
-                            <option value="">-- 指定なし --</option>
+                            <option value="">-- None --</option>
                             @foreach (var evt in Workspace.GetGlossaryByTypes(ConceptType.Event))
                             {
                                 <option value="@evt.Id">@FormatTermOption(evt)</option>
@@ -758,11 +773,11 @@
 
                 <div>
                     <div class="d-flex align-items-center justify-content-between mb-2">
-                        <span class="slot-label mb-0">共通の前提条件 (Preconditions)</span>
+                        <span class="slot-label mb-0">Shared Preconditions</span>
                         <button type="button" class="v2-btn v2-btn-xs v2-btn-outline-primary"
                                 @onclick="() => AddPrecondition(selected)">
                             <UiIcon Name="plus" Size="12" />
-                            <span>条件追加</span>
+                            <span>Add Condition</span>
                         </button>
                     </div>
                     @{
@@ -770,7 +785,7 @@
                     }
                     @if (selected.Preconditions.Count == 0)
                     {
-                        <div class="small v2-text-muted">共通の前提条件はありません。</div>
+                        <div class="small v2-text-muted">No shared preconditions defined.</div>
                     }
                     else
                     {
@@ -785,7 +800,7 @@
                                         <select class="form-select form-select-sm"
                                                 value="@clause.StateTermRef"
                                                 @onchange="e => OnPreconditionStateChanged(clause, e.Value?.ToString())">
-                                            <option value="">-- 状態語彙を選択 --</option>
+                                            <option value="">-- Select State Term --</option>
                                             @foreach (var st in parentStateTerms)
                                             {
                                                 <option value="@st.Id">@FormatTermOption(st) (@st.ConceptType)</option>
@@ -803,7 +818,7 @@
                                         </select>
                                     </div>
                                     <div class="col-md-2 text-end">
-                                        <button type="button" class="v2-btn v2-btn-xs v2-btn-outline-danger" title="条件を削除"
+                                        <button type="button" class="v2-btn v2-btn-xs v2-btn-outline-danger" title="Remove condition"
                                                 @onclick="() => { selected.Preconditions.RemoveAt(idx); Workspace.NotifyChanged(); }">
                                             <UiIcon Name="trash" Size="12" />
                                         </button>
@@ -828,10 +843,10 @@
 
             <div class="slot-card">
                 <div class="slot-card-header">
-                    <span class="slot-label mb-0">連続した振る舞いフロー (子要求ステップ)</span>
+                    <span class="slot-label mb-0">Behavior Flow (Child Atomic Requirements)</span>
                     <button type="button" class="v2-btn v2-btn-xs v2-btn-outline-primary" @onclick="() => Workspace.AddAtomicChild(selected)">
                         <UiIcon Name="plus" Size="12" />
-                        <span>子要求（動作）を追加</span>
+                        <span>Add Atomic Requirement</span>
                     </button>
                 </div>
                 @{
@@ -843,7 +858,7 @@
                 {
                     <div class="v2-alert v2-alert-danger">
                         <UiIcon Name="x-circle" Size="15" />
-                        <span>まだ子要求へ分解されていません（LINT-004）。「子要求（動作）を追加」から連続する振る舞いステップを追加してください。</span>
+                        <span>Not decomposed yet (LINT-004). Click "Add Atomic Requirement" to add concrete behavior steps.</span>
                     </div>
                 }
                 else
@@ -864,32 +879,32 @@
                                         {
                                             var childDef = Workspace.FindBehaviorDefinition(child.Behavior.BehaviorDefRef);
                                             <span class="v2-badge v2-badge-outline">
-                                                @(childDef is not null ? childDef.JapaneseLabel : child.Behavior.BehaviorDefRef)
+                                                @(childDef is not null ? FormatBehaviorLabel(childDef) : child.Behavior.BehaviorDefRef)
                                             </span>
                                         }
                                     </div>
                                     <div class="d-flex align-items-center gap-1 flex-shrink-0">
                                         <button type="button" class="v2-btn v2-btn-xs v2-btn-outline"
                                                 disabled="@(stepIdx == 0)"
-                                                title="上へ移動"
+                                                title="Move up"
                                                 @onclick="() => Workspace.MoveChildRequirement(selected.Id, child.Id, -1)">
                                             <UiIcon Name="chevron-up" Size="13" />
                                         </button>
                                         <button type="button" class="v2-btn v2-btn-xs v2-btn-outline"
                                                 disabled="@(stepIdx == children.Count - 1)"
-                                                title="下へ移動"
+                                                title="Move down"
                                                 @onclick="() => Workspace.MoveChildRequirement(selected.Id, child.Id, 1)">
                                             <UiIcon Name="chevron-down" Size="13" />
                                         </button>
                                         <button type="button" class="v2-btn v2-btn-xs v2-btn-outline-primary"
                                                 @onclick="() => Workspace.SelectRequirement(child.Id)">
-                                            <span>編集</span>
+                                            <span>Edit</span>
                                             <UiIcon Name="arrow-right" Size="12" />
                                         </button>
                                     </div>
                                 </div>
                                 <div class="small v2-text-secondary v2-prose mt-1 ps-1">
-                                    @Workspace.RenderJapanesePreview(child)
+                                    @Workspace.RenderRequirementPreview(child)
                                 </div>
                             </div>
                         }
@@ -905,13 +920,13 @@
 
             <div class="d-flex align-items-center justify-content-between mb-3 flex-wrap gap-2">
                 <div class="d-flex align-items-center gap-2">
-                    <span class="v2-badge v2-badge-outline">Atomic (子要求)</span>
+                    <span class="v2-badge v2-badge-outline">Atomic Requirement</span>
                     <span class="v2-mono-id fw-bold">@selected.Id</span>
                     @if (!string.IsNullOrWhiteSpace(selected.ParentRequirementId))
                     {
                         <button type="button" class="v2-btn-link"
                                 @onclick="() => Workspace.SelectRequirement(selected.ParentRequirementId)">
-                            親: @selected.ParentRequirementId
+                            Parent: @selected.ParentRequirementId
                         </button>
                     }
                 </div>
@@ -921,7 +936,7 @@
                         <button type="button" class="v2-btn v2-btn-sm v2-btn-outline-warning"
                                 @onclick="() => ActivateEscapeHatch(selected)">
                             <UiIcon Name="alert-triangle" Size="13" />
-                            <span>自由記述（Escape）へ退避</span>
+                            <span>Move to Escape Hatch</span>
                         </button>
                     }
                     else
@@ -929,13 +944,13 @@
                         <button type="button" class="v2-btn v2-btn-sm v2-btn-outline-success"
                                 @onclick="() => Workspace.ReturnToStructuredSlot(selected)">
                             <UiIcon Name="check-circle" Size="13" />
-                            <span>構造化スロットへ戻る</span>
+                            <span>Return to Structured Slots</span>
                         </button>
                     }
                     <button type="button" class="v2-btn v2-btn-sm v2-btn-outline-danger"
                             @onclick="() => Workspace.DeleteRequirement(selected.Id)">
                         <UiIcon Name="trash" Size="13" />
-                        <span>削除</span>
+                        <span>Delete</span>
                     </button>
                 </div>
             </div>
@@ -944,14 +959,14 @@
             <div class="slot-card">
                 <div class="row g-2">
                     <div class="col-md-8">
-                        <label class="slot-label">タイトル</label>
+                        <label class="slot-label">Title</label>
                         <input type="text" class="form-control form-control-sm"
                                value="@selected.Title"
                                @oninput="e => { selected.Title = e.Value?.ToString() ?? string.Empty; Workspace.NotifyChanged(); }" />
                     </div>
                     <div class="col-md-4">
                         <label class="slot-label">Namespace</label>
-                        <input type="text" class="form-control form-control-sm" placeholder="例: customer.crud"
+                        <input type="text" class="form-control form-control-sm" placeholder="e.g., customer.crud"
                                value="@selected.Namespace"
                                @oninput="e => { selected.Namespace = EmptyToNull(e.Value?.ToString()); Workspace.NotifyChanged(); }" />
                     </div>
@@ -964,15 +979,15 @@
                     <div class="d-flex align-items-center justify-content-between mb-2 flex-wrap gap-2">
                         <span class="fw-bold v2-text-warning d-inline-flex align-items-center gap-1">
                             <UiIcon Name="alert-triangle" Size="15" />
-                            <span>Escape Hatch (自由記述レコード: @pendingEscape.Id)</span>
+                            <span>Escape Hatch (Free-Text Record: @pendingEscape.Id)</span>
                         </span>
-                        <span class="v2-badge v2-badge-warning">PENDING (LINT-007 承認待ち)</span>
+                        <span class="v2-badge v2-badge-warning">PENDING (LINT-007 Approval Required)</span>
                     </div>
                     <p class="small v2-text-secondary v2-prose mb-3">
-                        構造化スロットで表現できない要件を一時退避しています。承認ゲートで <code>LINT-007</code> 警告が表示されます。
+                        This requirement is temporarily stored as free text because it cannot yet be expressed in structured slots. A <code>LINT-007</code> warning is raised until resolved.
                     </p>
                     <div class="mb-3">
-                        <label class="slot-label">退避理由 (EscapeReason)</label>
+                        <label class="slot-label">Escape Reason</label>
                         <select class="form-select form-select-sm"
                                 value="@pendingEscape.Reason"
                                 @onchange="e => OnEscapeReasonChanged(pendingEscape, e.Value?.ToString())">
@@ -983,9 +998,9 @@
                         </select>
                     </div>
                     <div>
-                        <label class="slot-label">自由記述テキスト</label>
+                        <label class="slot-label">Free-Text Statement</label>
                         <textarea class="form-control form-control-sm v2-prose" rows="3"
-                                  placeholder="例: API応答は99パーセンタイルで200ms以内であること。"
+                                  placeholder="e.g., The API response latency shall stay within 200 ms at P99."
                                   value="@pendingEscape.FreeText"
                                   @oninput="e => { pendingEscape.FreeText = e.Value?.ToString() ?? string.Empty; Workspace.NotifyChanged(); }"></textarea>
                     </div>
@@ -995,7 +1010,7 @@
             {
                 <!-- EARS 5-PATTERN SELECTOR -->
                 <div class="slot-card">
-                    <label class="slot-label">1. EARS パターン選択 (入口)</label>
+                    <label class="slot-label">1. EARS Pattern</label>
                     <div class="chip-group">
                         @foreach (var pattern in Enum.GetValues<EarsEntryPattern>())
                         {
@@ -1014,13 +1029,13 @@
                     <div class="slot-card">
                         <div class="slot-card-header">
                             <span class="slot-label mb-0">
-                                2. 前提条件・状態 (Preconditions)
+                                2. Preconditions
                                 <span class="slot-type-hint">StateVariable / LifecycleState</span>
                             </span>
                             <button type="button" class="v2-btn v2-btn-xs v2-btn-outline-primary"
                                     @onclick="() => AddPrecondition(selected)">
                                 <UiIcon Name="plus" Size="12" />
-                                <span>条件追加</span>
+                                <span>Add Condition</span>
                             </button>
                         </div>
 
@@ -1030,7 +1045,7 @@
 
                         @if (selected.Preconditions.Count == 0)
                         {
-                            <div class="small v2-text-muted">前提条件はありません（任意または必要に応じて「条件追加」）。</div>
+                            <div class="small v2-text-muted">No preconditions defined. Click "Add Condition" if needed.</div>
                         }
                         else
                         {
@@ -1046,7 +1061,7 @@
                                             <select class="form-select form-select-sm"
                                                     value="@clause.StateTermRef"
                                                     @onchange="e => OnPreconditionStateChanged(clause, e.Value?.ToString())">
-                                                <option value="">-- 状態語彙を選択 --</option>
+                                                <option value="">-- Select State Term --</option>
                                                 @foreach (var st in stateTerms)
                                                 {
                                                     <option value="@st.Id">@FormatTermOption(st) (@st.ConceptType)</option>
@@ -1064,7 +1079,7 @@
                                             </select>
                                         </div>
                                         <div class="col-md-2 text-end">
-                                            <button type="button" class="v2-btn v2-btn-xs v2-btn-outline-danger" title="条件を削除"
+                                            <button type="button" class="v2-btn v2-btn-xs v2-btn-outline-danger" title="Remove condition"
                                                     @onclick="() => { selected.Preconditions.RemoveAt(idx); Workspace.NotifyChanged(); }">
                                                 <UiIcon Name="trash" Size="12" />
                                             </button>
@@ -1082,12 +1097,12 @@
                                     }
 
                                     <div>
-                                        <span class="small v2-text-muted d-block mb-1">許容値 (LogicalType閉包):</span>
+                                        <span class="small v2-text-muted d-block mb-1">Allowed Values (LogicalType Domain):</span>
                                         @if (allowedVals.Count == 0)
                                         {
                                             <span class="small v2-text-danger d-inline-flex align-items-center gap-1">
                                                 <UiIcon Name="alert-triangle" Size="13" />
-                                                <span>選択した語彙に Boolean / Enum 定義がありません (LINT-003)</span>
+                                                <span>Selected term has no Boolean / Enum domain defined (LINT-003)</span>
                                             </span>
                                         }
                                         else
@@ -1118,13 +1133,13 @@
                         <div class="row g-3">
                             <div class="col-md-6">
                                 <label class="slot-label">
-                                    アクター (ActorRef)
+                                    Actor (ActorRef)
                                     <span class="slot-type-hint">Actor</span>
                                 </label>
                                 <select class="form-select form-select-sm"
                                         value="@(selected.ActorRef ?? "")"
                                         @onchange="e => { selected.ActorRef = EmptyToNull(e.Value?.ToString()); Workspace.NotifyChanged(); }">
-                                    <option value="">-- 指定なし --</option>
+                                    <option value="">-- None --</option>
                                     @foreach (var actor in Workspace.GetGlossaryByTypes(ConceptType.Actor))
                                     {
                                         <option value="@actor.Id">@FormatTermOption(actor) (@actor.Id)</option>
@@ -1133,13 +1148,13 @@
                             </div>
                             <div class="col-md-6">
                                 <label class="slot-label">
-                                    トリガーイベント (TriggerEventRef)
+                                    Trigger Event (TriggerEventRef)
                                     <span class="slot-type-hint">Event</span>
                                 </label>
                                 <select class="form-select form-select-sm"
                                         value="@(selected.TriggerEventRef ?? "")"
                                         @onchange="e => { selected.TriggerEventRef = EmptyToNull(e.Value?.ToString()); Workspace.NotifyChanged(); }">
-                                    <option value="">-- イベントを選択 --</option>
+                                    <option value="">-- Select Event --</option>
                                     @foreach (var evt in Workspace.GetGlossaryByTypes(ConceptType.Event))
                                     {
                                         <option value="@evt.Id">@FormatTermOption(evt) (@evt.Id)</option>
@@ -1155,13 +1170,13 @@
                     <div class="row g-3 align-items-end">
                         <div class="col-md-6">
                             <label class="slot-label">
-                                主語システム (SubjectSystemRef)
+                                Subject System (SubjectSystemRef)
                                 <span class="slot-type-hint">System</span>
                             </label>
                             <select class="form-select form-select-sm"
                                     value="@(selected.SubjectSystemRef ?? "")"
                                     @onchange="e => { selected.SubjectSystemRef = EmptyToNull(e.Value?.ToString()); Workspace.NotifyChanged(); }">
-                                <option value="">-- システムを選択 --</option>
+                                <option value="">-- Select System --</option>
                                 @foreach (var sys in Workspace.GetGlossaryByTypes(ConceptType.System))
                                 {
                                     <option value="@sys.Id">@FormatTermOption(sys) (@sys.Id)</option>
@@ -1170,7 +1185,7 @@
                         </div>
 
                         <div class="col-md-6">
-                            <label class="slot-label">タイミング (Timing)</label>
+                            <label class="slot-label">Timing</label>
                             <div class="chip-group">
                                 @foreach (var timing in Enum.GetValues<TimingKind>())
                                 {
@@ -1189,12 +1204,12 @@
                 <!-- BEHAVIOR SLOT -->
                 <div class="slot-card">
                     <div class="slot-card-header">
-                        <span class="slot-label mb-0">動作 (Behavior)</span>
+                        <span class="slot-label mb-0">Behavior</span>
                         @if (selected.Behavior is null)
                         {
                             <button type="button" class="v2-btn v2-btn-xs v2-btn-primary" @onclick="() => InitializeBehavior(selected)">
                                 <UiIcon Name="plus" Size="12" />
-                                <span>Behavior を追加</span>
+                                <span>Add Behavior</span>
                             </button>
                         }
                     </div>
@@ -1203,7 +1218,7 @@
                     {
                         <div class="v2-alert v2-alert-danger">
                             <UiIcon Name="x-circle" Size="15" />
-                            <span>Behavior が未設定です（LINT-004）。Behavior を追加するか Escape Hatch へ退避してください。</span>
+                            <span>Behavior is not defined (LINT-004). Add a Behavior or move this requirement to the Escape Hatch.</span>
                         </div>
                     }
                     else
@@ -1218,7 +1233,7 @@
 
                         <div class="mb-3">
                             <div class="d-flex align-items-center justify-content-between mb-1">
-                                <label class="slot-label mb-0">振る舞い動詞 (BehaviorCatalog)</label>
+                                <label class="slot-label mb-0">Behavior Verb (BehaviorCatalog)</label>
                                 @if (selectedDef is not null)
                                 {
                                     <span class="v2-badge v2-badge-outline font-monospace">
@@ -1230,7 +1245,7 @@
                             {
                                 <div class="v2-alert v2-alert-danger">
                                     <UiIcon Name="x-circle" Size="15" />
-                                    <span>BehaviorCatalog が未定義です。<a href="behaviors" class="v2-btn-link">Behaviors</a> タブから動詞を追加してください。</span>
+                                    <span>BehaviorCatalog is empty. Add verbs in the <a href="behaviors" class="v2-btn-link">Behaviors</a> tab.</span>
                                 </div>
                             }
                             else
@@ -1243,8 +1258,15 @@
                                                 class="slot-chip @(isActive ? "active" : "")"
                                                 title="@def.Description (@def.Effect)"
                                                 @onclick="() => OnBehaviorDefChanged(behavior, def)">
-                                            <span>@def.JapaneseLabel</span>
-                                            <span class="opacity-75 small">(@def.CanonicalLabel)</span>
+                                            @if (Workspace.Document.IsJapanese && !string.IsNullOrWhiteSpace(def.JapaneseLabel))
+                                            {
+                                                <span>@def.JapaneseLabel</span>
+                                                <span class="opacity-75 small">(@def.CanonicalLabel)</span>
+                                            }
+                                            else
+                                            {
+                                                <span>@def.CanonicalLabel</span>
+                                            }
                                         </button>
                                     }
                                 </div>
@@ -1252,7 +1274,7 @@
                                 {
                                     <div class="small v2-text-danger d-flex align-items-center gap-1 mt-2">
                                         <UiIcon Name="alert-triangle" Size="13" />
-                                        <span>BehaviorCatalog に存在しない参照: <code>@behavior.BehaviorDefRef</code></span>
+                                        <span>Unknown BehaviorCatalog reference: <code>@behavior.BehaviorDefRef</code></span>
                                     </div>
                                 }
                             }
@@ -1261,13 +1283,13 @@
                         <div class="row g-3">
                             <div class="col-md-6">
                                 <label class="slot-label">
-                                    対象語彙 (TargetTermRef)
+                                    Target Term (TargetTermRef)
                                     <span class="slot-type-hint">@GetTargetTypeHint(selectedDef)</span>
                                 </label>
                                 <select class="form-select form-select-sm"
                                         value="@behavior.TargetTermRef"
                                         @onchange="e => OnBehaviorTargetChanged(behavior, e.Value?.ToString())">
-                                    <option value="">-- 対象を選択 --</option>
+                                    <option value="">-- Select Target --</option>
                                     @foreach (var term in targetCandidates)
                                     {
                                         <option value="@term.Id">@FormatTermOption(term) (@term.ConceptType)</option>
@@ -1276,7 +1298,7 @@
                                         && !targetCandidates.Any(t => t.Id == behavior.TargetTermRef))
                                     {
                                         <option value="@behavior.TargetTermRef">
-                                            [未定義] @(targetTerm is not null ? $"{FormatTermOption(targetTerm)} ({targetTerm.ConceptType})" : behavior.TargetTermRef)
+                                            [Missing] @(targetTerm is not null ? $"{FormatTermOption(targetTerm)} ({targetTerm.ConceptType})" : behavior.TargetTermRef)
                                         </option>
                                     }
                                 </select>
@@ -1302,7 +1324,7 @@
                                         <select class="form-select form-select-sm"
                                                 value="@(behavior.FromValue ?? "")"
                                                 @onchange="e => { behavior.FromValue = EmptyToNull(e.Value?.ToString()); Workspace.NotifyChanged(); }">
-                                            <option value="">-- 未選択 --</option>
+                                            <option value="">-- Unselected --</option>
                                             @foreach (var val in targetAllowedValues)
                                             {
                                                 <option value="@val">@FormatValueOption(behavior.TargetTermRef, val)</option>
@@ -1310,7 +1332,7 @@
                                             @if (!string.IsNullOrWhiteSpace(behavior.FromValue)
                                                 && !targetAllowedValues.Contains(behavior.FromValue, StringComparer.Ordinal))
                                             {
-                                                <option value="@behavior.FromValue">[未定義] @behavior.FromValue</option>
+                                                <option value="@behavior.FromValue">[Undefined] @behavior.FromValue</option>
                                             }
                                         </select>
                                     </div>
@@ -1322,7 +1344,7 @@
                                         <select class="form-select form-select-sm"
                                                 value="@(behavior.ToValue ?? "")"
                                                 @onchange="e => { behavior.ToValue = EmptyToNull(e.Value?.ToString()); Workspace.NotifyChanged(); }">
-                                            <option value="">-- 未選択 --</option>
+                                            <option value="">-- Unselected --</option>
                                             @foreach (var val in targetAllowedValues)
                                             {
                                                 <option value="@val">@FormatValueOption(behavior.TargetTermRef, val)</option>
@@ -1330,7 +1352,7 @@
                                             @if (!string.IsNullOrWhiteSpace(behavior.ToValue)
                                                 && !targetAllowedValues.Contains(behavior.ToValue, StringComparer.Ordinal))
                                             {
-                                                <option value="@behavior.ToValue">[未定義] @behavior.ToValue</option>
+                                                <option value="@behavior.ToValue">[Undefined] @behavior.ToValue</option>
                                             }
                                         </select>
                                     </div>
@@ -1343,30 +1365,30 @@
                                     .Where(b => b.Effect != SemanticEffect.Prohibit)
                                     .ToList();
                                 <div class="col-md-@(hasLogicalValues ? 3 : 6)">
-                                    <label class="slot-label">禁止する操作 (ProhibitedBehaviorDefRef)</label>
+                                    <label class="slot-label">Prohibited Action</label>
                                     <select class="form-select form-select-sm"
                                             value="@(behavior.ProhibitedBehaviorDefRef ?? "")"
                                             @onchange="e => OnProhibitedBehaviorChanged(behavior, e.Value?.ToString())">
-                                        <option value="">-- 操作全般を禁止 --</option>
+                                        <option value="">-- Prohibit Any Action --</option>
                                         @foreach (var actionDef in prohibitCandidates)
                                         {
-                                            <option value="@actionDef.BehaviorDefId">@actionDef.JapaneseLabel (@actionDef.BehaviorDefId)</option>
+                                            <option value="@actionDef.BehaviorDefId">@FormatBehaviorLabel(actionDef) (@actionDef.BehaviorDefId)</option>
                                         }
                                         @if (!string.IsNullOrWhiteSpace(behavior.ProhibitedBehaviorDefRef)
                                             && !prohibitCandidates.Any(c => c.BehaviorDefId == behavior.ProhibitedBehaviorDefRef))
                                         {
-                                            <option value="@behavior.ProhibitedBehaviorDefRef">[未定義] @behavior.ProhibitedBehaviorDefRef</option>
+                                            <option value="@behavior.ProhibitedBehaviorDefRef">[Undefined] @behavior.ProhibitedBehaviorDefRef</option>
                                         }
                                     </select>
                                 </div>
                                 @if (hasLogicalValues)
                                 {
                                     <div class="col-md-3">
-                                        <label class="slot-label">禁止する値 (ProhibitedToValue)</label>
+                                        <label class="slot-label">Prohibited ToValue</label>
                                         <select class="form-select form-select-sm"
                                                 value="@(behavior.ProhibitedToValue ?? "")"
                                                 @onchange="e => { behavior.ProhibitedToValue = EmptyToNull(e.Value?.ToString()); Workspace.NotifyChanged(); }">
-                                            <option value="">-- すべての値 --</option>
+                                            <option value="">-- All Values --</option>
                                             @foreach (var val in targetAllowedValues)
                                             {
                                                 <option value="@val">@FormatValueOption(behavior.TargetTermRef, val)</option>
@@ -1374,7 +1396,7 @@
                                             @if (!string.IsNullOrWhiteSpace(behavior.ProhibitedToValue)
                                                 && !targetAllowedValues.Contains(behavior.ProhibitedToValue, StringComparer.Ordinal))
                                             {
-                                                <option value="@behavior.ProhibitedToValue">[未定義] @behavior.ProhibitedToValue</option>
+                                                <option value="@behavior.ProhibitedToValue">[Undefined] @behavior.ProhibitedToValue</option>
                                             }
                                         </select>
                                     </div>
@@ -1391,27 +1413,16 @@
     <aside class="wb-pane wb-pane-right">
         <div class="d-flex align-items-center justify-content-between mb-2 gap-2">
             <div class="wb-section-title mb-0">Real-Time Preview</div>
-            <div class="v2-segment" role="group" aria-label="Preview Mode">
-                <button type="button" class="v2-segment-item @(_previewMode == "Both" ? "active" : "")"
-                        @onclick='() => _previewMode = "Both"'>
-                    並列
-                </button>
-                <button type="button" class="v2-segment-item @(_previewMode == "Japanese" ? "active" : "")"
-                        @onclick='() => _previewMode = "Japanese"'>
-                    日本語
-                </button>
-                <button type="button" class="v2-segment-item @(_previewMode == "English" ? "active" : "")"
-                        @onclick='() => _previewMode = "English"'>
-                    EN
-                </button>
-            </div>
+            <span class="v2-badge v2-badge-outline font-monospace">
+                @(Workspace.Document.IsJapanese ? "Templates: JA" : "Templates: EN")
+            </span>
         </div>
 
         @if (isAcMode)
         {
             @if (selectedAc is null)
             {
-                <div class="preview-box v2-text-muted small">達成基準（AC）を選択すると WDD トレーサビリティサマリーが表示されます。</div>
+                <div class="preview-box v2-text-muted small">Select an Achievement Criterion (AC) to view its WDD traceability summary.</div>
             }
             else
             {
@@ -1421,33 +1432,33 @@
 
                 <div class="preview-box">
                     <div class="d-flex align-items-center justify-content-between mb-1">
-                        <span class="v2-badge v2-badge-outline">WDD 二股トレース</span>
+                        <span class="v2-badge v2-badge-outline">WDD Traceability Hub</span>
                         <span class="v2-mono-id">@selectedAc.Id</span>
                     </div>
                     <div class="fw-bold small mt-1 v2-text-primary">@selectedAc.Title</div>
                     @if (parentRat is not null)
                     {
                         <div class="small v2-text-muted mt-1">
-                            根拠: <span class="v2-mono-id">@parentRat.Id</span> @parentRat.Title
+                            Rationale: <span class="v2-mono-id">@parentRat.Id</span> @parentRat.Title
                         </div>
                     }
                     <div class="d-flex flex-column gap-1 mt-2 small">
                         <div class="d-flex justify-content-between">
-                            <span class="v2-text-secondary">検証側 (E2E Journey):</span>
-                            <span class="fw-semibold v2-text-primary">@selectedAc.LinkedJourneyIds.Count 件</span>
+                            <span class="v2-text-secondary">Verification (E2E Journeys):</span>
+                            <span class="fw-semibold v2-text-primary">@selectedAc.LinkedJourneyIds.Count</span>
                         </div>
                         <div class="d-flex justify-content-between">
-                            <span class="v2-text-secondary">実現側 (親要求 / Atomic):</span>
-                            <span class="fw-semibold v2-text-primary">@selectedAc.LinkedCompositeIds.Count 件 / @rightAcTrace.ResolvedAtomicIds.Count 件</span>
+                            <span class="v2-text-secondary">Realization (Composite / Atomic):</span>
+                            <span class="fw-semibold v2-text-primary">@selectedAc.LinkedCompositeIds.Count / @rightAcTrace.ResolvedAtomicIds.Count</span>
                         </div>
                         <div class="d-flex justify-content-between">
-                            <span class="v2-text-secondary">手動検証観点メモ:</span>
-                            <span class="fw-semibold v2-text-primary">@(string.IsNullOrWhiteSpace(selectedAc.ManualVerificationNote) ? "なし" : "あり")</span>
+                            <span class="v2-text-secondary">Manual Verification Note:</span>
+                            <span class="fw-semibold v2-text-primary">@(string.IsNullOrWhiteSpace(selectedAc.ManualVerificationNote) ? "None" : "Present")</span>
                         </div>
                         <div class="d-flex justify-content-between">
-                            <span class="v2-text-secondary">横飛び火候補 (他 AC):</span>
+                            <span class="v2-text-secondary">Lateral Impact (Other ACs):</span>
                             <span class="fw-semibold @(rightAcTrace.LateralImpactAcLinks.Count > 0 ? "v2-text-warning" : "v2-text-primary")">
-                                @rightAcTrace.LateralImpactAcLinks.Count 件
+                                @rightAcTrace.LateralImpactAcLinks.Count
                             </span>
                         </div>
                     </div>
@@ -1458,18 +1469,18 @@
         {
             <div class="preview-box">
                 <div class="d-flex align-items-center justify-content-between mb-1">
-                    <span class="v2-badge v2-badge-outline">Rationale (理由)</span>
+                    <span class="v2-badge v2-badge-outline">Rationale</span>
                     <span class="v2-mono-id">@selectedRationale.Id</span>
                 </div>
                 <div class="fw-bold small mt-1 v2-text-primary">@selectedRationale.Title</div>
                 <p class="small v2-prose mt-2 mb-0">
-                    @(string.IsNullOrWhiteSpace(selectedRationale.Description) ? "（理由本文が未入力です）" : selectedRationale.Description)
+                    @(string.IsNullOrWhiteSpace(selectedRationale.Description) ? "(No description entered yet)" : selectedRationale.Description)
                 </p>
             </div>
         }
         else if (selected is null)
         {
-            <div class="preview-box v2-text-muted small">要求を選択するとリアルタイムプレビューが表示されます。</div>
+            <div class="preview-box v2-text-muted small">Select a requirement to see its real-time EARS preview.</div>
         }
         else if (selected.NodeKind == RequirementNodeKind.Atomic)
         {
@@ -1478,20 +1489,17 @@
                     <span class="v2-badge v2-badge-outline">@selected.EarsPattern</span>
                     <span class="v2-mono-id">@selected.Id</span>
                 </div>
-                @if (_previewMode is "Both" or "Japanese")
+                @if (Workspace.Document.IsJapanese)
                 {
-                    <div class="small v2-text-muted mb-1">日本語 View</div>
+                    <div class="small v2-text-muted mb-1">Japanese EARS</div>
                     <p class="preview-sentence mb-2" data-testid="japanese-preview">
                         @Workspace.RenderJapanesePreview(selected)
                     </p>
                 }
-                @if (_previewMode is "Both" or "English")
-                {
-                    <div class="small v2-text-muted mb-1">Canonical EARS (English)</div>
-                    <p class="preview-en-block" data-testid="english-preview">
-                        @Workspace.RenderEnglishPreview(selected)
-                    </p>
-                }
+                <div class="small v2-text-muted mb-1">Canonical EARS (English)</div>
+                <p class="preview-en-block" data-testid="english-preview">
+                    @Workspace.RenderEnglishPreview(selected)
+                </p>
             </div>
         }
         else
@@ -1501,7 +1509,7 @@
                 .ToList();
             <div class="preview-box">
                 <div class="d-flex align-items-center justify-content-between mb-1">
-                    <span class="v2-badge v2-badge-outline">Composite (親要求)</span>
+                    <span class="v2-badge v2-badge-outline">Composite Requirement</span>
                     <span class="v2-mono-id">@selected.Id</span>
                 </div>
                 @if (!string.IsNullOrWhiteSpace(selected.Summary))
@@ -1510,13 +1518,13 @@
                 }
                 else
                 {
-                    <p class="small v2-text-muted mb-3">（親要求の文章が未入力です）</p>
+                    <p class="small v2-text-muted mb-3">(No summary entered yet)</p>
                 }
 
-                <div class="small fw-bold v2-text-secondary mb-2">連続した振る舞いフロー (@childAtomics.Count ステップ)</div>
+                <div class="small fw-bold v2-text-secondary mb-2">Behavior Flow (@childAtomics.Count @(childAtomics.Count == 1 ? "step" : "steps"))</div>
                 @if (childAtomics.Count == 0)
                 {
-                    <div class="small v2-text-danger">未分解（子要求が0件のため LINT-004 エラー）</div>
+                    <div class="small v2-text-danger">Not decomposed (0 child Atomic requirements; LINT-004 error)</div>
                 }
                 else
                 {
@@ -1525,13 +1533,14 @@
                         {
                             <li class="mb-2">
                                 <span class="v2-mono-id fw-bold">[@c.Id]</span>
-                                @if (_previewMode is "Both" or "Japanese")
+                                @if (Workspace.Document.IsJapanese)
                                 {
                                     <div>@Workspace.RenderJapanesePreview(c)</div>
-                                }
-                                @if (_previewMode is "Both" or "English")
-                                {
                                     <div class="font-monospace v2-text-muted small mt-1">@Workspace.RenderEnglishPreview(c)</div>
+                                }
+                                else
+                                {
+                                    <div>@Workspace.RenderEnglishPreview(c)</div>
                                 }
                             </li>
                         }
@@ -1551,11 +1560,11 @@
             <div class="v2-segment" role="group" aria-label="Diagnostics Scope">
                 <button type="button" class="v2-segment-item @(!_showAllDiagnostics ? "active" : "")"
                         @onclick="() => _showAllDiagnostics = false">
-                    選択中 (@selectedScopeDiagnostics.Count)
+                    Selected (@selectedScopeDiagnostics.Count)
                 </button>
                 <button type="button" class="v2-segment-item @(_showAllDiagnostics ? "active" : "")"
                         @onclick="() => _showAllDiagnostics = true">
-                    全体 (@Workspace.Diagnostics.Count)
+                    All (@Workspace.Diagnostics.Count)
                 </button>
             </div>
         </div>
@@ -1570,7 +1579,7 @@
         {
             <div class="v2-alert v2-alert-success">
                 <UiIcon Name="check-circle" Size="15" />
-                <span>Lint エラー・警告はありません。</span>
+                <span>No lint errors or warnings.</span>
             </div>
         }
         else
@@ -1598,7 +1607,6 @@
 
 @code {
     private bool _showAllDiagnostics;
-    private string _previewMode = "Both";
     private string _acCompositeSearch = string.Empty;
     private string _newAcTag = string.Empty;
 
@@ -1980,32 +1988,37 @@
         }
     }
 
+    private string FormatBehaviorLabel(BehaviorDefinition def) =>
+        Workspace.Document.IsJapanese && !string.IsNullOrWhiteSpace(def.JapaneseLabel)
+            ? $"{def.JapaneseLabel} ({def.CanonicalLabel})"
+            : def.CanonicalLabel;
+
     private static string FormatEarsLabel(EarsEntryPattern p) => p switch
     {
-        EarsEntryPattern.Ubiquitous => "Ubiquitous (普遍)",
-        EarsEntryPattern.EventDriven => "EventDriven (イベント)",
-        EarsEntryPattern.StateDriven => "StateDriven (状態)",
-        EarsEntryPattern.UnwantedBehavior => "Unwanted (異常・禁止)",
-        EarsEntryPattern.OptionalFeature => "Optional (オプション)",
+        EarsEntryPattern.Ubiquitous => "Ubiquitous",
+        EarsEntryPattern.EventDriven => "Event-Driven",
+        EarsEntryPattern.StateDriven => "State-Driven",
+        EarsEntryPattern.UnwantedBehavior => "Unwanted / Prohibit",
+        EarsEntryPattern.OptionalFeature => "Optional Feature",
         _ => p.ToString()
     };
 
     private static string FormatTimingLabel(TimingKind t) => t switch
     {
-        TimingKind.UNSPECIFIED => "指定なし",
-        TimingKind.IMMEDIATE => "即座に (IMMEDIATE)",
-        TimingKind.EVENTUAL => "最終的に (EVENTUAL)",
+        TimingKind.UNSPECIFIED => "Unspecified",
+        TimingKind.IMMEDIATE => "Immediate",
+        TimingKind.EVENTUAL => "Eventual",
         _ => t.ToString()
     };
 
     private static string FormatEscapeReason(EscapeReason r) => r switch
     {
-        EscapeReason.UnsupportedEarsPattern => "UnsupportedEarsPattern (EARS表現不可)",
-        EscapeReason.UnsupportedBehaviorKind => "UnsupportedBehaviorKind (Behavior表現不可)",
-        EscapeReason.ComplexTemporalConstraint => "ComplexTemporalConstraint (複雑な時間・SLA制約)",
-        EscapeReason.MissingDomainVocabulary => "MissingDomainVocabulary (語彙不足)",
-        EscapeReason.QuantitativeCalculation => "QuantitativeCalculation (数値計算・数式)",
-        EscapeReason.ExternalSystemConstraint => "ExternalSystemConstraint (外部システム・法規制制約)",
+        EscapeReason.UnsupportedEarsPattern => "UnsupportedEarsPattern (Cannot express in EARS)",
+        EscapeReason.UnsupportedBehaviorKind => "UnsupportedBehaviorKind (Cannot express in BehaviorCatalog)",
+        EscapeReason.ComplexTemporalConstraint => "ComplexTemporalConstraint (Complex timing / SLA)",
+        EscapeReason.MissingDomainVocabulary => "MissingDomainVocabulary (Missing glossary terms)",
+        EscapeReason.QuantitativeCalculation => "QuantitativeCalculation (Formula / numeric calculation)",
+        EscapeReason.ExternalSystemConstraint => "ExternalSystemConstraint (External system / regulation)",
         _ => r.ToString()
     };
 
@@ -2019,7 +2032,7 @@
 
     private string FormatValueOption(string? termRef, string val)
     {
-        if (string.IsNullOrWhiteSpace(termRef))
+        if (string.IsNullOrWhiteSpace(termRef) || !Workspace.Document.IsJapanese)
         {
             return val;
         }
@@ -2050,7 +2063,7 @@
         var parts = new List<string>();
         if (!string.IsNullOrWhiteSpace(term.Unit))
         {
-            parts.Add($"単位: {term.Unit}");
+            parts.Add($"Unit: {term.Unit}");
         }
         if (!string.IsNullOrWhiteSpace(term.AbstractionNote))
         {

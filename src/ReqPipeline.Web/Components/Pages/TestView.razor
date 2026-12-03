@@ -72,20 +72,20 @@
     <!-- ==================== TOP SUMMARY & EXPORT BAR ==================== -->
     <div class="testview-topbar">
         <div class="tv-metrics">
-            <span class="tv-metric" title="テスト観点コンテナ総数">
-                <span class="tv-metric-label">@(isJa ? "観点" : "Viewpoints")</span>
+            <span class="tv-metric" title="Total test viewpoint containers">
+                <span class="tv-metric-label">Viewpoints</span>
                 <span class="tv-metric-value">@summary.TotalViewpointContainers</span>
             </span>
             <span class="tv-metric-sep" aria-hidden="true"></span>
             <span class="tv-metric"
                   title="Unit: @summary.UnitTestCaseCount / Component: @summary.ComponentTestCaseCount / E2E: @summary.E2ETestCaseCount">
-                <span class="tv-metric-label">@(isJa ? "ケース" : "Cases")</span>
+                <span class="tv-metric-label">Cases</span>
                 <span class="tv-metric-value">@summary.TotalTestCases</span>
             </span>
             <span class="tv-metric-sep" aria-hidden="true"></span>
             <span class="tv-metric"
                   title="@summary.CoveredAtomicRequirements / @summary.TotalNonEscapeAtomicRequirements Atomic Requirements">
-                <span class="tv-metric-label">@(isJa ? "要求カバレッジ" : "Coverage")</span>
+                <span class="tv-metric-label">Coverage</span>
                 @if (!hasCoverageDenominator)
                 {
                     <span class="tv-metric-value v2-text-muted">—</span>
@@ -98,15 +98,15 @@
                 }
             </span>
             <span class="tv-metric-sep" aria-hidden="true"></span>
-            <span class="tv-metric" title="FSM マトリクス内の未定義 (UndefinedNoOp) セル総数">
-                <span class="tv-metric-label">@(isJa ? "未定義セル" : "Undefined")</span>
+            <span class="tv-metric" title="Undefined (No-op) cells in FSM transition matrices">
+                <span class="tv-metric-label">Undefined</span>
                 <span class="tv-metric-value @(summary.TotalUndefinedCells > 0 ? "tv-metric-value-warn" : "tv-metric-value-ok")">
                     @summary.TotalUndefinedCells
                 </span>
             </span>
             <span class="tv-metric-sep" aria-hidden="true"></span>
-            <span class="tv-metric" title="自動展開不可の EscapeRecord（手動テスト設計要）">
-                <span class="tv-metric-label">@(isJa ? "Escape 手動確認" : "Escape Manual")</span>
+            <span class="tv-metric" title="Free-text EscapeRecords requiring manual test design">
+                <span class="tv-metric-label">Escape Manual</span>
                 <span class="tv-metric-value @(summary.EscapeManualReviewCount > 0 ? "tv-metric-value-warn" : "tv-metric-value-ok")">
                     @summary.EscapeManualReviewCount
                 </span>
@@ -122,27 +122,27 @@
                 </span>
             }
 
-            <!-- 言語切替 (JA | EN) -->
-            <div class="v2-segment" role="group" aria-label="Export & Display Language">
-                <button type="button"
-                        class="v2-segment-item @(isJa ? "active" : "")"
-                        @onclick="() => _language = TestExportLanguage.Japanese">
-                    JA
-                </button>
+            <!-- Test Template Language (EN | JA) -->
+            <div class="v2-segment" role="group" aria-label="Test Template Language" title="Test Case Wording &amp; Export Language">
                 <button type="button"
                         class="v2-segment-item @(!isJa ? "active" : "")"
                         @onclick="() => _language = TestExportLanguage.English">
                     EN
                 </button>
+                <button type="button"
+                        class="v2-segment-item @(isJa ? "active" : "")"
+                        @onclick="() => _language = TestExportLanguage.Japanese">
+                    JA
+                </button>
             </div>
 
             <!-- Markdown -->
             <div class="tv-export-group" role="group" aria-label="Markdown Export">
-                <button type="button" class="v2-btn v2-btn-xs v2-btn-outline" disabled="@(!hasCases)" @onclick="CopyMarkdown" title="Markdown をクリップボードへコピー">
+                <button type="button" class="v2-btn v2-btn-xs v2-btn-outline" disabled="@(!hasCases)" @onclick="CopyMarkdown" title="Copy Markdown test specification to clipboard">
                     <UiIcon Name="copy" Size="12" />
                     <span>MD</span>
                 </button>
-                <button type="button" class="v2-btn v2-btn-xs v2-btn-outline" disabled="@(!hasCases)" @onclick="DownloadMarkdown" title="Markdown (.md) をダウンロード">
+                <button type="button" class="v2-btn v2-btn-xs v2-btn-outline" disabled="@(!hasCases)" @onclick="DownloadMarkdown" title="Download Markdown (.md)">
                     <UiIcon Name="download" Size="12" />
                     <span>.md</span>
                 </button>
@@ -150,29 +150,29 @@
 
             <!-- CSV -->
             <div class="tv-export-group">
-                <button type="button" class="v2-btn v2-btn-xs v2-btn-outline" disabled="@(!hasCases)" @onclick="DownloadCsv" title="UTF-8 BOM 付き CSV をダウンロード">
+                <button type="button" class="v2-btn v2-btn-xs v2-btn-outline" disabled="@(!hasCases)" @onclick="DownloadCsv" title="Download UTF-8 BOM CSV">
                     <UiIcon Name="download" Size="12" />
                     <span>CSV</span>
                 </button>
-                <label class="form-check-label small d-inline-flex align-items-center gap-1 mb-0 v2-text-secondary" style="cursor: pointer; font-size: 0.74rem;" title="末尾に Result, Tester, ExecutedAt, Comment の4列を追加">
+                <label class="form-check-label small d-inline-flex align-items-center gap-1 mb-0 v2-text-secondary" style="cursor: pointer; font-size: 0.74rem;" title="Append Result, Tester, ExecutedAt, Comment columns">
                     <input type="checkbox" class="form-check-input mt-0" disabled="@(!hasCases)" @bind="_csvIncludeExecutionColumns" />
-                    <span>@(isJa ? "実行列" : "Exec cols")</span>
+                    <span>Exec cols</span>
                 </label>
             </div>
 
             <!-- Gherkin -->
             <div class="tv-export-group">
                 <select class="form-select form-select-sm py-0" style="width: auto; font-size: 0.74rem; height: 24px;" disabled="@(!hasCases)" @bind="_gherkinLevelFilter" aria-label="Gherkin Level">
-                    <option value="">@(isJa ? "全階層" : "All")</option>
+                    <option value="">All</option>
                     <option value="Unit">Unit</option>
                     <option value="Component">Component</option>
                     <option value="E2E">E2E</option>
                 </select>
-                <button type="button" class="v2-btn v2-btn-xs v2-btn-outline" disabled="@(!hasCases)" @onclick="CopyGherkin" title="Gherkin をクリップボードへコピー">
+                <button type="button" class="v2-btn v2-btn-xs v2-btn-outline" disabled="@(!hasCases)" @onclick="CopyGherkin" title="Copy Gherkin (.feature) to clipboard">
                     <UiIcon Name="copy" Size="12" />
                     <span>Gherkin</span>
                 </button>
-                <button type="button" class="v2-btn v2-btn-xs v2-btn-outline" disabled="@(!hasCases)" @onclick="DownloadGherkin" title="Gherkin (.feature) をダウンロード">
+                <button type="button" class="v2-btn v2-btn-xs v2-btn-outline" disabled="@(!hasCases)" @onclick="DownloadGherkin" title="Download Gherkin (.feature)">
                     <UiIcon Name="file-code" Size="12" />
                     <span>.feature</span>
                 </button>
@@ -189,7 +189,7 @@
                         class="tree-node-btn @(_selectedContainerId is null ? "selected" : "")"
                         @onclick="() => SelectContainer(null)">
                     <span class="tree-node-label fw-semibold">
-                        @(isJa ? "すべて表示（全テストケース）" : "Show All Test Cases")
+                        Show All Test Cases
                     </span>
                     <span class="tree-badges">
                         <span class="v2-badge v2-badge-outline">@summary.TotalTestCases</span>
@@ -197,16 +197,9 @@
                 </button>
             </div>
 
-            <!-- 1. 要求・達成基準軸 (AC コンテナ / V2.0 互換 Composite) -->
+            <!-- 1. Achievement Criteria / Requirement Viewpoints -->
             <div class="wb-section-title">
-                @if (hasAcAxis)
-                {
-                    @(isJa ? "要求・達成基準軸 (AC コンテナ)" : "Achievement Criteria (WDD)")
-                }
-                else
-                {
-                    @(isJa ? "要求・達成基準軸 (WDD コンテナ)" : "Requirement Viewpoints")
-                }
+                @(hasAcAxis ? "Achievement Criteria (AC)" : "Requirement Viewpoints")
             </div>
             @if (hasAcAxis)
             {
@@ -223,10 +216,10 @@
 
                     <div class="tree-rationale">
                         <div class="tree-rationale-header" style="cursor: default;"
-                             title="@(string.IsNullOrEmpty(ratId) ? "根拠未設定" : $"[{ratId}] {ratTitle}")">
+                             title="@(string.IsNullOrEmpty(ratId) ? "No Rationale" : $"[{ratId}] {ratTitle}")">
                             @if (string.IsNullOrEmpty(ratId))
                             {
-                                <span>@(isJa ? "根拠未設定" : "No Rationale")</span>
+                                <span>No Rationale</span>
                             }
                             else
                             {
@@ -254,9 +247,9 @@
                                 <span class="tree-badges">
                                     @if (acHasEscape)
                                     {
-                                        <span class="v2-badge v2-badge-warning" title="手動テスト設計が必要な EscapeRecord あり">
+                                        <span class="v2-badge v2-badge-warning" title="Contains EscapeRecord requiring manual test design">
                                             <UiIcon Name="alert-triangle" Size="11" />
-                                            <span>@(isJa ? "手動要" : "Manual")</span>
+                                            <span>Manual</span>
                                         </span>
                                     }
                                     <span class="v2-badge v2-badge-outline">@acUniqueCount</span>
@@ -274,9 +267,9 @@
                                 class="tree-node-btn tree-node-btn-warn @(isUnassignedAcSelected ? "selected" : "")"
                                 @onclick="() => SelectContainer(UnassignedAcContainerId)">
                             <span class="tree-node-label d-inline-flex align-items-center gap-1"
-                                  title="どの AC にも紐づいていない親要求 (@unassignedReqContainers.Count 件)">
+                                  title="Composite Requirements not linked to any AC (@unassignedReqContainers.Count)">
                                 <UiIcon Name="alert-triangle" Size="12" />
-                                <span>@(isJa ? "AC 未割当（要確認）" : "Unassigned to AC")</span>
+                                <span>Unassigned to AC</span>
                             </span>
                             <span class="tree-badges">
                                 <span class="v2-badge v2-badge-warning">@unassignedCount</span>
@@ -287,7 +280,7 @@
             }
             else if (reqContainers.Count == 0)
             {
-                <div class="small v2-text-muted mb-3">@(isJa ? "要求コンテナがありません。" : "No requirement containers.")</div>
+                <div class="small v2-text-muted mb-3">No requirement containers.</div>
             }
             else
             {
@@ -303,10 +296,10 @@
 
                     <div class="tree-rationale">
                         <div class="tree-rationale-header" style="cursor: default;"
-                             title="@(string.IsNullOrEmpty(ratId) ? "根拠未設定" : $"[{ratId}] {ratTitle}")">
+                             title="@(string.IsNullOrEmpty(ratId) ? "No Rationale" : $"[{ratId}] {ratTitle}")">
                             @if (string.IsNullOrEmpty(ratId))
                             {
-                                <span>@(isJa ? "根拠未設定" : "No Rationale")</span>
+                                <span>No Rationale</span>
                             }
                             else
                             {
@@ -328,9 +321,9 @@
                                 <span class="tree-badges">
                                     @if (comp.HasEscapeRecords)
                                     {
-                                        <span class="v2-badge v2-badge-warning" title="手動テスト設計が必要な EscapeRecord あり">
+                                        <span class="v2-badge v2-badge-warning" title="Contains EscapeRecord requiring manual test design">
                                             <UiIcon Name="alert-triangle" Size="11" />
-                                            <span>@(isJa ? "手動要" : "Manual")</span>
+                                            <span>Manual</span>
                                         </span>
                                     }
                                     <span class="v2-badge v2-badge-outline">@comp.TestCases.Count</span>
@@ -343,12 +336,12 @@
 
             <hr class="my-2" />
 
-            <!-- 2. 横断モデル軸: FSM 状態遷移マトリクス -->
-            <div class="wb-section-title">@(isJa ? "FSM 状態遷移マトリクス" : "FSM Transition Matrices")</div>
+            <!-- 2. FSM Transition Matrices -->
+            <div class="wb-section-title">FSM Transition Matrices</div>
             <div class="mb-3">
                 @if (fsmContainers.Count == 0)
                 {
-                    <div class="small v2-text-muted">@(isJa ? "LifecycleState がありません。" : "No LifecycleState defined.")</div>
+                    <div class="small v2-text-muted">No LifecycleState defined.</div>
                 }
                 else
                 {
@@ -358,14 +351,14 @@
                         <button type="button"
                                 class="tree-node-btn @(isSelected ? "selected" : "")"
                                 @onclick="() => SelectContainer(fsm.Id)">
-                            <span class="tree-node-label" title="@fsm.Title">
+                            <span class="tree-node-label" title="@fsm.TitleEn">
                                 @(isJa ? fsm.Title : fsm.TitleEn)
                             </span>
                             <span class="tree-badges">
                                 @if (fsm.UndefinedCellCount > 0)
                                 {
-                                    <span class="v2-badge v2-badge-warning" title="未定義セル数">
-                                        @(isJa ? "未定義" : "Undef") @fsm.UndefinedCellCount
+                                    <span class="v2-badge v2-badge-warning" title="Undefined matrix cells">
+                                        Undef @fsm.UndefinedCellCount
                                     </span>
                                 }
                                 <span class="v2-badge v2-badge-outline">@fsm.TestCases.Count</span>
@@ -375,12 +368,12 @@
                 }
             </div>
 
-            <!-- 3. 横断モデル軸: E2E シナリオ -->
-            <div class="wb-section-title">@(isJa ? "E2E シナリオ (Journey)" : "E2E Scenarios (Journeys)")</div>
+            <!-- 3. E2E Scenarios (Journeys) -->
+            <div class="wb-section-title">E2E Scenarios (Journeys)</div>
             <div>
                 @if (journeyContainers.Count == 0)
                 {
-                    <div class="small v2-text-muted">@(isJa ? "Journey がありません。" : "No journeys defined.")</div>
+                    <div class="small v2-text-muted">No journeys defined.</div>
                 }
                 else
                 {
@@ -396,11 +389,11 @@
                             <span class="tree-badges">
                                 @if (jrn.HasBlockedSteps)
                                 {
-                                    <span class="v2-badge v2-badge-danger">@(isJa ? "ブロック" : "Blocked")</span>
+                                    <span class="v2-badge v2-badge-danger">Blocked</span>
                                 }
                                 else
                                 {
-                                    <span class="v2-badge v2-badge-success">@(isJa ? "正常" : "Passed")</span>
+                                    <span class="v2-badge v2-badge-success">Passed</span>
                                 }
                             </span>
                         </button>
@@ -414,31 +407,29 @@
             @if (isProjectEmptyForTests)
             {
                 <EmptyState Icon="clipboard-check"
-                            Title="@(isJa ? "導出されたテストケースがありません" : "No Derived Test Cases")"
-                            Description="@(isJa
-                                ? "Workbench で要求（Composite / Atomic）や Journey を定義すると、Unit・FSM 状態遷移マトリクス・E2E のテストケースが決定論的に自動導出されます。"
-                                : "Define requirements (Composite / Atomic) or journeys in Workbench to deterministically derive Unit, FSM Matrix, and E2E test cases.")">
+                            Title="No Derived Test Cases"
+                            Description="Define requirements (Composite / Atomic) or journeys in Workbench to deterministically derive Unit, FSM Matrix, and E2E test cases.">
                     <Actions>
                         <button type="button" class="v2-btn v2-btn-sm v2-btn-primary" @onclick='() => Navigation.NavigateTo("/")'>
                             <UiIcon Name="arrow-right" Size="13" />
-                            <span>@(isJa ? "Workbench で要求を作成" : "Create Requirements in Workbench")</span>
+                            <span>Create Requirements in Workbench</span>
                         </button>
                         <button type="button" class="v2-btn v2-btn-sm v2-btn-outline" @onclick='() => Navigation.NavigateTo("/glossary")'>
                             <UiIcon Name="book-open" Size="13" />
-                            <span>@(isJa ? "Glossary で語彙を定義" : "Define Glossary Terms")</span>
+                            <span>Define Glossary Terms</span>
                         </button>
                     </Actions>
                 </EmptyState>
             }
             else
             {
-            <!-- 共通フィルタバー -->
+            <!-- Filter Bar -->
             <div class="v2-card py-2 px-3 mb-3">
                 <div class="d-flex align-items-center flex-wrap gap-2">
-                    <span class="small fw-bold v2-text-secondary">@(isJa ? "フィルタ:" : "Filters:")</span>
+                    <span class="small fw-bold v2-text-secondary">Filters:</span>
 
                     <select class="form-select form-select-sm" style="width: auto;" @bind="_filterLevel" aria-label="Test Level Filter">
-                        <option value="">@(isJa ? "階層: すべて" : "Level: All")</option>
+                        <option value="">Level: All</option>
                         @foreach (var lvl in Enum.GetValues<TestLevel>())
                         {
                             <option value="@lvl">@lvl</option>
@@ -446,7 +437,7 @@
                     </select>
 
                     <select class="form-select form-select-sm" style="width: auto;" @bind="_filterTechnique" aria-label="Technique Filter">
-                        <option value="">@(isJa ? "技法: すべて" : "Technique: All")</option>
+                        <option value="">Technique: All</option>
                         @foreach (var tech in Enum.GetValues<TestTechnique>())
                         {
                             <option value="@tech">@tech</option>
@@ -454,7 +445,7 @@
                     </select>
 
                     <select class="form-select form-select-sm" style="width: auto;" @bind="_filterOutcome" aria-label="Expected Outcome Filter">
-                        <option value="">@(isJa ? "期待結果: すべて" : "Outcome: All")</option>
+                        <option value="">Outcome: All</option>
                         @foreach (var oc in Enum.GetValues<ExpectedTestOutcome>())
                         {
                             <option value="@oc">@oc</option>
@@ -463,18 +454,18 @@
 
                     <label class="form-check-label small d-inline-flex align-items-center gap-1 ms-1 mb-0 v2-text-secondary" style="cursor: pointer;">
                         <input type="checkbox" class="form-check-input mt-0" @bind="_showUndefinedNoOpCases" />
-                        <span>@(isJa ? "未定義セル（No-op）ケースを表示" : "Show Undefined (No-op) Cases")</span>
+                        <span>Show Undefined (No-op) Cases</span>
                     </label>
 
                     @if (HasActiveFilters())
                     {
                         <button type="button" class="v2-btn-link" @onclick="ResetFilters">
-                            @(isJa ? "リセット" : "Reset")
+                            Reset
                         </button>
                     }
 
                     <span class="ms-auto small v2-text-muted">
-                        @(isJa ? $"表示: {filteredCases.Count} / {baseCases.Count} 件" : $"Showing: {filteredCases.Count} / {baseCases.Count}")
+                        Showing: @filteredCases.Count / @baseCases.Count
                     </span>
                 </div>
             </div>
@@ -511,7 +502,7 @@
                     <button type="button"
                             class="v2-btn v2-btn-sm v2-btn-outline-primary flex-shrink-0"
                             @onclick="() => OpenAcInWorkbench(selectedAc.Id)">
-                        <span>@(isJa ? "Workbench で編集" : "Edit in Workbench")</span>
+                        <span>Edit in Workbench</span>
                         <UiIcon Name="external-link" Size="13" />
                     </button>
                 </div>
@@ -521,7 +512,7 @@
                     <div class="v2-manual-note-card mb-3">
                         <div class="small fw-bold v2-text-warning d-flex align-items-center gap-1 mb-1">
                             <UiIcon Name="clipboard-check" Size="14" />
-                            <span>@(isJa ? "手動検証観点メモ（論理モデル外）" : "Manual Verification Note")</span>
+                            <span>Manual Verification Note</span>
                         </div>
                         <div class="small v2-text-primary v2-prose">@selectedAc.ManualVerificationNote</div>
                     </div>
@@ -532,7 +523,7 @@
                     <div class="v2-card py-2 px-3 mb-3">
                         <div class="small fw-bold v2-text-secondary mb-2 d-flex align-items-center gap-1">
                             <UiIcon Name="git-branch" Size="13" />
-                            <span>@(isJa ? "横飛び火（共有 Glossary 経由の関連 AC）" : "Lateral Impact (Shared Glossary ACs)")</span>
+                            <span>Lateral Impact (Shared Glossary ACs)</span>
                         </div>
                         <div class="d-flex flex-wrap gap-2">
                             @foreach (var link in acTrace.LateralImpactAcLinks)
@@ -541,7 +532,7 @@
                                 var targetKey = $"{AcContainerPrefix}{link.TargetAcId}";
                                 <button type="button"
                                         class="v2-lateral-badge"
-                                        title="@(isJa ? $"共有語彙: {sharedLabels}" : $"Shared terms: {sharedLabels}")"
+                                        title="Shared terms: @sharedLabels"
                                         @onclick="() => SelectContainer(targetKey)">
                                     <span class="font-monospace">@link.TargetAcId</span>
                                     <span>@link.TargetAcTitle</span>
@@ -558,7 +549,7 @@
                     <div class="escape-box mb-3">
                         <div class="fw-bold small v2-text-warning d-flex align-items-center gap-1 mb-1">
                             <UiIcon Name="alert-triangle" Size="14" />
-                            <span>@(isJa ? "手動テスト設計が必要な Escape 要求があります" : "Manual Test Design Required (Escape Records)")</span>
+                            <span>Manual Test Design Required (Escape Records)</span>
                         </div>
                         @foreach (var esc in acEscapes)
                         {
@@ -580,18 +571,18 @@
                     </div>
                 }
 
-                <!-- 検証側 (E2E) -->
+                <!-- Verification Side (E2E) -->
                 <div class="mb-4">
                     <div class="d-flex align-items-center justify-content-between mb-2">
-                        <div class="wb-section-title mb-0">@(isJa ? "検証側（E2E シナリオ）" : "Verification Side (E2E Journeys)")</div>
-                        <span class="v2-badge v2-badge-success">@filteredAcE2E.Count @(isJa ? "件" : "case(s)")</span>
+                        <div class="wb-section-title mb-0">Verification Side (E2E Journeys)</div>
+                        <span class="v2-badge v2-badge-success">@filteredAcE2E.Count case(s)</span>
                     </div>
                     @if (filteredAcE2E.Count == 0)
                     {
                         <div class="v2-subcard small v2-text-muted">
                             @(selectedAc.LinkedJourneyIds.Count == 0
-                                ? (isJa ? "紐づく E2E シナリオ（Journey）は設定されていません。" : "No E2E journeys linked to this AC.")
-                                : (isJa ? "現在のフィルタ条件に一致する E2E テストケースはありません。" : "No linked E2E test cases match the current filters."))
+                                ? "No E2E journeys linked to this AC."
+                                : "No linked E2E test cases match the current filters.")
                         </div>
                     }
                     else
@@ -603,18 +594,18 @@
                     }
                 </div>
 
-                <!-- 実現側 (Unit / Component) -->
+                <!-- Realization Side (Unit / Component) -->
                 <div>
                     <div class="d-flex align-items-center justify-content-between mb-2">
-                        <div class="wb-section-title mb-0">@(isJa ? "実現側（Unit / Component）" : "Realization Side (Unit / Component)")</div>
-                        <span class="v2-badge v2-badge-primary">@filteredAcRealization.Count @(isJa ? "件" : "case(s)")</span>
+                        <div class="wb-section-title mb-0">Realization Side (Unit / Component)</div>
+                        <span class="v2-badge v2-badge-primary">@filteredAcRealization.Count case(s)</span>
                     </div>
                     @if (filteredAcRealization.Count == 0)
                     {
                         <div class="v2-subcard small v2-text-muted">
                             @(selectedAc.LinkedCompositeIds.Count == 0
-                                ? (isJa ? "紐づく親要求（Composite）が設定されていません。" : "No parent requirements linked to this AC.")
-                                : (isJa ? "現在のフィルタ条件に一致する Unit / Component テストケースはありません。" : "No linked Unit/Component test cases match the current filters."))
+                                ? "No Composite Requirements linked to this AC."
+                                : "No linked Unit/Component test cases match the current filters.")
                         </div>
                     }
                     else
@@ -635,12 +626,10 @@
                             <UiIcon Name="alert-triangle" Size="12" />
                             <span>AC-WARN-003</span>
                         </span>
-                        <h5 class="fw-bold mb-0 v2-text-primary">@(isJa ? "AC 未割当の親要求（要確認）" : "Requirements Unassigned to Any AC")</h5>
+                        <h5 class="fw-bold mb-0 v2-text-primary">Unassigned to AC</h5>
                     </div>
                     <div class="small v2-text-secondary v2-prose">
-                        @(isJa
-                            ? "以下の親要求（Composite）はどの達成基準（AC）にも紐づいていません。Workbench の「達成基準 (AC)」タブで適切な AC に割り当ててください。"
-                            : "The following parent requirements are not linked to any Achievement Criterion.")
+                        The following Composite Requirements are not linked to any Achievement Criterion. Link them in the Achievement Criteria (AC) tab in Workbench.
                     </div>
                     <div class="chip-group mt-2">
                         @foreach (var ur in unassignedReqContainers)
@@ -659,7 +648,7 @@
                 @if (unassignedFiltered.Count == 0)
                 {
                     <div class="v2-card text-center py-4 v2-text-muted small">
-                        @(isJa ? "表示対象のテストケースがありません。フィルタ条件を確認してください。" : "No test cases match the current filters.")
+                        No test cases match the current filters.
                     </div>
                 }
                 else
@@ -681,48 +670,46 @@
                                 <span class="v2-mono-id ms-1">@selectedMatrix.LifecycleTermId</span>
                             </h5>
                             <div class="small v2-text-muted">
-                                @(isJa
-                                    ? "セルをクリックすると下部に該当テストケースと根拠要求が展開されます。"
-                                    : "Click any cell to inspect derived test cases and source requirements below.")
+                                Click any cell to inspect derived test cases and source requirements below.
                             </div>
                         </div>
 
                         <div class="d-flex align-items-center flex-wrap gap-3">
                             <label class="form-check-label small d-inline-flex align-items-center gap-1 fw-semibold mb-0 v2-text-primary" style="cursor: pointer;">
                                 <input type="checkbox" class="form-check-input mt-0" @bind="_highlightUndefinedOnly" />
-                                <span>@(isJa ? "未定義セルのみハイライト" : "Highlight Undefined Cells Only")</span>
+                                <span>Highlight Undefined Cells Only</span>
                             </label>
                         </div>
                     </div>
 
-                    <!-- CUD × 非色手がかり凡例 -->
+                    <!-- CUD Non-Color Cue Legend -->
                     <div class="d-flex align-items-center flex-wrap gap-2 mb-3">
                         <span class="matrix-legend-item matrix-legend-valid">
                             <UiIcon Name="arrow-right" Size="13" />
-                            <span>@(isJa ? "有効遷移" : "ValidTransition")</span>
+                            <span>ValidTransition</span>
                         </span>
                         <span class="matrix-legend-item matrix-legend-conditional">
                             <UiIcon Name="git-branch" Size="13" />
-                            <span>@(isJa ? "条件付き遷移" : "ConditionalTransition")</span>
+                            <span>ConditionalTransition</span>
                         </span>
                         <span class="matrix-legend-item matrix-legend-prohibit">
                             <UiIcon Name="ban" Size="13" />
-                            <span>@(isJa ? "明示的禁止" : "ExplicitProhibit")</span>
+                            <span>ExplicitProhibit</span>
                         </span>
                         <span class="matrix-legend-item matrix-legend-action">
                             <UiIcon Name="zap" Size="13" />
-                            <span>@(isJa ? "アクション発火" : "Action")</span>
+                            <span>Action</span>
                         </span>
                         <span class="matrix-legend-item matrix-legend-undefined">
                             <UiIcon Name="minus" Size="13" />
-                            <span>@(isJa ? "未定義 (No-op)" : "UndefinedNoOp")</span>
+                            <span>UndefinedNoOp</span>
                         </span>
                     </div>
 
                     @if (selectedMatrix.Events.Count == 0)
                     {
                         <div class="small v2-text-muted py-3">
-                            @(isJa ? "この LifecycleState に関連するイベントがありません。" : "No events related to this LifecycleState.")
+                            No events related to this LifecycleState.
                         </div>
                     }
                     else
@@ -731,7 +718,7 @@
                             <table class="fsm-matrix-table">
                                 <thead>
                                     <tr>
-                                        <th class="fsm-matrix-sticky-col">@(isJa ? "状態 \\ イベント" : "State \\ Event")</th>
+                                        <th class="fsm-matrix-sticky-col">State \ Event</th>
                                         @foreach (var evt in selectedMatrix.Events)
                                         {
                                             <th>
@@ -767,7 +754,7 @@
                                                                 @onclick="() => SelectMatrixCell(cell.FromState, cell.EventTermId)">
                                                             @RenderMatrixCellContent(cell, isJa)
                                                             <span class="matrix-cell-meta">
-                                                                @cell.TestCases.Count @(isJa ? "ケース" : "case(s)")
+                                                                @cell.TestCases.Count case(s)
                                                                 @if (cell.RelatedRequirementIds.Count > 0)
                                                                 {
                                                                     <span> · @string.Join(", ", cell.RelatedRequirementIds)</span>
@@ -785,7 +772,7 @@
                     }
                 </div>
 
-                <!-- 選択セルの詳細パネル -->
+                <!-- Selected Cell Details Panel -->
                 @if (_selectedCellState is not null && _selectedCellEventId is not null)
                 {
                     var activeCell = selectedMatrix.GetCell(_selectedCellState, _selectedCellEventId);
@@ -795,7 +782,7 @@
                         <div class="v2-card v2-card-focused">
                             <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-3">
                                 <div>
-                                    <div class="wb-section-title mb-1">@(isJa ? "選択セルの詳細" : "Selected Cell Details")</div>
+                                    <div class="wb-section-title mb-1">Selected Cell Details</div>
                                     <div class="d-flex align-items-center flex-wrap gap-2">
                                         <span class="fw-bold v2-text-primary">
                                             [@(isJa ? activeCell.FromStateLabel : activeCell.FromState)] × [@(isJa ? activeCell.EventDisplayName : activeCell.EventCanonicalName)]
@@ -816,13 +803,13 @@
                                         <button type="button"
                                                 class="v2-btn v2-btn-xs v2-btn-outline-primary"
                                                 @onclick="() => OpenInWorkbench(reqId)">
-                                            <span>@reqId を Workbench で開く</span>
+                                            <span>Open @reqId in Workbench</span>
                                             <UiIcon Name="external-link" Size="12" />
                                         </button>
                                     }
                                     <button type="button"
                                             class="v2-btn v2-btn-xs v2-btn-outline"
-                                            title="閉じる"
+                                            title="Close"
                                             @onclick="ClearSelectedCell">
                                         <UiIcon Name="x" Size="13" />
                                     </button>
@@ -832,7 +819,7 @@
                             @if (cellCases.Count == 0)
                             {
                                 <div class="small v2-text-muted py-2">
-                                    @(isJa ? "現在のフィルタ条件に一致するセル内テストケースはありません。" : "No test cases in this cell match the active filters.")
+                                    No test cases in this cell match the active filters.
                                 </div>
                             }
                             else
@@ -867,7 +854,7 @@
                             <button type="button"
                                     class="v2-btn v2-btn-sm v2-btn-outline-primary"
                                     @onclick="() => OpenInWorkbench(selectedContainer.SourceRef)">
-                                <span>Workbench で開く</span>
+                                <span>Open in Workbench</span>
                                 <UiIcon Name="external-link" Size="13" />
                             </button>
                         }
@@ -876,7 +863,7 @@
                             <button type="button"
                                     class="v2-btn v2-btn-sm v2-btn-outline-primary"
                                     @onclick="() => OpenInJourney(selectedContainer.SourceRef)">
-                                <span>Journey で開く</span>
+                                <span>Open in Journey</span>
                                 <UiIcon Name="external-link" Size="13" />
                             </button>
                         }
@@ -887,12 +874,10 @@
                         <div class="escape-box mb-3">
                             <div class="fw-bold small v2-text-warning d-flex align-items-center gap-1 mb-1">
                                 <UiIcon Name="alert-triangle" Size="14" />
-                                <span>@(isJa ? "手動テスト設計が必要な Escape 要求があります" : "Manual Test Design Required (Escape Records)")</span>
+                                <span>Manual Test Design Required (Escape Records)</span>
                             </div>
                             <div class="small v2-text-secondary v2-prose mb-2">
-                                @(isJa
-                                    ? "以下の要求は自然言語 EscapeRecord のため自動ケース展開の対象外です。QA による手動テスト設計を行ってください。"
-                                    : "The following requirements use free-text EscapeRecords and cannot be auto-derived. Design manual tests.")
+                                The following requirements use free-text EscapeRecords and cannot be auto-derived. Design manual tests.
                             </div>
                             @foreach (var esc in selectedContainer.EscapeRecords)
                             {
@@ -917,11 +902,9 @@
                 else
                 {
                     <div class="mb-3">
-                        <h5 class="fw-bold mb-0 v2-text-primary">@(isJa ? "全テストケース一覧" : "All Derived Test Cases")</h5>
+                        <h5 class="fw-bold mb-0 v2-text-primary">All Derived Test Cases</h5>
                         <div class="small v2-text-muted">
-                            @(isJa
-                                ? "Unit / Component (FSM) / E2E の固定順序で全件展開されています。"
-                                : "All test cases deterministically ordered by Unit, Component (FSM), and E2E.")
+                            All test cases deterministically ordered by Unit, Component (FSM), and E2E.
                         </div>
                     </div>
                 }
@@ -929,7 +912,7 @@
                 @if (filteredCases.Count == 0)
                 {
                     <div class="v2-card text-center py-4 v2-text-muted small">
-                        @(isJa ? "表示対象のテストケースがありません。フィルタ条件を確認してください。" : "No test cases match the current filters.")
+                        No test cases match the current filters.
                     </div>
                 }
                 else
@@ -950,21 +933,22 @@
     private const string UnassignedAcContainerId = "AC::__UNASSIGNED__";
 
     private TestSpecificationDocument _spec = new();
-    private TestExportLanguage _language = TestExportLanguage.Japanese;
+    private TestExportLanguage _language = TestExportLanguage.English;
+    private string? _lastDocLanguage;
     private string? _selectedContainerId;
     private string? _selectedCellState;
     private string? _selectedCellEventId;
 
-    // 共通フィルタ
+    // Filters
     private string _filterLevel = string.Empty;
     private string _filterTechnique = string.Empty;
     private string _filterOutcome = string.Empty;
     private bool _showUndefinedNoOpCases = true;
 
-    // FSM マトリクス UI トグル
+    // FSM matrix UI toggle
     private bool _highlightUndefinedOnly;
 
-    // エクスポートオプション
+    // Export options
     private bool _csvIncludeExecutionColumns;
     private string _gherkinLevelFilter = string.Empty;
     private string? _exportFeedback;
@@ -984,6 +968,11 @@
     private void RebuildSpecification()
     {
         _spec = TestSpecificationGenerator.Generate(Workspace.Document);
+        if (!string.Equals(_lastDocLanguage, Workspace.Document.Language, StringComparison.OrdinalIgnoreCase))
+        {
+            _lastDocLanguage = Workspace.Document.Language;
+            _language = _spec.DefaultExportLanguage;
+        }
 
         if (_selectedContainerId is not null)
         {
@@ -1161,7 +1150,7 @@
     {
         var md = MarkdownTestExporter.Export(_spec, _language);
         await JS.InvokeVoidAsync("reqPipelineV2.copyToClipboard", md);
-        await ShowFeedback("Markdown をコピーしました");
+        await ShowFeedback("Copied Markdown");
     }
 
     private async Task DownloadMarkdown()
@@ -1169,7 +1158,7 @@
         var md = MarkdownTestExporter.Export(_spec, _language);
         var fileName = $"{GetDocumentSlug()}.tests.md";
         await JS.InvokeVoidAsync("reqPipelineV2.downloadTextFile", fileName, md, "text/markdown;charset=utf-8");
-        await ShowFeedback($"{fileName} をダウンロードしました");
+        await ShowFeedback($"Downloaded {fileName}");
     }
 
     private async Task DownloadCsv()
@@ -1178,14 +1167,14 @@
         var base64 = Convert.ToBase64String(bytes);
         var fileName = $"{GetDocumentSlug()}.tests.csv";
         await JS.InvokeVoidAsync("reqPipelineV2.downloadBase64File", fileName, base64, "text/csv;charset=utf-8");
-        await ShowFeedback($"{fileName} をダウンロードしました");
+        await ShowFeedback($"Downloaded {fileName}");
     }
 
     private async Task CopyGherkin()
     {
         var feature = GherkinTestExporter.Export(_spec, _language, ParseGherkinLevelFilter());
         await JS.InvokeVoidAsync("reqPipelineV2.copyToClipboard", feature);
-        await ShowFeedback("Gherkin をコピーしました");
+        await ShowFeedback("Copied Gherkin");
     }
 
     private async Task DownloadGherkin()
@@ -1195,7 +1184,7 @@
         var suffix = levelFilter is null ? string.Empty : $".{levelFilter.Value.ToString().ToLowerInvariant()}";
         var fileName = $"{GetDocumentSlug()}{suffix}.feature";
         await JS.InvokeVoidAsync("reqPipelineV2.downloadTextFile", fileName, feature, "text/plain;charset=utf-8");
-        await ShowFeedback($"{fileName} をダウンロードしました");
+        await ShowFeedback($"Downloaded {fileName}");
     }
 
     private async Task ShowFeedback(string message)
@@ -1214,7 +1203,7 @@
     {
         var targets = isJa ? cell.TargetStateLabels : cell.TargetStates;
         var hasTargets = targets.Count > 0;
-        var targetLabel = hasTargets ? string.Join(", ", targets) : (isJa ? "アクション" : "Action");
+        var targetLabel = hasTargets ? string.Join(", ", targets) : "Action";
 
         @switch (cell.Classification)
         {
@@ -1228,13 +1217,13 @@
             case MatrixCellKind.ConditionalTransition:
                 <span class="matrix-cell-line">
                     <UiIcon Name="@(hasTargets ? "git-branch" : "zap")" Size="13" />
-                    <span>@targetLabel (@(isJa ? "条件あり" : "Cond."))</span>
+                    <span>@targetLabel (Cond.)</span>
                 </span>
                 @if (cell.HasProhibit)
                 {
                     <span class="matrix-cell-line matrix-cell-line-prohibit">
                         <UiIcon Name="ban" Size="13" />
-                        <span>@(isJa ? "ブロック" : "Blocked")</span>
+                        <span>Blocked</span>
                     </span>
                 }
                 break;
@@ -1242,7 +1231,7 @@
             case MatrixCellKind.ExplicitProhibit:
                 <span class="matrix-cell-line">
                     <UiIcon Name="ban" Size="13" />
-                    <span>@(isJa ? "ブロック" : "Blocked")</span>
+                    <span>Blocked</span>
                 </span>
                 break;
 
@@ -1250,7 +1239,7 @@
             default:
                 <span class="matrix-cell-line">
                     <UiIcon Name="minus" Size="13" />
-                    <span>@(isJa ? "未定義" : "Undefined")</span>
+                    <span>Undefined</span>
                 </span>
                 break;
         }
@@ -1292,7 +1281,7 @@
                         <button type="button"
                                 class="v2-btn-link"
                                 @onclick="() => OpenInJourney(tc.SourceRef)">
-                            <span>Journey で開く</span>
+                            <span>Open in Journey</span>
                             <UiIcon Name="external-link" Size="12" />
                         </button>
                     }
@@ -1301,7 +1290,7 @@
                         <button type="button"
                                 class="v2-btn-link"
                                 @onclick="() => OpenInWorkbench(tc.SourceRef)">
-                            <span>Workbench で開く</span>
+                            <span>Open in Workbench</span>
                             <UiIcon Name="external-link" Size="12" />
                         </button>
                     }
@@ -1310,7 +1299,7 @@
                         <button type="button"
                                 class="v2-btn-link"
                                 @onclick="() => OpenInWorkbench(tc.CompositeId)">
-                            <span>Workbench で開く</span>
+                            <span>Open in Workbench</span>
                             <UiIcon Name="external-link" Size="12" />
                         </button>
                     }

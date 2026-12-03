@@ -8,32 +8,32 @@
 <div class="container-fluid py-3 px-4" style="max-width: 1400px;">
     <div class="d-flex align-items-center justify-content-between mb-3 flex-wrap gap-2">
         <div>
-            <h4 class="fw-bold mb-0 v2-text-primary">Glossary 管理 (承認済み語彙)</h4>
-            <div class="v2-text-muted small">Workbench のスロット候補と LINT-001〜LINT-011 の正本語彙を管理します。</div>
+            <h4 class="fw-bold mb-0 v2-text-primary">Glossary (Approved Vocabulary)</h4>
+            <div class="v2-text-muted small">Manage approved domain terms used in Workbench slots and static validation (LINT-001 to LINT-013).</div>
         </div>
         <div class="d-flex align-items-center flex-wrap gap-2">
             <select class="form-select form-select-sm" style="width: auto;"
-                    @bind="_importMode" title="Glossary インポート時のマージ動作">
-                <option value="@GlossaryImportMode.MergeOverwrite">マージ (同ID上書き)</option>
-                <option value="@GlossaryImportMode.MergeSkipExisting">マージ (同IDスキップ)</option>
-                <option value="@GlossaryImportMode.ReplaceAll">全置換</option>
+                    @bind="_importMode" title="Merge behavior when importing Glossary JSON">
+                <option value="@GlossaryImportMode.MergeOverwrite">Merge (Overwrite Same ID)</option>
+                <option value="@GlossaryImportMode.MergeSkipExisting">Merge (Skip Existing ID)</option>
+                <option value="@GlossaryImportMode.ReplaceAll">Replace All</option>
             </select>
-            <label class="v2-btn v2-btn-sm v2-btn-outline mb-0" role="button" title="Glossary JSON をインポート">
+            <label class="v2-btn v2-btn-sm v2-btn-outline mb-0" role="button" title="Import Glossary JSON">
                 <UiIcon Name="upload" Size="13" />
-                <span>JSON インポート</span>
+                <span>Import JSON</span>
                 <InputFile OnChange="HandleImportGlossaryJson" accept=".json,application/json" style="display:none" />
             </label>
             <button type="button"
                     class="v2-btn v2-btn-sm v2-btn-outline"
                     disabled="@(Workspace.Document.Glossary.Count == 0)"
                     @onclick="HandleExportGlossaryJson"
-                    title="現在の Glossary を JSON でエクスポート">
+                    title="Export current Glossary as JSON">
                 <UiIcon Name="download" Size="13" />
-                <span>JSON エクスポート</span>
+                <span>Export JSON</span>
             </button>
             <button type="button" class="v2-btn v2-btn-sm v2-btn-primary" @onclick="CreateNewTerm">
                 <UiIcon Name="plus" Size="13" />
-                <span>新規語彙を追加</span>
+                <span>Add Term</span>
             </button>
         </div>
     </div>
@@ -45,7 +45,7 @@
                 <UiIcon Name="@(_transferIsError ? "x-circle" : "check-circle")" Size="15" />
                 <span>@_transferMessage</span>
             </span>
-            <button type="button" class="v2-btn v2-btn-xs v2-btn-ghost" aria-label="閉じる"
+            <button type="button" class="v2-btn v2-btn-xs v2-btn-ghost" aria-label="Close"
                     @onclick="() => _transferMessage = null">
                 <UiIcon Name="x" Size="14" />
             </button>
@@ -55,12 +55,12 @@
     @if (Workspace.Document.Glossary.Count == 0)
     {
         <EmptyState Icon="book-open"
-                    Title="語彙・状態・イベントが未登録です"
-                    Description="システム名・アクター・状態変数・イベントなどの承認済み語彙を登録すると、Workbench のスロット候補や静的検証に反映されます。">
+                    Title="No Glossary Terms Defined"
+                    Description="Register approved systems, actors, domain objects, lifecycle states, state variables, attributes, and events to populate Workbench slots and enable static validation.">
             <Actions>
                 <button type="button" class="v2-btn v2-btn-sm v2-btn-primary" @onclick="CreateNewTerm">
                     <UiIcon Name="plus" Size="13" />
-                    <span>語彙を追加</span>
+                    <span>Add Term</span>
                 </button>
             </Actions>
         </EmptyState>
@@ -73,14 +73,14 @@
             <div class="v2-card">
                 <div class="row g-2 mb-3">
                     <div class="col-md-5">
-                        <input type="text" class="form-control form-control-sm" placeholder="ID・名称で検索..."
+                        <input type="text" class="form-control form-control-sm" placeholder="Search by ID or name..."
                                @bind="_searchText" @bind:event="oninput" />
                     </div>
                     <div class="col-md-7">
                         <div class="chip-group">
                             <button type="button" class="slot-chip @(_filterType is null ? "active" : "")"
                                     @onclick="() => _filterType = null">
-                                すべて (@Workspace.Document.Glossary.Count)
+                                All (@Workspace.Document.Glossary.Count)
                             </button>
                             @foreach (var ct in Enum.GetValues<ConceptType>())
                             {
@@ -99,11 +99,11 @@
                         <thead>
                             <tr>
                                 <th>ID</th>
-                                <th>表示名 / 英語シンボル</th>
+                                <th>@(Workspace.Document.IsJapanese ? "Display Name / Canonical Symbol" : "Name / Canonical Symbol")</th>
                                 <th>ConceptType</th>
                                 <th>LogicalType</th>
-                                <th>単位</th>
-                                <th class="text-end">操作</th>
+                                <th>Unit</th>
+                                <th class="text-end">Actions</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -131,11 +131,11 @@
                                     <td class="small v2-text-muted">@(term.Unit ?? "-")</td>
                                     <td class="text-end">
                                         <button type="button" class="v2-btn v2-btn-xs v2-btn-outline-danger"
-                                                title="語彙を削除"
+                                                title="Delete term"
                                                 @onclick:stopPropagation="true"
                                                 @onclick="() => DeleteTerm(term.Id)">
                                             <UiIcon Name="trash" Size="12" />
-                                            <span>削除</span>
+                                            <span>Delete</span>
                                         </button>
                                     </td>
                                 </tr>
@@ -154,14 +154,14 @@
             @if (editing is null)
             {
                 <div class="v2-card text-center v2-text-muted py-5">
-                    左の一覧から語彙を選択するか、「新規語彙を追加」をクリックしてください。
+                    Select a term from the list on the left or click "Add Term".
                 </div>
             }
             else
             {
                 <div class="v2-card">
                     <div class="d-flex align-items-center justify-content-between mb-3">
-                        <span class="fw-bold v2-text-primary">語彙の編集</span>
+                        <span class="fw-bold v2-text-primary">Edit Term</span>
                         <span class="v2-badge v2-badge-outline font-monospace">@editing.Id</span>
                     </div>
 
@@ -173,25 +173,28 @@
                     </div>
 
                     <div class="row g-2 mb-2">
-                        <div class="col-md-6">
-                            <label class="slot-label">英語シンボル (CanonicalName)</label>
+                        <div class="@(Workspace.Document.IsJapanese ? "col-md-6" : "col-12")">
+                            <label class="slot-label">Canonical Symbol (CanonicalName)</label>
                             <input type="text" class="form-control form-control-sm font-monospace"
-                                   placeholder="例: VehicleSpeed"
+                                   placeholder="e.g., VehicleSpeed"
                                    value="@editing.CanonicalName"
                                    @oninput="e => { editing.CanonicalName = e.Value?.ToString() ?? string.Empty; Workspace.NotifyChanged(); }" />
                         </div>
-                        <div class="col-md-6">
-                            <label class="slot-label">日本語表示名 (DisplayName)</label>
-                            <input type="text" class="form-control form-control-sm"
-                                   placeholder="例: 車速"
-                                   value="@editing.DisplayName"
-                                   @oninput="e => { editing.DisplayName = e.Value?.ToString() ?? string.Empty; Workspace.NotifyChanged(); }" />
-                        </div>
+                        @if (Workspace.Document.IsJapanese)
+                        {
+                            <div class="col-md-6">
+                                <label class="slot-label">Japanese Display Name (DisplayName)</label>
+                                <input type="text" class="form-control form-control-sm"
+                                       placeholder="Japanese display label for EARS templates"
+                                       value="@editing.DisplayName"
+                                       @oninput="e => { editing.DisplayName = e.Value?.ToString() ?? string.Empty; Workspace.NotifyChanged(); }" />
+                            </div>
+                        }
                     </div>
 
                     <div class="row g-2 mb-2">
                         <div class="col-md-6">
-                            <label class="slot-label">ConceptType (7種)</label>
+                            <label class="slot-label">ConceptType (7 kinds)</label>
                             <select class="form-select form-select-sm"
                                     value="@editing.ConceptType"
                                     @onchange="e => OnConceptTypeChanged(editing, e.Value?.ToString())">
@@ -203,14 +206,14 @@
                         </div>
                         <div class="col-md-6">
                             <label class="slot-label">Namespace</label>
-                            <input type="text" class="form-control form-control-sm" placeholder="例: customer.domain"
+                            <input type="text" class="form-control form-control-sm" placeholder="e.g., customer.domain"
                                    value="@editing.Namespace"
                                    @oninput="e => { editing.Namespace = string.IsNullOrWhiteSpace(e.Value?.ToString()) ? null : e.Value.ToString(); Workspace.NotifyChanged(); }" />
                         </div>
                     </div>
 
                     <div class="mb-3">
-                        <label class="slot-label">説明 (Description)</label>
+                        <label class="slot-label">Description</label>
                         <textarea class="form-control form-control-sm v2-prose" rows="2"
                                   value="@editing.Description"
                                   @oninput="e => { editing.Description = e.Value?.ToString() ?? string.Empty; Workspace.NotifyChanged(); }"></textarea>
@@ -219,7 +222,7 @@
                     <hr />
 
                     <div class="mb-2">
-                        <label class="slot-label">LogicalType (値ドメイン定義)</label>
+                        <label class="slot-label">LogicalType (Value Domain)</label>
                         <div class="chip-group">
                             @foreach (var kind in Enum.GetValues<LogicalTypeKind>())
                             {
@@ -236,55 +239,72 @@
                     {
                         <div class="mt-2">
                             <div class="small v2-text-muted mb-2">
-                                許容値: <code>true</code> / <code>false</code>（自動閉包）— 表示ラベル（任意）:
+                                Allowed values: <code>true</code> / <code>false</code> (closed Boolean domain)
                             </div>
-                            <div class="row g-2">
-                                <div class="col-6">
-                                    <div class="input-group input-group-sm">
-                                        <span class="input-group-text font-monospace">true</span>
-                                        <input type="text" class="form-control" placeholder="例: 有効 / 施錠"
-                                               value="@GetValueLabelInput(editing.LogicalType, "true")"
-                                               @oninput='e => SetValueLabel(editing.LogicalType, "true", e.Value?.ToString())' />
+                            @if (Workspace.Document.IsJapanese)
+                            {
+                                <div class="row g-2">
+                                    <div class="col-6">
+                                        <div class="input-group input-group-sm">
+                                            <span class="input-group-text font-monospace">true</span>
+                                            <input type="text" class="form-control" placeholder="Japanese label (optional)"
+                                                   value="@GetValueLabelInput(editing.LogicalType, "true")"
+                                                   @oninput='e => SetValueLabel(editing.LogicalType, "true", e.Value?.ToString())' />
+                                        </div>
+                                    </div>
+                                    <div class="col-6">
+                                        <div class="input-group input-group-sm">
+                                            <span class="input-group-text font-monospace">false</span>
+                                            <input type="text" class="form-control" placeholder="Japanese label (optional)"
+                                                   value="@GetValueLabelInput(editing.LogicalType, "false")"
+                                                   @oninput='e => SetValueLabel(editing.LogicalType, "false", e.Value?.ToString())' />
+                                        </div>
                                     </div>
                                 </div>
-                                <div class="col-6">
-                                    <div class="input-group input-group-sm">
-                                        <span class="input-group-text font-monospace">false</span>
-                                        <input type="text" class="form-control" placeholder="例: 無効 / 解錠"
-                                               value="@GetValueLabelInput(editing.LogicalType, "false")"
-                                               @oninput='e => SetValueLabel(editing.LogicalType, "false", e.Value?.ToString())' />
-                                    </div>
-                                </div>
-                            </div>
+                            }
                         </div>
                     }
                     else if (editing.LogicalType.Kind == LogicalTypeKind.Enum)
                     {
                         <div class="mt-3">
-                            <label class="slot-label">AllowedValues (英語正規値) ＋ ValueLabels (日本語表示)</label>
+                            <label class="slot-label">
+                                @(Workspace.Document.IsJapanese ? "AllowedValues (Canonical) + ValueLabels (Japanese)" : "AllowedValues (Canonical Symbols)")
+                            </label>
                             <div class="d-flex gap-1 mb-2">
-                                <input type="text" class="form-control form-control-sm font-monospace" placeholder="英語シンボル (例: HighSpeed)"
+                                <input type="text" class="form-control form-control-sm font-monospace" placeholder="ASCII symbol (e.g., HighSpeed)"
                                        @bind="_newEnumValue"
                                        @onkeydown="e => OnEnumInputKeyDown(e, editing)" />
-                                <input type="text" class="form-control form-control-sm" placeholder="日本語表示 (例: 高速)"
-                                       @bind="_newEnumLabel"
-                                       @onkeydown="e => OnEnumInputKeyDown(e, editing)" />
+                                @if (Workspace.Document.IsJapanese)
+                                {
+                                    <input type="text" class="form-control form-control-sm" placeholder="Japanese label (optional)"
+                                           @bind="_newEnumLabel"
+                                           @onkeydown="e => OnEnumInputKeyDown(e, editing)" />
+                                }
                                 <button type="button" class="v2-btn v2-btn-sm v2-btn-outline-primary" @onclick="() => AddEnumValue(editing)">
                                     <UiIcon Name="plus" Size="12" />
-                                    <span>追加</span>
+                                    <span>Add</span>
                                 </button>
                             </div>
                             <div class="d-flex flex-column gap-1">
                                 @foreach (var val in editing.LogicalType.AllowedValues.ToList())
                                 {
                                     <div class="d-flex gap-1 align-items-center">
-                                        <div class="input-group input-group-sm flex-grow-1">
-                                            <span class="input-group-text font-monospace" style="min-width: 110px;">@val</span>
-                                            <input type="text" class="form-control" placeholder="日本語表示ラベル (任意)"
-                                                   value="@GetValueLabelInput(editing.LogicalType, val)"
-                                                   @oninput="e => SetValueLabel(editing.LogicalType, val, e.Value?.ToString())" />
-                                        </div>
-                                        <button type="button" class="v2-btn v2-btn-xs v2-btn-outline-danger" title="値を削除"
+                                        @if (Workspace.Document.IsJapanese)
+                                        {
+                                            <div class="input-group input-group-sm flex-grow-1">
+                                                <span class="input-group-text font-monospace" style="min-width: 110px;">@val</span>
+                                                <input type="text" class="form-control" placeholder="Japanese label (optional)"
+                                                       value="@GetValueLabelInput(editing.LogicalType, val)"
+                                                       @oninput="e => SetValueLabel(editing.LogicalType, val, e.Value?.ToString())" />
+                                            </div>
+                                        }
+                                        else
+                                        {
+                                            <div class="flex-grow-1 px-2 py-1 border rounded small font-monospace v2-text-primary">
+                                                @val
+                                            </div>
+                                        }
+                                        <button type="button" class="v2-btn v2-btn-xs v2-btn-outline-danger" title="Remove value"
                                                 @onclick="() => RemoveEnumValue(editing, val)">
                                             <UiIcon Name="trash" Size="12" />
                                         </button>
@@ -298,28 +318,28 @@
 
                     <div class="row g-2 mb-2">
                         <div class="col-md-4">
-                            <label class="slot-label">単位 (Unit)</label>
-                            <input type="text" class="form-control form-control-sm font-monospace" placeholder="例: km/h, ms"
+                            <label class="slot-label">Unit</label>
+                            <input type="text" class="form-control form-control-sm font-monospace" placeholder="e.g., km/h, ms"
                                    value="@editing.Unit"
                                    @oninput="e => { editing.Unit = string.IsNullOrWhiteSpace(e.Value?.ToString()) ? null : e.Value.ToString(); Workspace.NotifyChanged(); }" />
                         </div>
                         <div class="col-md-8">
-                            <label class="slot-label">物理抽象化メモ (AbstractionNote)</label>
-                            <input type="text" class="form-control form-control-sm" placeholder="例: 車速 >= 30 km/h を HighSpeed として抽象化"
+                            <label class="slot-label">Abstraction Note</label>
+                            <input type="text" class="form-control form-control-sm" placeholder="e.g., Speed >= 30 km/h abstracted as HighSpeed"
                                    value="@editing.AbstractionNote"
                                    @oninput="e => { editing.AbstractionNote = string.IsNullOrWhiteSpace(e.Value?.ToString()) ? null : e.Value.ToString(); Workspace.NotifyChanged(); }" />
                         </div>
                     </div>
 
                     <div class="mt-2">
-                        <label class="slot-label">禁止語 (DeprecatedLabels)</label>
+                        <label class="slot-label">Deprecated Labels</label>
                         <div class="d-flex gap-1 mb-2">
-                            <input type="text" class="form-control form-control-sm" placeholder="禁止・非推奨表記を入力 (例: スピード)"
+                            <input type="text" class="form-control form-control-sm" placeholder="Enter forbidden or deprecated label..."
                                    @bind="_newDeprecatedLabel"
                                    @onkeydown="e => OnDeprecatedInputKeyDown(e, editing)" />
                             <button type="button" class="v2-btn v2-btn-sm v2-btn-outline-danger" @onclick="() => AddDeprecatedLabel(editing)">
                                 <UiIcon Name="plus" Size="12" />
-                                <span>追加</span>
+                                <span>Add</span>
                             </button>
                         </div>
                         <div class="chip-group">
@@ -416,7 +436,7 @@
         {
             Id = id,
             CanonicalName = $"NewTerm{idx}",
-            DisplayName = $"新規語彙 {idx}",
+            DisplayName = string.Empty,
             ConceptType = _filterType ?? ConceptType.DomainObject,
             LogicalType = new LogicalTypeDefinition { Kind = LogicalTypeKind.None }
         };
@@ -476,7 +496,7 @@
         {
             term.LogicalType.AllowedValues.Add(trimmed);
             var trimmedLabel = _newEnumLabel.Trim();
-            if (!string.IsNullOrEmpty(trimmedLabel))
+            if (Workspace.Document.IsJapanese && !string.IsNullOrEmpty(trimmedLabel))
             {
                 term.LogicalType.ValueLabels[trimmed] = trimmedLabel;
             }
@@ -517,8 +537,13 @@
         Workspace.NotifyChanged();
     }
 
-    private static string FormatValueWithLabel(LogicalTypeDefinition logicalType, string val)
+    private string FormatValueWithLabel(LogicalTypeDefinition logicalType, string val)
     {
+        if (!Workspace.Document.IsJapanese)
+        {
+            return val;
+        }
+
         var label = logicalType.GetValueLabel(val);
         return string.Equals(label, val, StringComparison.Ordinal) ? val : $"{label}({val})";
     }
@@ -558,7 +583,7 @@
 
         await JS.InvokeVoidAsync("reqPipelineV2.downloadTextFile", fileName, json, "application/json;charset=utf-8");
         _transferIsError = false;
-        _transferMessage = $"'{fileName}' をエクスポートしました（{Workspace.Document.Glossary.Count}件）。";
+        _transferMessage = $"Exported '{fileName}' ({Workspace.Document.Glossary.Count} terms).";
     }
 
     private async Task HandleImportGlossaryJson(InputFileChangeEventArgs e)
@@ -573,7 +598,7 @@
             if (Workspace.TryImportGlossaryJson(json, _importMode, out var result, out var error) && result is not null)
             {
                 _transferIsError = false;
-                _transferMessage = $"'{file.Name}' をインポートしました（追加: {result.AddedCount}件 / 更新: {result.UpdatedCount}件 / スキップ: {result.SkippedCount}件）。";
+                _transferMessage = $"Imported '{file.Name}' (Added: {result.AddedCount}, Updated: {result.UpdatedCount}, Skipped: {result.SkippedCount}).";
                 if (_selectedTermId is null || !Workspace.Document.Glossary.Any(t => t.Id == _selectedTermId))
                 {
                     _selectedTermId = Workspace.Document.Glossary.FirstOrDefault()?.Id;
@@ -582,13 +607,13 @@
             else
             {
                 _transferIsError = true;
-                _transferMessage = error ?? "Glossary JSON のインポートに失敗しました。";
+                _transferMessage = error ?? "Failed to import Glossary JSON.";
             }
         }
         catch (Exception ex)
         {
             _transferIsError = true;
-            _transferMessage = $"ファイル読み込みエラー: {ex.Message}";
+            _transferMessage = $"File read error: {ex.Message}";
         }
     }
 
