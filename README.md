@@ -2,8 +2,10 @@
 
 [![.NET](https://img.shields.io/badge/.NET-10.0-purple.svg)](https://dotnet.microsoft.com/)
 [![Blazor](https://img.shields.io/badge/Blazor-Interactive_Server-512BD4.svg)](https://dotnet.microsoft.com/apps/aspnet/web-apps/blazor)
+[![Docs](https://img.shields.io/badge/Docs-GitHub_Pages-009688.svg)](https://boxdate.github.io/ReqPipeline/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 
+> **Official Documentation (Wiki):** [https://boxdate.github.io/ReqPipeline/](https://boxdate.github.io/ReqPipeline/) — start with the **[Quick Start & Tutorial](docs/wiki/tutorial.md)**, **[Background & Philosophy](docs/wiki/philosophy.md)**, and **[Modeling Guide](docs/wiki/modeling-guide.md)**.
 > Looking for the Japanese UI? See release [v2.1.0](https://github.com/boxdate/ReqPipeline/releases/tag/v2.1.0).
 
 **ReqPipeline V2.2.0** is an English-first deterministic requirements workbench, static verification engine, MBSE / SysML v2 exporter, and 3DEX-style interactive knowledge graph suite. From a single strongly-typed JSON source of truth (`SchemaVersion = "2.2"`, backward-compatible with `"2.0"` and `"2.1"`), it deterministically projects **EARS Specifications**, **SysML Requirement Diagrams**, **Finite State Machines (FSM)**, **SysML v2 (`.sysml`)**, an interactive **Knowledge Graph (`/graph`)**, and **Unit / Component / E2E Test Cases** — with zero LLM hallucinations and zero external database dependencies.
@@ -91,7 +93,8 @@ The header provides 8 tabs (`Workbench`, `Glossary`, `Behaviors`, `Spec`, `FSM`,
 * `src/ReqPipeline.Web/`: Blazor Interactive Server Workbench (`Home`, `GlossaryEditor`, `BehaviorsEditor`, `UsdmView`, `FsmView`, `JourneyView`, `TestView`, `Graph`, shared `EmptyState`, `SysmlCodeViewer`, `UiIcon`).
 * `tests/ReqPipeline.UnitTests/`: 117 xUnit tests covering Schema `2.2` & `Language` backward compatibility, AC Traceability, `GraphLinter`, `FsmGraphBuilder`, `JourneySimulator`, SysML diagram & SysML v2 export, `KnowledgeGraphViewModelBuilder`, `TestSpecificationGenerator`, and both sample datasets.
 * `samples/`: Native English Schema `2.2` sample documents (`doorlock-sample.v2.json`, `crud-sample.v2.json`).
-* `docs/requirements_dev/`: Design notes and versioned implementation specifications.
+* `docs/wiki/`: Official MkDocs Material documentation source ([GitHub Pages](https://boxdate.github.io/ReqPipeline/), [Quick Start & Tutorial](docs/wiki/tutorial.md)).
+* `docs/requirements_dev/`: Internal design notes and versioned implementation specifications (excluded from MkDocs builds).
 
 ---
 
