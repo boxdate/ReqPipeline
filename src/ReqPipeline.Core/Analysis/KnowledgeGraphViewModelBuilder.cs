@@ -327,7 +327,9 @@ public static class KnowledgeGraphViewModelBuilder
                     Label = FormatIdTitleLabel(journey.Id, journey.Title),
                     FullTitle = string.IsNullOrWhiteSpace(journey.Title) ? journey.Id : journey.Title,
                     Description = journey.Description ?? string.Empty,
-                    SubKind = journey.Steps.Count > 0 ? $"{journey.Steps.Count} ステップ" : null,
+                    SubKind = journey.Steps.Count > 0
+                        ? $"{journey.Steps.Count} {(journey.Steps.Count == 1 ? "step" : "steps")}"
+                        : null,
                     TargetRoute = "/journey"
                 });
             }
@@ -369,26 +371,27 @@ public static class KnowledgeGraphViewModelBuilder
                     if (unitCaseCount > 0 || hasManualNote)
                     {
                         var testNodeId = $"TEST-{ac.Id}";
+                        var testCountLabel = unitCaseCount == 1 ? "1 Test" : $"{unitCaseCount} Tests";
                         var testLabel = (unitCaseCount > 0, hasManualNote) switch
                         {
-                            (true, true) => $"テスト {unitCaseCount}件 + 手動",
-                            (true, false) => $"テスト {unitCaseCount}件",
-                            (false, true) => "手動確認",
-                            _ => "テスト 0件"
+                            (true, true) => $"{testCountLabel} + Manual",
+                            (true, false) => testCountLabel,
+                            (false, true) => "Manual Check",
+                            _ => "0 Tests"
                         };
 
                         var fullTitle = unitCaseCount > 0
-                            ? $"{ac.Id} 導出テストサマリー（{unitCaseCount}件）"
-                            : $"{ac.Id} 手動確認項目";
+                            ? $"{ac.Id} Derived Test Summary ({unitCaseCount})"
+                            : $"{ac.Id} Manual Verification";
 
                         var descParts = new List<string>();
                         if (unitCaseCount > 0)
                         {
-                            descParts.Add($"Unit テストケース {unitCaseCount} 件を自動導出");
+                            descParts.Add($"Auto-derived {unitCaseCount} unit test {(unitCaseCount == 1 ? "case" : "cases")}");
                         }
                         if (hasManualNote)
                         {
-                            descParts.Add($"手動確認: {ac.ManualVerificationNote!.Trim()}");
+                            descParts.Add($"Manual verification: {ac.ManualVerificationNote!.Trim()}");
                         }
 
                         AddNode(new TraceGraphNode
@@ -432,13 +435,14 @@ public static class KnowledgeGraphViewModelBuilder
                     if (unitCaseCount > 0)
                     {
                         var testNodeId = $"TEST-{comp.Id}";
+                        var testCountLabel = unitCaseCount == 1 ? "1 Test" : $"{unitCaseCount} Tests";
                         AddNode(new TraceGraphNode
                         {
                             Id = testNodeId,
                             Kind = TraceGraphNodeKinds.TestSummary,
-                            Label = $"テスト {unitCaseCount}件",
-                            FullTitle = $"{comp.Id} 導出テストサマリー（{unitCaseCount}件）",
-                            Description = $"{comp.Title} から導出された Unit テストケース {unitCaseCount} 件",
+                            Label = testCountLabel,
+                            FullTitle = $"{comp.Id} Derived Test Summary ({unitCaseCount})",
+                            Description = $"Auto-derived {unitCaseCount} unit test {(unitCaseCount == 1 ? "case" : "cases")} from {comp.Title}",
                             SubKind = "Unit",
                             TargetRoute = "/tests"
                         });

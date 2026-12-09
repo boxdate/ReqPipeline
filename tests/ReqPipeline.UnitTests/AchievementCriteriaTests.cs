@@ -128,14 +128,16 @@ public class AchievementCriteriaTests
     };
 
     [Fact]
-    public void CreateEmpty_InitializesSchema21WithEmptyCollectionsAndOptionalCrudBehaviors()
+    public void CreateEmpty_InitializesSchema22WithEmptyCollectionsLanguageAndOptionalCrudBehaviors()
     {
-        var empty = KnowledgeGraphDocument.CreateEmpty("エレベーター開閉制御仕様", "ドア開閉制御のゼロベース設計");
+        var empty = KnowledgeGraphDocument.CreateEmpty("Elevator Door Control Specification", "Zero-base door control design");
 
-        Assert.Equal("2.1", empty.SchemaVersion);
+        Assert.Equal("2.2", empty.SchemaVersion);
+        Assert.Equal("en", empty.Language);
+        Assert.False(empty.IsJapanese);
         Assert.StartsWith("DOC-NEW-", empty.DocumentId);
-        Assert.Equal("エレベーター開閉制御仕様", empty.Title);
-        Assert.Equal("ドア開閉制御のゼロベース設計", empty.Description);
+        Assert.Equal("Elevator Door Control Specification", empty.Title);
+        Assert.Equal("Zero-base door control design", empty.Description);
         Assert.Empty(empty.Rationales);
         Assert.Empty(empty.Glossary);
         Assert.Empty(empty.BehaviorCatalog);
@@ -151,12 +153,14 @@ public class AchievementCriteriaTests
         Assert.Equal(0, spec.Summary.TotalTestCases);
         Assert.False(double.IsNaN(spec.Summary.AtomicRequirementCoveragePercent));
 
-        var withCrud = KnowledgeGraphDocument.CreateEmpty("業務アプリ", includeDefaultCrudBehaviors: true);
-        Assert.Equal("2.1", withCrud.SchemaVersion);
+        var withCrud = KnowledgeGraphDocument.CreateEmpty("Business App", includeDefaultCrudBehaviors: true, language: "ja");
+        Assert.Equal("2.2", withCrud.SchemaVersion);
+        Assert.Equal("ja", withCrud.Language);
+        Assert.True(withCrud.IsJapanese);
         Assert.NotEqual(empty.DocumentId, withCrud.DocumentId);
         Assert.Equal(6, withCrud.BehaviorCatalog.Count);
-        Assert.Contains(withCrud.BehaviorCatalog, b => b.BehaviorDefId == "BEH-CREATE");
-        Assert.Contains(withCrud.BehaviorCatalog, b => b.BehaviorDefId == "BEH-PROHIBIT");
+        Assert.Contains(withCrud.BehaviorCatalog, b => b.BehaviorDefId == "BEH-CREATE" && !string.IsNullOrWhiteSpace(b.JapaneseTemplate));
+        Assert.Contains(withCrud.BehaviorCatalog, b => b.BehaviorDefId == "BEH-PROHIBIT" && !string.IsNullOrWhiteSpace(b.JapaneseTemplate));
     }
 
     [Fact]
@@ -214,6 +218,8 @@ public class AchievementCriteriaTests
         var doc = KnowledgeGraphDocument.FromJson(legacyV20Json);
 
         Assert.Equal("2.0", doc.SchemaVersion);
+        Assert.Equal("ja", doc.Language);
+        Assert.True(doc.IsJapanese);
         Assert.NotNull(doc.AchievementCriteria);
         Assert.Empty(doc.AchievementCriteria);
 
@@ -255,7 +261,8 @@ public class AchievementCriteriaTests
         var json = doc.ToJson();
         var restored = KnowledgeGraphDocument.FromJson(json);
 
-        Assert.Equal("2.1", restored.SchemaVersion);
+        Assert.Equal("2.2", restored.SchemaVersion);
+        Assert.Equal("en", restored.Language);
         var ac = Assert.Single(restored.AchievementCriteria);
         Assert.Equal("AC-001", ac.Id);
         Assert.Equal("RAT-1", ac.RationaleId);

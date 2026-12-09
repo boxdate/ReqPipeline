@@ -168,7 +168,7 @@ public class FsmGraphBuilderTests
         });
 
         var byValue = fsm.States.ToDictionary(s => s.Value);
-        Assert.Equal("編集", byValue["Edit"].Label);
+        Assert.Equal("Edit", byValue["Edit"].Label);
         Assert.Equal(2, byValue["List"].IncomingCount);
         Assert.Equal(2, byValue["List"].OutgoingCount);
         Assert.Equal(2, byValue["Detail"].IncomingCount);
@@ -239,19 +239,20 @@ public class FsmGraphBuilderTests
     [Fact]
     public void FsmMermaidRenderer_RendersJapaneseAndEnglishStateDiagrams()
     {
-        var doc = KnowledgeGraphDocument.FromJson(File.ReadAllText(GetSamplePath()));
-        var fsm = Assert.Single(FsmGraphBuilder.Build(doc));
+        var jaDoc = CreateIncompleteFsmDocument();
+        var jaFsm = Assert.Single(FsmGraphBuilder.Build(jaDoc));
 
-        var ja = FsmMermaidRenderer.Render(fsm, useJapaneseLabels: true);
+        var ja = FsmMermaidRenderer.Render(jaFsm, useJapaneseLabels: true);
         Assert.StartsWith("stateDiagram-v2", ja);
         Assert.Contains("[*] --> List", ja);
         Assert.Contains("state \"一覧 (List)\" as List", ja);
-        Assert.Contains("state \"作成 (Create)\" as Create", ja);
         Assert.Contains("state \"詳細 (Detail)\" as Detail", ja);
-        Assert.Contains("state \"編集 (Edit)\" as Edit", ja);
+        Assert.Contains("state \"作成 (Create)\" as Create", ja);
         Assert.Contains("List --> Detail : 顧客選択操作 [REQ-001-3]", ja);
 
-        var en = FsmMermaidRenderer.Render(fsm, useJapaneseLabels: false);
+        var enDoc = KnowledgeGraphDocument.FromJson(File.ReadAllText(GetSamplePath()));
+        var enFsm = Assert.Single(FsmGraphBuilder.Build(enDoc));
+        var en = FsmMermaidRenderer.Render(enFsm, useJapaneseLabels: false);
         Assert.StartsWith("stateDiagram-v2", en);
         Assert.Contains("[*] --> List", en);
         Assert.Contains("state \"List\" as List", en);

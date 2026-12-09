@@ -4,27 +4,27 @@
 @inject NavigationManager Navigation
 @inject IJSRuntime JS
 
-<PageTitle>FSM View - ReqPipeline V2</PageTitle>
+<PageTitle>FSM - ReqPipeline V2</PageTitle>
 
 <div class="container py-3" style="max-width: 1200px;">
     <div class="d-flex align-items-center justify-content-between mb-3 flex-wrap gap-2">
         <div>
-            <h4 class="fw-bold mb-0 v2-text-primary">FSM View (状態遷移図 &amp; 完全性チェック)</h4>
+            <h4 class="fw-bold mb-0 v2-text-primary">FSM (State Diagram &amp; Completeness Check)</h4>
             <div class="v2-text-muted small">
-                <code>LifecycleState</code> に基づく決定論的 FSM 解析・Mermaid ライブ描画・状態ヘルス診断
+                Deterministic <code>LifecycleState</code> FSM analysis, live Mermaid rendering, and state health diagnostics
             </div>
         </div>
 
         <div class="d-flex align-items-center gap-2 flex-wrap">
-            <!-- 2-mode segmented control: Diagram vs SysML v2 -->
-            <div class="v2-segment" role="tablist" aria-label="FSM 表示モード">
+            <!-- 2-mode segmented control: State Diagram vs SysML v2 -->
+            <div class="v2-segment" role="tablist" aria-label="FSM View Mode">
                 <button type="button"
                         role="tab"
                         aria-selected="@(_activeMode == FsmViewMode.Diagram)"
                         class="v2-segment-item @(_activeMode == FsmViewMode.Diagram ? "active" : "")"
                         @onclick="() => SetViewMode(FsmViewMode.Diagram)">
                     <UiIcon Name="git-branch" Size="13" />
-                    <span>状態遷移図</span>
+                    <span>State Diagram</span>
                 </button>
                 <button type="button"
                         role="tab"
@@ -38,16 +38,16 @@
 
             @if (_activeMode == FsmViewMode.Diagram)
             {
-                <div class="v2-segment" role="group" aria-label="ラベル表示モード">
+                <div class="v2-segment" role="group" aria-label="Label Mode">
                     <button type="button"
-                            class="v2-segment-item @(_useJapaneseLabels ? "active" : "")"
-                            @onclick="() => SetLabelMode(true)">
-                        日本語ラベル
+                            class="v2-segment-item @(!_useDisplayLabels ? "active" : "")"
+                            @onclick="() => SetLabelMode(false)">
+                        Canonical
                     </button>
                     <button type="button"
-                            class="v2-segment-item @(!_useJapaneseLabels ? "active" : "")"
-                            @onclick="() => SetLabelMode(false)">
-                        英語正本
+                            class="v2-segment-item @(_useDisplayLabels ? "active" : "")"
+                            @onclick="() => SetLabelMode(true)">
+                        Display Labels
                     </button>
                 </div>
             }
@@ -58,7 +58,7 @@
                 {
                     <span class="v2-badge v2-badge-success">
                         <UiIcon Name="check-circle" Size="12" />
-                        <span>コピーしました</span>
+                        <span>Copied</span>
                     </span>
                 }
 
@@ -66,22 +66,22 @@
                 {
                     <button type="button" class="v2-btn v2-btn-sm v2-btn-outline" @onclick="CopyMermaid">
                         <UiIcon Name="copy" Size="13" />
-                        <span>Mermaid コピー</span>
+                        <span>Copy Mermaid</span>
                     </button>
                     <button type="button" class="v2-btn v2-btn-sm v2-btn-primary" @onclick="DownloadMermaid">
                         <UiIcon Name="download" Size="13" />
-                        <span>.mmd ダウンロード</span>
+                        <span>Download .mmd</span>
                     </button>
                 }
                 else
                 {
                     <button type="button" class="v2-btn v2-btn-sm v2-btn-outline" @onclick="CopySysmlV2">
                         <UiIcon Name="copy" Size="13" />
-                        <span>コピー</span>
+                        <span>Copy</span>
                     </button>
                     <button type="button" class="v2-btn v2-btn-sm v2-btn-primary" @onclick="DownloadSysmlV2">
                         <UiIcon Name="download" Size="13" />
-                        <span>.sysml DL</span>
+                        <span>Download .sysml</span>
                     </button>
                 }
             }
@@ -91,12 +91,12 @@
     @if (_models.Count == 0)
     {
         <EmptyState Icon="git-branch"
-                    Title="状態変数（LifecycleState）が未登録です"
-                    Description="Glossary で ConceptType = LifecycleState かつ LogicalType = Enum の語彙を定義すると、決定論的な状態遷移図と完全性チェックが表示されます。">
+                    Title="No LifecycleState Defined"
+                    Description="Add a Glossary term with ConceptType = LifecycleState and LogicalType = Enum to generate deterministic state diagrams and completeness checks.">
             <Actions>
                 <button type="button" class="v2-btn v2-btn-sm v2-btn-primary" @onclick='() => Navigation.NavigateTo("/glossary")'>
                     <UiIcon Name="book-open" Size="13" />
-                    <span>Glossary で状態変数を定義</span>
+                    <span>Define in Glossary</span>
                 </button>
             </Actions>
         </EmptyState>
@@ -114,7 +114,7 @@
     }
     else
     {
-        <!-- LifecycleState 選択バー -->
+        <!-- LifecycleState Selector Bar -->
         <div class="d-flex align-items-center gap-2 flex-wrap mb-3">
             <span class="small v2-text-muted fw-semibold">LifecycleState:</span>
             @foreach (var model in _models)
@@ -132,17 +132,17 @@
 
         @if (_selectedModel is not null)
         {
-            var mermaidCode = FsmMermaidRenderer.Render(_selectedModel, _useJapaneseLabels);
+            var mermaidCode = FsmMermaidRenderer.Render(_selectedModel, _useDisplayLabels);
             var hasTransitions = _selectedModel.Transitions.Count > 0;
 
             <div class="row g-3">
-                <!-- 1. 状態遷移図 (Mermaid ライブ描画) -->
+                <!-- 1. State Diagram (Mermaid Live Preview) -->
                 <div class="col-lg-7">
                     <div class="v2-card h-100 d-flex flex-column">
                         <div class="d-flex align-items-center justify-content-between mb-2">
-                            <div class="wb-section-title mb-0">状態遷移図 (Mermaid Live Preview)</div>
+                            <div class="wb-section-title mb-0">State Diagram (Mermaid Live Preview)</div>
                             <span class="small v2-text-muted">
-                                状態: @_selectedModel.States.Count / 遷移: @_selectedModel.Transitions.Count
+                                States: @_selectedModel.States.Count / Transitions: @_selectedModel.Transitions.Count
                             </span>
                         </div>
 
@@ -151,23 +151,23 @@
                         </div>
 
                         <details>
-                            <summary class="small v2-text-secondary" style="cursor: pointer;">Mermaid ソースを表示</summary>
+                            <summary class="small v2-text-secondary" style="cursor: pointer;">Show Mermaid Source</summary>
                             <pre class="v2-code-block mt-2">@mermaidCode</pre>
                         </details>
                     </div>
                 </div>
 
-                <!-- 2. 状態ヘルス一覧 -->
+                <!-- 2. State Health Summary -->
                 <div class="col-lg-5">
                     <div class="v2-card h-100">
-                        <div class="wb-section-title">状態ヘルス一覧</div>
+                        <div class="wb-section-title">State Health Summary</div>
                         <div class="table-responsive">
                             <table class="table v2-table table-sm align-middle mb-0">
                                 <thead>
                                     <tr>
-                                        <th>状態</th>
+                                        <th>State</th>
                                         <th class="text-center">In / Out</th>
-                                        <th>ステータス</th>
+                                        <th>Status</th>
                                     </tr>
                                 </thead>
                                 <tbody>
@@ -218,14 +218,14 @@
                     </div>
                 </div>
 
-                <!-- 3. 遷移テーブル -->
+                <!-- 3. Transition Table -->
                 <div class="col-12">
                     <div class="v2-card">
-                        <div class="wb-section-title">遷移テーブル</div>
+                        <div class="wb-section-title">Transition Table</div>
                         @if (_selectedModel.Transitions.Count == 0)
                         {
                             <div class="v2-text-muted small py-2">
-                                この <code>LifecycleState</code> を対象とした <code>TRANSITION</code> 要求はまだありません。
+                                No <code>MutateState</code> transition requirements target this <code>LifecycleState</code> yet.
                             </div>
                         }
                         else
@@ -237,7 +237,7 @@
                                             <th>From</th>
                                             <th>Trigger</th>
                                             <th>To</th>
-                                            <th>要求 (クリックで Workbench へ移動)</th>
+                                            <th>Requirement (Click to open in Workbench)</th>
                                         </tr>
                                     </thead>
                                     <tbody>
@@ -245,13 +245,13 @@
                                         {
                                             var fromState = _selectedModel.States.FirstOrDefault(s => s.Value == t.FromValue);
                                             var toState = _selectedModel.States.FirstOrDefault(s => s.Value == t.ToValue);
-                                            var triggerText = _useJapaneseLabels
+                                            var triggerText = _useDisplayLabels
                                                 ? (t.TriggerDisplayName ?? t.TriggerCanonicalName ?? "-")
                                                 : (t.TriggerCanonicalName ?? "-");
 
                                             <tr>
                                                 <td class="small">
-                                                    @if (_useJapaneseLabels && fromState is not null && fromState.Label != fromState.Value)
+                                                    @if (_useDisplayLabels && fromState is not null && fromState.Label != fromState.Value)
                                                     {
                                                         <span class="v2-text-primary">@fromState.Label</span>
                                                         <span class="v2-mono-id ms-1">(@t.FromValue)</span>
@@ -269,7 +269,7 @@
                                                     }
                                                 </td>
                                                 <td class="small">
-                                                    @if (_useJapaneseLabels && toState is not null && toState.Label != toState.Value)
+                                                    @if (_useDisplayLabels && toState is not null && toState.Label != toState.Value)
                                                     {
                                                         <span class="v2-text-primary">@toState.Label</span>
                                                         <span class="v2-mono-id ms-1">(@t.ToValue)</span>
@@ -312,12 +312,13 @@
     private List<FsmModel> _models = [];
     private string? _selectedStateTermId;
     private FsmModel? _selectedModel;
-    private bool _useJapaneseLabels = true;
+    private bool _useDisplayLabels;
     private bool _copied;
     private string? _lastRenderedMermaid;
 
     protected override void OnInitialized()
     {
+        _useDisplayLabels = Workspace.Document.IsJapanese;
         Workspace.OnChange += HandleWorkspaceChanged;
         RebuildModels();
     }
@@ -329,7 +330,7 @@
             return;
         }
 
-        var mermaidCode = FsmMermaidRenderer.Render(_selectedModel, _useJapaneseLabels);
+        var mermaidCode = FsmMermaidRenderer.Render(_selectedModel, _useDisplayLabels);
         if (firstRender || !string.Equals(_lastRenderedMermaid, mermaidCode, StringComparison.Ordinal))
         {
             _lastRenderedMermaid = mermaidCode;
@@ -400,14 +401,14 @@
         _lastRenderedMermaid = null;
     }
 
-    private void SetLabelMode(bool useJapanese)
+    private void SetLabelMode(bool useDisplayLabels)
     {
-        if (_useJapaneseLabels == useJapanese)
+        if (_useDisplayLabels == useDisplayLabels)
         {
             return;
         }
 
-        _useJapaneseLabels = useJapanese;
+        _useDisplayLabels = useDisplayLabels;
         _lastRenderedMermaid = null;
     }
 
@@ -424,7 +425,7 @@
             return;
         }
 
-        var code = FsmMermaidRenderer.Render(_selectedModel, _useJapaneseLabels);
+        var code = FsmMermaidRenderer.Render(_selectedModel, _useDisplayLabels);
         await JS.InvokeVoidAsync("reqPipelineV2.copyToClipboard", code);
         _copied = true;
         StateHasChanged();
@@ -440,7 +441,7 @@
             return;
         }
 
-        var code = FsmMermaidRenderer.Render(_selectedModel, _useJapaneseLabels);
+        var code = FsmMermaidRenderer.Render(_selectedModel, _useDisplayLabels);
         var fileName = $"{_selectedModel.CanonicalName.ToLowerInvariant()}.mmd";
         await JS.InvokeVoidAsync("reqPipelineV2.downloadTextFile", fileName, code, "text/plain;charset=utf-8");
     }

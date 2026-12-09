@@ -12,42 +12,42 @@
         <div class="graph-toolbar-left">
             <span class="graph-toolbar-title">
                 <UiIcon Name="git-branch" Size="15" />
-                <span>ナレッジグラフ</span>
+                <span>Knowledge Graph</span>
             </span>
 
-            <div class="graph-layer-toggles" role="group" aria-label="表示レイヤー切替">
+            <div class="graph-layer-toggles" role="group" aria-label="Layer Visibility">
                 <label class="graph-toggle-pill @(_includeAtomic ? "active" : "")">
                     <input type="checkbox" checked="@_includeAtomic" @onchange="OnToggleAtomic" />
-                    <span>子要求 (Atomic)</span>
+                    <span>Atomic</span>
                 </label>
                 <label class="graph-toggle-pill @(_includeGlossary ? "active" : "")">
                     <input type="checkbox" checked="@_includeGlossary" @onchange="OnToggleGlossary" />
-                    <span>語彙 (Glossary)</span>
+                    <span>Glossary</span>
                 </label>
                 <label class="graph-toggle-pill @(_includeLateralImpact ? "active" : "")">
                     <input type="checkbox" checked="@_includeLateralImpact" @onchange="OnToggleLateralImpact" />
-                    <span>横飛び火 (Impact)</span>
+                    <span>Lateral Impact</span>
                 </label>
                 <label class="graph-toggle-pill @(_includeVerification ? "active" : "")">
                     <input type="checkbox" checked="@_includeVerification" @onchange="OnToggleVerification" />
-                    <span>E2E / テスト</span>
+                    <span>E2E / Tests</span>
                 </label>
             </div>
         </div>
 
         <div class="graph-toolbar-right">
-            <div class="graph-legend" aria-label="ハイライト凡例">
+            <div class="graph-legend" aria-label="Highlight Legend">
                 <span class="graph-legend-item">
                     <span class="graph-legend-line graph-legend-up"></span>
-                    <span>上流</span>
+                    <span>Upstream</span>
                 </span>
                 <span class="graph-legend-item">
                     <span class="graph-legend-line graph-legend-down"></span>
-                    <span>下流</span>
+                    <span>Downstream</span>
                 </span>
                 <span class="graph-legend-item">
                     <span class="graph-legend-line graph-legend-lateral"></span>
-                    <span>飛び火</span>
+                    <span>Lateral Impact</span>
                 </span>
             </div>
 
@@ -57,14 +57,14 @@
                         disabled="@(_graph.Nodes.Count == 0)"
                         @onclick="FitGraphAsync">
                     <UiIcon Name="compass" Size="13" />
-                    <span>全体表示 (Fit)</span>
+                    <span>Fit</span>
                 </button>
                 <button type="button"
                         class="v2-btn v2-btn-sm v2-btn-outline"
                         disabled="@(string.IsNullOrEmpty(_selectedNodeId))"
                         @onclick="ClearSelectionAsync">
                     <UiIcon Name="x" Size="13" />
-                    <span>選択解除</span>
+                    <span>Clear Selection</span>
                 </button>
             </div>
         </div>
@@ -74,16 +74,16 @@
     {
         <div class="v2-card graph-empty-card">
             <EmptyState Icon="git-branch"
-                        Title="まだグラフ化する要素がありません"
-                        Description="Workbench で理由（Rationale）・要求・達成基準（AC）を定義するか、Glossary に状態・語彙を登録すると、上流・下流・横飛び火の依存グラフが自動構築されます。">
+                        Title="No Graph Elements Yet"
+                        Description="Define Rationales, Requirements, and Achievement Criteria (AC) in Workbench, or add Glossary terms, to automatically build the upstream, downstream, and lateral impact graph.">
                 <Actions>
                     <a class="v2-btn v2-btn-primary" href="/">
                         <UiIcon Name="layers" Size="14" />
-                        <span>Workbench を開く</span>
+                        <span>Open Workbench</span>
                     </a>
                     <a class="v2-btn v2-btn-outline" href="/glossary">
                         <UiIcon Name="book-open" Size="14" />
-                        <span>Glossary を開く</span>
+                        <span>Open Glossary</span>
                     </a>
                 </Actions>
             </EmptyState>
@@ -99,16 +99,16 @@
                     <div class="graph-fallback-banner" role="alert">
                         <UiIcon Name="alert-triangle" Size="18" />
                         <div>
-                            <div class="graph-fallback-title">グラフ描画エラー</div>
+                            <div class="graph-fallback-title">Graph Render Error</div>
                             <div class="graph-fallback-text">@_jsErrorMessage</div>
                         </div>
                     </div>
                 }
-                <div id="@CanvasContainerId" class="graph-canvas" aria-label="ナレッジグラフキャンバス"></div>
+                <div id="@CanvasContainerId" class="graph-canvas" aria-label="Knowledge Graph Canvas"></div>
             </div>
 
             <!-- Right Pane: Inspector (~28-30%, 340px) -->
-            <aside class="graph-inspector v2-card" aria-label="ノードインスペクタ">
+            <aside class="graph-inspector v2-card" aria-label="Node Inspector">
                 @{
                     var selectedNode = GetSelectedNode();
                 }
@@ -121,28 +121,28 @@
                         <h5 class="inspector-title">@Workspace.Document.Title</h5>
                         <p class="inspector-guide">
                             <UiIcon Name="info" Size="14" />
-                            <span>ノードをクリックすると上流・下流・飛び火を表示します。語彙（ひし形）をクリックすると影響先の要求・AC まで一気通貫で強調表示されます。</span>
+                            <span>Click any node to highlight its upstream, downstream, and lateral impact paths. Click a Glossary diamond to trace affected Requirements and ACs end to end.</span>
                         </p>
                     </div>
 
                     <div class="inspector-stats-grid">
                         <div class="inspector-stat-box">
-                            <div class="inspector-stat-label">AC 数</div>
+                            <div class="inspector-stat-label">ACs</div>
                             <div class="inspector-stat-value">@_acCount</div>
                         </div>
                         <div class="inspector-stat-box">
-                            <div class="inspector-stat-label">要求数</div>
+                            <div class="inspector-stat-label">Requirements</div>
                             <div class="inspector-stat-value">@_reqCount</div>
                         </div>
                         <div class="inspector-stat-box inspector-stat-warn">
-                            <div class="inspector-stat-label">飛び火ペア</div>
+                            <div class="inspector-stat-label">Lateral Pairs</div>
                             <div class="inspector-stat-value">@_lateralPairCount</div>
                         </div>
                     </div>
 
                     <div class="inspector-section">
                         <div class="inspector-section-header">
-                            <span>@(_acNodes.Count > 0 ? "AC クイックピボット" : "親要求クイックピボット")</span>
+                            <span>@(_acNodes.Count > 0 ? "AC Quick Pivot" : "Composite Quick Pivot")</span>
                             <span class="v2-mono-id">@(_acNodes.Count > 0 ? _acNodes.Count : _compositeNodes.Count)</span>
                         </div>
 
@@ -151,7 +151,7 @@
                         }
                         @if (pivotTargets.Count == 0)
                         {
-                            <p class="inspector-muted-note">ピボット対象のノードがありません。</p>
+                            <p class="inspector-muted-note">No pivot targets available.</p>
                         }
                         else
                         {
@@ -194,18 +194,18 @@
                     </div>
 
                     <!-- 3-Count Impact Summary Cards -->
-                    <div class="inspector-impact-grid">
+                    <div class="inspector-impact-grid" aria-label="Impact Summary">
                         <div class="inspector-impact-card impact-up">
-                            <div class="inspector-impact-label">上流</div>
-                            <div class="inspector-impact-count">@summary.UpstreamNodes.Count<span>件</span></div>
+                            <div class="inspector-impact-label">Upstream</div>
+                            <div class="inspector-impact-count">@summary.UpstreamNodes.Count</div>
                         </div>
                         <div class="inspector-impact-card impact-down">
-                            <div class="inspector-impact-label">下流</div>
-                            <div class="inspector-impact-count">@summary.DownstreamNodes.Count<span>件</span></div>
+                            <div class="inspector-impact-label">Downstream</div>
+                            <div class="inspector-impact-count">@summary.DownstreamNodes.Count</div>
                         </div>
                         <div class="inspector-impact-card impact-lateral">
-                            <div class="inspector-impact-label">飛び火 AC</div>
-                            <div class="inspector-impact-count">@summary.LateralLinks.Count<span>件</span></div>
+                            <div class="inspector-impact-label">Lateral AC</div>
+                            <div class="inspector-impact-count">@summary.LateralLinks.Count</div>
                         </div>
                     </div>
 
@@ -216,7 +216,7 @@
                             <div class="inspector-section-header inspector-header-warn">
                                 <span>
                                     <UiIcon Name="zap" Size="13" />
-                                    <span>横飛び火（共有語彙経由）</span>
+                                    <span>Lateral Impact via Shared Terms</span>
                                 </span>
                                 <span class="v2-mono-id">@summary.LateralLinks.Count</span>
                             </div>
@@ -228,11 +228,11 @@
                                             class="inspector-lateral-card"
                                             @onclick="() => PivotToNodeAsync(link.TargetAcId)">
                                         <div class="inspector-lateral-terms">
+                                            <span class="inspector-lateral-via">via</span>
                                             @foreach (var term in link.SharedTerms)
                                             {
                                                 <span class="inspector-term-chip">@term.DisplayName <small>(@term.ConceptType)</small></span>
                                             }
-                                            <span class="inspector-lateral-via">経由</span>
                                         </div>
                                         <div class="inspector-lateral-target">
                                             <UiIcon Name="arrow-right" Size="12" />
@@ -250,7 +250,7 @@
                     {
                         <div class="inspector-section">
                             <div class="inspector-section-header">
-                                <span>直接の上流ノード</span>
+                                <span>Direct Upstream</span>
                                 <span class="v2-mono-id">@summary.DirectUpstream.Count</span>
                             </div>
                             <div class="inspector-pill-list">
@@ -272,7 +272,7 @@
                     {
                         <div class="inspector-section">
                             <div class="inspector-section-header">
-                                <span>直接の下流ノード</span>
+                                <span>Direct Downstream</span>
                                 <span class="v2-mono-id">@summary.DirectDownstream.Count</span>
                             </div>
                             <div class="inspector-pill-list">
@@ -426,7 +426,7 @@
         }
         catch (Exception ex)
         {
-            _jsErrorMessage = $"グラフ描画ライブラリの読み込みに失敗しました。ネットワーク接続を確認してください。（{ex.Message}）";
+            _jsErrorMessage = $"Failed to load the graph rendering library. Please check your network connection. ({ex.Message})";
             StateHasChanged();
         }
     }
@@ -764,20 +764,20 @@
 
     private static string GetJumpButtonLabel(TraceGraphNode node) => node.TargetRoute switch
     {
-        "/glossary" => "Glossary で編集",
-        "/journey" => "Journey で確認",
-        "/tests" => "Tests で確認",
-        _ => "Workbench で編集"
+        "/glossary" => "Open in Glossary",
+        "/journey" => "Open in Journey",
+        "/tests" => "Open in Tests",
+        _ => "Open in Workbench"
     };
 
     private static string GetKindDisplayLabel(string kind) => kind switch
     {
-        TraceGraphNodeKinds.Rationale => "Rationale (根拠)",
-        TraceGraphNodeKinds.Composite => "Composite (親要求)",
-        TraceGraphNodeKinds.Atomic => "Atomic (子要求)",
-        TraceGraphNodeKinds.Prohibit => "Prohibit (禁止・安全)",
-        TraceGraphNodeKinds.Ac => "AC (達成基準)",
-        TraceGraphNodeKinds.Glossary => "Glossary (語彙)",
+        TraceGraphNodeKinds.Rationale => "Rationale",
+        TraceGraphNodeKinds.Composite => "Composite",
+        TraceGraphNodeKinds.Atomic => "Atomic",
+        TraceGraphNodeKinds.Prohibit => "Prohibit",
+        TraceGraphNodeKinds.Ac => "Achievement Criterion (AC)",
+        TraceGraphNodeKinds.Glossary => "Glossary",
         TraceGraphNodeKinds.Journey => "Journey (E2E)",
         TraceGraphNodeKinds.TestSummary => "Test Summary",
         _ => kind

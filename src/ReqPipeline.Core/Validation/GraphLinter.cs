@@ -632,7 +632,7 @@ public sealed class GraphLinter
             return null;
         }
 
-        // 1. 許可 vs 禁止の衝突
+        // 1. Allow vs Prohibit conflict
         if ((defA.Effect == SemanticEffect.Prohibit) != (defB.Effect == SemanticEffect.Prohibit))
         {
             var prohibit = defA.Effect == SemanticEffect.Prohibit ? a : b;
@@ -948,7 +948,7 @@ public sealed class GraphLinter
                     LintSeverity.Error,
                     RuleAcInvalidIdentityOrTitle,
                     targetId,
-                    $"AchievementCriterion at index {i} has an empty Id."));
+                    $"Achievement Criterion at index {i} has an empty Id."));
             }
             else if (!seenAcIds.Add(ac.Id))
             {
@@ -956,7 +956,7 @@ public sealed class GraphLinter
                     LintSeverity.Error,
                     RuleAcInvalidIdentityOrTitle,
                     ac.Id,
-                    $"Duplicate AchievementCriterion Id '{ac.Id}'."));
+                    $"Duplicate Achievement Criterion Id '{ac.Id}'."));
             }
 
             if (string.IsNullOrWhiteSpace(ac.Title))
@@ -965,7 +965,7 @@ public sealed class GraphLinter
                     LintSeverity.Error,
                     RuleAcInvalidIdentityOrTitle,
                     targetId,
-                    $"AchievementCriterion '{targetId}' must specify a non-empty Title."));
+                    $"Achievement Criterion '{targetId}' must specify a non-empty Title."));
             }
 
             if (string.IsNullOrWhiteSpace(ac.RationaleId) || !rationalesById.ContainsKey(ac.RationaleId))
@@ -974,7 +974,7 @@ public sealed class GraphLinter
                     LintSeverity.Error,
                     RuleAcMissingRationale,
                     targetId,
-                    $"AchievementCriterion '{targetId}' references missing or empty RationaleId '{ac.RationaleId}'."));
+                    $"Achievement Criterion '{targetId}' references a missing or empty Rationale '{ac.RationaleId}'."));
             }
 
             if (ac.LinkedCompositeIds.Count == 0)
@@ -983,7 +983,7 @@ public sealed class GraphLinter
                     LintSeverity.Warning,
                     RuleAcNoLinkedComposite,
                     targetId,
-                    $"AchievementCriterion '{targetId}' has no LinkedCompositeIds (realization gap)."));
+                    $"Unrealized AC: '{targetId}' has no linked Composite Requirement."));
             }
             else
             {
@@ -997,7 +997,7 @@ public sealed class GraphLinter
                             LintSeverity.Error,
                             RuleAcMissingComposite,
                             targetId,
-                            $"AchievementCriterion '{targetId}' references unknown or non-Composite requirement '{compId}'."));
+                            $"Achievement Criterion '{targetId}' references an unknown or non-Composite requirement '{compId}'."));
                     }
                     else
                     {
@@ -1012,7 +1012,7 @@ public sealed class GraphLinter
                     LintSeverity.Warning,
                     RuleAcNoVerification,
                     targetId,
-                    $"AchievementCriterion '{targetId}' has neither LinkedJourneyIds nor ManualVerificationNote (verification gap)."));
+                    $"Unverified AC: '{targetId}' has neither a linked E2E Journey nor a Manual Verification Note."));
             }
 
             foreach (var journeyId in ac.LinkedJourneyIds)
@@ -1023,7 +1023,7 @@ public sealed class GraphLinter
                         LintSeverity.Error,
                         RuleAcMissingJourney,
                         targetId,
-                        $"AchievementCriterion '{targetId}' references unknown Journey '{journeyId}'."));
+                        $"Achievement Criterion '{targetId}' references an unknown Journey '{journeyId}'."));
                 }
             }
         }
@@ -1038,7 +1038,7 @@ public sealed class GraphLinter
                     LintSeverity.Warning,
                     RuleCompositeUnassignedToAc,
                     req.Id,
-                    $"Composite requirement '{req.Id}' is not linked to any AchievementCriterion."));
+                    $"Unassigned Composite: Requirement '{req.Id}' is not linked to any Achievement Criterion."));
             }
         }
     }

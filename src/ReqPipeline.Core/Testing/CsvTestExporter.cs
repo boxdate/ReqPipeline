@@ -3,8 +3,8 @@ using System.Text;
 namespace ReqPipeline.Core.Testing;
 
 /// <summary>
-/// TestSpecificationDocument から RFC 4180 準拠・UTF-8 BOM 付きの CSV を生成するエクスポーター。
-/// 基本 13 列（固定順）＋任意の実行記録用 4 列（Result, Tester, ExecutedAt, Comment）をサポートする。
+/// Exports a <see cref="TestSpecificationDocument"/> as RFC 4180 CSV (with optional UTF-8 BOM).
+/// Supports 13 base columns plus 4 optional execution tracking columns (Result, Tester, ExecutedAt, Comment).
 /// </summary>
 public static class CsvTestExporter
 {
@@ -36,11 +36,12 @@ public static class CsvTestExporter
     public static string Export(
         TestSpecificationDocument spec,
         bool includeExecutionColumns = false,
-        TestExportLanguage language = TestExportLanguage.Japanese)
+        TestExportLanguage? language = null)
     {
         ArgumentNullException.ThrowIfNull(spec);
 
-        var isJa = language == TestExportLanguage.Japanese;
+        var effectiveLanguage = language ?? spec.DefaultExportLanguage;
+        var isJa = effectiveLanguage == TestExportLanguage.Japanese;
         var sb = new StringBuilder();
 
         var headers = includeExecutionColumns
@@ -90,7 +91,7 @@ public static class CsvTestExporter
     public static byte[] ExportUtf8BomBytes(
         TestSpecificationDocument spec,
         bool includeExecutionColumns = false,
-        TestExportLanguage language = TestExportLanguage.Japanese)
+        TestExportLanguage? language = null)
     {
         var csv = Export(spec, includeExecutionColumns, language);
         var preamble = Encoding.UTF8.GetPreamble();

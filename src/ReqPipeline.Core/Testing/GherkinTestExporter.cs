@@ -3,19 +3,20 @@ using System.Text;
 namespace ReqPipeline.Core.Testing;
 
 /// <summary>
-/// TestSpecificationDocument から Gherkin (.feature) 形式のテスト仕様を出力するエクスポーター。
-/// 日本語 (# language: ja) と英語の両方をサポートし、用語・状態値を "..." で括って自動テスト互換にする。
+/// Exports a <see cref="TestSpecificationDocument"/> as Gherkin (.feature) specifications.
+/// Supports both English and Japanese (# language: ja), quoting terms and state values for test automation compatibility.
 /// </summary>
 public static class GherkinTestExporter
 {
     public static string Export(
         TestSpecificationDocument spec,
-        TestExportLanguage language = TestExportLanguage.Japanese,
+        TestExportLanguage? language = null,
         TestLevel? filterLevel = null)
     {
         ArgumentNullException.ThrowIfNull(spec);
 
-        var isJa = language == TestExportLanguage.Japanese;
+        var effectiveLanguage = language ?? spec.DefaultExportLanguage;
+        var isJa = effectiveLanguage == TestExportLanguage.Japanese;
         var kw = new GherkinKeywords(isJa);
         var sb = new StringBuilder();
 

@@ -1,30 +1,31 @@
 {
-  "schemaVersion": "2.1",
+  "schemaVersion": "2.2",
   "documentId": "DOC-CRUD-001",
-  "title": "顧客管理CRUDアプリケーション要件仕様",
-  "description": "顧客情報の作成・一覧表示・詳細遷移および管理者以外の削除禁止を定義するV2正本サンプル。",
+  "title": "Customer Management CRUD Service",
+  "description": "Web business CRUD application specification defining customer creation, list/detail/edit screen transitions, and role-based deletion protection.",
+  "language": "en",
   "rationales": [
     {
       "id": "RAT-001",
-      "title": "顧客情報の一元管理と業務効率化",
-      "description": "営業およびサポート担当者が最新の顧客情報を迅速に登録・閲覧・詳細確認できるようにする。",
-      "stakeholder": "営業部門"
+      "title": "Centralized Customer Management and Workflow Efficiency",
+      "description": "Enable sales and support staff to rapidly register, browse, inspect, and update up-to-date customer records.",
+      "stakeholder": "Sales Operations"
     },
     {
       "id": "RAT-002",
-      "title": "誤削除防止とアクセス制御の徹底",
-      "description": "権限を持たない利用者による顧客データの誤削除・不正削除を防止する。",
-      "stakeholder": "情報セキュリティ担当"
+      "title": "Deletion Protection and Role-Based Access Control",
+      "description": "Prevent accidental or unauthorized deletion of customer records by non-administrator users.",
+      "stakeholder": "Information Security"
     }
   ],
   "glossary": [
     {
       "id": "TERM-SYS-001",
       "canonicalName": "CustomerManagementSystem",
-      "displayName": "顧客管理システム",
+      "displayName": "Customer Management System",
       "conceptType": "System",
-      "description": "顧客マスタの登録・閲覧・管理を行うWebアプリケーション。",
-      "aliases": ["CRM", "本システム"],
+      "description": "Web application for creating, viewing, updating, and governing customer master records.",
+      "aliases": ["CRM"],
       "logicalType": {
         "kind": "None",
         "allowedValues": []
@@ -33,10 +34,10 @@
     {
       "id": "TERM-ACT-001",
       "canonicalName": "User",
-      "displayName": "利用者",
+      "displayName": "User",
       "conceptType": "Actor",
-      "description": "顧客管理システムを操作する認証済みユーザー。",
-      "aliases": ["ユーザー", "操作者"],
+      "description": "Authenticated user interacting with the Customer Management System.",
+      "aliases": ["Operator"],
       "logicalType": {
         "kind": "None",
         "allowedValues": []
@@ -45,10 +46,10 @@
     {
       "id": "TERM-OBJ-001",
       "canonicalName": "Customer",
-      "displayName": "顧客",
+      "displayName": "Customer",
       "conceptType": "DomainObject",
-      "description": "管理対象となる顧客エンティティ。",
-      "aliases": ["顧客レコード", "顧客データ"],
+      "description": "Managed customer entity record.",
+      "aliases": ["CustomerRecord"],
       "logicalType": {
         "kind": "None",
         "allowedValues": []
@@ -57,10 +58,10 @@
     {
       "id": "TERM-OBJ-002",
       "canonicalName": "CustomerList",
-      "displayName": "顧客一覧",
+      "displayName": "Customer List",
       "conceptType": "DomainObject",
-      "description": "登録済み顧客の一覧ビューデータ。",
-      "aliases": ["顧客リスト"],
+      "description": "Tabular view of registered customer records.",
+      "aliases": ["CustomerTable"],
       "logicalType": {
         "kind": "None",
         "allowedValues": []
@@ -69,9 +70,9 @@
     {
       "id": "TERM-EVT-001",
       "canonicalName": "CustomerCreateRequested",
-      "displayName": "顧客登録要求",
+      "displayName": "Customer Create Requested",
       "conceptType": "Event",
-      "description": "新規顧客の登録フォームが送信されたイベント。",
+      "description": "Event raised when the new customer registration form is submitted.",
       "aliases": [],
       "logicalType": {
         "kind": "None",
@@ -81,9 +82,9 @@
     {
       "id": "TERM-EVT-002",
       "canonicalName": "CustomerListViewRequested",
-      "displayName": "顧客一覧画面表示要求",
+      "displayName": "Customer List View Requested",
       "conceptType": "Event",
-      "description": "顧客一覧画面へのアクセスが行われたイベント。",
+      "description": "Event raised when a user navigates to the customer list view.",
       "aliases": [],
       "logicalType": {
         "kind": "None",
@@ -93,9 +94,9 @@
     {
       "id": "TERM-EVT-003",
       "canonicalName": "CustomerSelected",
-      "displayName": "顧客選択操作",
+      "displayName": "Customer Selected",
       "conceptType": "Event",
-      "description": "顧客一覧から特定の顧客行が選択されたイベント。",
+      "description": "Event raised when a user selects a specific customer row from the list.",
       "aliases": [],
       "logicalType": {
         "kind": "None",
@@ -105,9 +106,9 @@
     {
       "id": "TERM-EVT-004",
       "canonicalName": "CustomerDeleteRequested",
-      "displayName": "顧客削除要求",
+      "displayName": "Customer Delete Requested",
       "conceptType": "Event",
-      "description": "顧客レコードの削除操作が要求されたイベント。",
+      "description": "Event raised when a user requests deletion of a customer record.",
       "aliases": [],
       "logicalType": {
         "kind": "None",
@@ -117,9 +118,9 @@
     {
       "id": "TERM-EVT-005",
       "canonicalName": "CreateScreenRequested",
-      "displayName": "新規作成画面遷移要求",
+      "displayName": "Create Screen Requested",
       "conceptType": "Event",
-      "description": "一覧画面から新規作成画面への遷移が要求されたイベント。",
+      "description": "Event raised when navigating from the list screen to the create screen.",
       "aliases": [],
       "logicalType": {
         "kind": "None",
@@ -129,9 +130,9 @@
     {
       "id": "TERM-EVT-006",
       "canonicalName": "CreateCompletedOrCanceled",
-      "displayName": "作成完了またはキャンセル操作",
+      "displayName": "Create Completed or Canceled",
       "conceptType": "Event",
-      "description": "新規作成画面で登録完了またはキャンセルが行われたイベント。",
+      "description": "Event raised when creation completes or is canceled on the create screen.",
       "aliases": [],
       "logicalType": {
         "kind": "None",
@@ -141,9 +142,9 @@
     {
       "id": "TERM-EVT-007",
       "canonicalName": "EditScreenRequested",
-      "displayName": "編集画面遷移要求",
+      "displayName": "Edit Screen Requested",
       "conceptType": "Event",
-      "description": "詳細画面から編集画面への遷移が要求されたイベント。",
+      "description": "Event raised when navigating from the detail screen to the edit screen.",
       "aliases": [],
       "logicalType": {
         "kind": "None",
@@ -153,9 +154,9 @@
     {
       "id": "TERM-EVT-008",
       "canonicalName": "EditCompletedOrCanceled",
-      "displayName": "更新保存またはキャンセル操作",
+      "displayName": "Edit Completed or Canceled",
       "conceptType": "Event",
-      "description": "編集画面で更新保存またはキャンセルが行われたイベント。",
+      "description": "Event raised when editing is saved or canceled on the edit screen.",
       "aliases": [],
       "logicalType": {
         "kind": "None",
@@ -165,9 +166,9 @@
     {
       "id": "TERM-EVT-009",
       "canonicalName": "BackToListRequested",
-      "displayName": "一覧復帰要求",
+      "displayName": "Back to List Requested",
       "conceptType": "Event",
-      "description": "詳細画面から一覧画面へ戻る操作が行われたイベント。",
+      "description": "Event raised when navigating back from the detail screen to the list screen.",
       "aliases": [],
       "logicalType": {
         "kind": "None",
@@ -177,36 +178,25 @@
     {
       "id": "TERM-LC-001",
       "canonicalName": "ScreenState",
-      "displayName": "画面状態",
+      "displayName": "Screen State",
       "conceptType": "LifecycleState",
-      "description": "顧客管理画面の現在の表示状態。",
+      "description": "Current active screen in the customer management workflow.",
       "aliases": [],
       "logicalType": {
         "kind": "Enum",
-        "allowedValues": ["List", "Create", "Detail", "Edit"],
-        "valueLabels": {
-          "List": "一覧",
-          "Create": "作成",
-          "Detail": "詳細",
-          "Edit": "編集"
-        }
+        "allowedValues": ["List", "Create", "Detail", "Edit"]
       }
     },
     {
       "id": "TERM-SV-001",
       "canonicalName": "UserRole",
-      "displayName": "ユーザーロール",
+      "displayName": "User Role",
       "conceptType": "StateVariable",
-      "description": "操作中の利用者に付与された権限ロール。",
-      "aliases": ["権限"],
+      "description": "Authorization role assigned to the active user.",
+      "aliases": ["Role"],
       "logicalType": {
         "kind": "Enum",
-        "allowedValues": ["Admin", "Member", "Viewer"],
-        "valueLabels": {
-          "Admin": "管理者",
-          "Member": "一般メンバー",
-          "Viewer": "閲覧者"
-        }
+        "allowedValues": ["Admin", "Member", "Viewer"]
       }
     }
   ],
@@ -214,81 +204,69 @@
     {
       "behaviorDefId": "BEH-CREATE",
       "canonicalLabel": "create",
-      "japaneseLabel": "作成",
-      "description": "指定したドメインオブジェクトを新規作成する。",
+      "description": "Create a new instance of the specified domain object.",
       "effect": "ManageEntity",
       "allowedTargetTypes": ["DomainObject"],
       "requiresFromValue": false,
       "requiresToValue": false,
-      "japaneseTemplate": "{target}を作成すること",
       "englishTemplate": "create {target}"
     },
     {
       "behaviorDefId": "BEH-DELETE",
       "canonicalLabel": "delete",
-      "japaneseLabel": "削除",
-      "description": "指定したドメインオブジェクトを削除する。",
+      "description": "Delete the specified domain object.",
       "effect": "ManageEntity",
       "allowedTargetTypes": ["DomainObject"],
       "requiresFromValue": false,
       "requiresToValue": false,
-      "japaneseTemplate": "{target}を削除すること",
       "englishTemplate": "delete {target}"
     },
     {
       "behaviorDefId": "BEH-SET",
       "canonicalLabel": "set",
-      "japaneseLabel": "設定",
-      "description": "状態変数またはライフサイクル状態の値を設定する。",
+      "description": "Set the value of a state variable or lifecycle state.",
       "effect": "MutateState",
       "allowedTargetTypes": ["StateVariable", "LifecycleState"],
       "requiresFromValue": false,
       "requiresToValue": true,
-      "japaneseTemplate": "{target}を{to}に設定すること",
       "englishTemplate": "set {target} to {to}"
     },
     {
       "behaviorDefId": "BEH-TRANSITION",
       "canonicalLabel": "transition",
-      "japaneseLabel": "遷移",
-      "description": "ライフサイクル状態を遷移元から遷移先へ遷移する。",
+      "description": "Transition a lifecycle state from a source value to a target value.",
       "effect": "MutateState",
       "allowedTargetTypes": ["LifecycleState"],
       "requiresFromValue": true,
       "requiresToValue": true,
-      "japaneseTemplate": "{target}を{from}から{to}へ遷移すること",
       "englishTemplate": "transition {target} from {from} to {to}"
     },
     {
       "behaviorDefId": "BEH-DISPLAY",
       "canonicalLabel": "display",
-      "japaneseLabel": "表示",
-      "description": "指定したドメインオブジェクトを表示・出力する。",
+      "description": "Display or output the specified domain object.",
       "effect": "EmitAction",
       "allowedTargetTypes": ["DomainObject"],
       "requiresFromValue": false,
       "requiresToValue": false,
-      "japaneseTemplate": "{target}を表示すること",
       "englishTemplate": "display {target}"
     },
     {
       "behaviorDefId": "BEH-PROHIBIT",
       "canonicalLabel": "prohibit",
-      "japaneseLabel": "禁止",
-      "description": "対象に対する特定の振る舞いまたは操作全般を禁止する。",
+      "description": "Prohibit a specific behavior or any operation on the target.",
       "effect": "Prohibit",
       "allowedTargetTypes": ["DomainObject", "LifecycleState", "StateVariable"],
       "requiresFromValue": false,
       "requiresToValue": false,
-      "japaneseTemplate": "{target}の{prohibitedAction}を禁止すること",
       "englishTemplate": "prohibit {prohibitedAction} on {target}"
     }
   ],
   "requirements": [
     {
       "id": "REQ-001",
-      "title": "顧客の登録から一覧確認・詳細閲覧までの一連操作",
-      "summary": "利用者が顧客管理システム上で新規顧客を登録し、登録済みの顧客一覧を表示して、任意の顧客を選択することで詳細画面へ遷移できること。",
+      "title": "Customer Registration, Listing, Detail, and Edit Workflow",
+      "summary": "Allow users to create new customers, view the customer list, inspect customer details, edit records, and navigate cleanly between screens.",
       "namespace": "customer.crud",
       "nodeKind": "Composite",
       "rationaleRefs": ["RAT-001"],
@@ -299,7 +277,7 @@
     },
     {
       "id": "REQ-001-1",
-      "title": "顧客の新規作成",
+      "title": "Create Customer Record",
       "nodeKind": "Atomic",
       "parentRequirementId": "REQ-001",
       "rationaleRefs": ["RAT-001"],
@@ -316,7 +294,7 @@
     },
     {
       "id": "REQ-001-2",
-      "title": "顧客一覧の表示",
+      "title": "Display Customer List",
       "nodeKind": "Atomic",
       "parentRequirementId": "REQ-001",
       "rationaleRefs": ["RAT-001"],
@@ -333,7 +311,7 @@
     },
     {
       "id": "REQ-001-3",
-      "title": "顧客詳細画面への遷移",
+      "title": "Navigate to Customer Detail Screen",
       "nodeKind": "Atomic",
       "parentRequirementId": "REQ-001",
       "rationaleRefs": ["RAT-001"],
@@ -358,7 +336,7 @@
     },
     {
       "id": "REQ-001-4",
-      "title": "新規作成画面への遷移",
+      "title": "Navigate to Create Screen",
       "nodeKind": "Atomic",
       "parentRequirementId": "REQ-001",
       "rationaleRefs": ["RAT-001"],
@@ -377,7 +355,7 @@
     },
     {
       "id": "REQ-001-5",
-      "title": "新規作成画面から一覧画面への復帰",
+      "title": "Return from Create Screen to List",
       "nodeKind": "Atomic",
       "parentRequirementId": "REQ-001",
       "rationaleRefs": ["RAT-001"],
@@ -396,7 +374,7 @@
     },
     {
       "id": "REQ-001-6",
-      "title": "顧客編集画面への遷移",
+      "title": "Navigate to Customer Edit Screen",
       "nodeKind": "Atomic",
       "parentRequirementId": "REQ-001",
       "rationaleRefs": ["RAT-001"],
@@ -415,7 +393,7 @@
     },
     {
       "id": "REQ-001-7",
-      "title": "編集画面から詳細画面への復帰",
+      "title": "Return from Edit Screen to Detail",
       "nodeKind": "Atomic",
       "parentRequirementId": "REQ-001",
       "rationaleRefs": ["RAT-001"],
@@ -434,7 +412,7 @@
     },
     {
       "id": "REQ-001-8",
-      "title": "詳細画面から一覧画面への復帰",
+      "title": "Return from Detail Screen to List",
       "nodeKind": "Atomic",
       "parentRequirementId": "REQ-001",
       "rationaleRefs": ["RAT-001"],
@@ -453,8 +431,8 @@
     },
     {
       "id": "REQ-002",
-      "title": "管理者以外の利用者による顧客削除の防止",
-      "summary": "管理者権限（Admin）を持たない利用者が顧客の削除を試みた場合、顧客管理システムはその削除操作を禁止すること。",
+      "title": "Prevent Customer Deletion by Non-Admin Users",
+      "summary": "Prohibit deletion of customer records whenever the requesting user does not hold the Admin role.",
       "namespace": "customer.security",
       "nodeKind": "Composite",
       "rationaleRefs": ["RAT-002"],
@@ -472,7 +450,7 @@
     },
     {
       "id": "REQ-002-1",
-      "title": "管理者以外の顧客削除禁止",
+      "title": "Prohibit Non-Admin Customer Deletion",
       "nodeKind": "Atomic",
       "parentRequirementId": "REQ-002",
       "rationaleRefs": ["RAT-002"],
@@ -499,8 +477,8 @@
   "journeys": [
     {
       "id": "JRN-001",
-      "title": "新規登録〜詳細確認〜編集〜一覧復帰フロー",
-      "description": "一覧画面から新規顧客を登録し、詳細確認・編集を経て一覧画面へ綺麗に戻る正常系ジャーニー。",
+      "title": "Create, Browse, Detail, Edit, and Return to List Flow",
+      "description": "End-to-end happy path from the list screen through customer creation, listing, detail inspection, editing, and returning to the list screen.",
       "initialStates": {
         "TERM-LC-001": "List",
         "TERM-SV-001": "Member"
@@ -508,50 +486,50 @@
       "steps": [
         {
           "stepId": "STEP-001",
-          "userAction": "一覧画面で「新規登録」ボタンを押して作成画面へ移動する",
+          "userAction": "Click New Customer on the list screen to open the create screen",
           "requirementRef": "REQ-001-4"
         },
         {
           "stepId": "STEP-002",
-          "userAction": "顧客情報を入力して登録ボタンを押し、顧客レコードを作成する",
+          "userAction": "Enter customer details and submit to create a Customer record",
           "requirementRef": "REQ-001-1"
         },
         {
           "stepId": "STEP-003",
-          "userAction": "作成完了後に一覧画面へ戻る",
+          "userAction": "Return to the list screen after creation completes",
           "requirementRef": "REQ-001-5"
         },
         {
           "stepId": "STEP-004",
-          "userAction": "一覧画面で登録済み顧客一覧を確認する",
+          "userAction": "View the updated customer list on the list screen",
           "requirementRef": "REQ-001-2"
         },
         {
           "stepId": "STEP-005",
-          "userAction": "一覧から対象の顧客を選択して詳細画面へ遷移する",
+          "userAction": "Select the target customer from the list to open the detail screen",
           "requirementRef": "REQ-001-3"
         },
         {
           "stepId": "STEP-006",
-          "userAction": "詳細画面で「編集」ボタンを押して編集画面へ移動する",
+          "userAction": "Click Edit on the detail screen to open the edit screen",
           "requirementRef": "REQ-001-6"
         },
         {
           "stepId": "STEP-007",
-          "userAction": "顧客情報を更新保存して詳細画面へ戻る",
+          "userAction": "Save customer updates and return to the detail screen",
           "requirementRef": "REQ-001-7"
         },
         {
           "stepId": "STEP-008",
-          "userAction": "詳細画面から「一覧へ戻る」を押して一覧画面へ復帰する",
+          "userAction": "Click Back to List on the detail screen to return to the list screen",
           "requirementRef": "REQ-001-8"
         }
       ]
     },
     {
       "id": "JRN-002",
-      "title": "管理者以外の削除ブロック確認フロー",
-      "description": "UserRole = Member の状態で詳細画面から顧客削除を試み、禁止ルール（PROHIBIT）が発動することを確認する異常系ジャーニー。",
+      "title": "Non-Admin Deletion Block and Safe Recovery Flow",
+      "description": "Verify that a Member attempting to delete a customer from the detail screen is blocked by PROHIBIT and can safely return to the list screen.",
       "initialStates": {
         "TERM-LC-001": "Detail",
         "TERM-SV-001": "Member"
@@ -559,12 +537,12 @@
       "steps": [
         {
           "stepId": "STEP-001",
-          "userAction": "一般メンバー権限で詳細画面の「削除」ボタンを押して削除を試みる",
+          "userAction": "Member clicks Delete on the detail screen",
           "requirementRef": "REQ-002-1"
         },
         {
           "stepId": "STEP-002",
-          "userAction": "削除がブロックされた後、一覧画面へ戻る",
+          "userAction": "After deletion is blocked, return to the list screen",
           "requirementRef": "REQ-001-8"
         }
       ]
@@ -574,21 +552,21 @@
     {
       "id": "AC-001",
       "rationaleId": "RAT-001",
-      "title": "顧客情報の登録・閲覧・編集と画面遷移の正常動作",
-      "description": "利用者が一覧画面から新規顧客の登録・一覧確認・詳細閲覧・編集および一覧復帰までの一連のCRUD操作を迷わず完了できること。",
+      "title": "End-to-End Customer CRUD Operations and Screen Navigation",
+      "description": "Users can smoothly create, list, inspect, and edit customer records and navigate back to the list screen without dead ends.",
       "linkedCompositeIds": ["REQ-001"],
       "linkedJourneyIds": ["JRN-001"],
-      "viewpointTags": ["正", "画面遷移"]
+      "viewpointTags": ["Normal", "Navigation"]
     },
     {
       "id": "AC-002",
       "rationaleId": "RAT-002",
-      "title": "権限に基づく顧客削除保護と安全な画面復帰",
-      "description": "管理者以外の利用者による顧客削除操作が確実にブロックされ、ブロック後も一覧画面への安全な操作継続ができること。",
+      "title": "Role-Based Deletion Protection and Safe Navigation Recovery",
+      "description": "Customer deletion by non-Admin users is reliably blocked, and users can continue navigating back to the list screen afterward.",
       "linkedCompositeIds": ["REQ-002"],
       "linkedJourneyIds": ["JRN-002"],
-      "viewpointTags": ["禁", "権限"],
-      "manualVerificationNote": "URL直打ちやAPI直接呼び出しで一般メンバー・閲覧者が削除エンドポイントを実行した場合も403で拒否されることを手動確認する。"
+      "viewpointTags": ["Prohibit", "AccessControl"],
+      "manualVerificationNote": "Manually verify that direct URL access or direct API calls to the DELETE endpoint by Member and Viewer roles return HTTP 403 Forbidden."
     }
   ]
 }

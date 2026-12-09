@@ -7,30 +7,30 @@
 <div class="container-fluid py-3 px-4" style="max-width: 1400px;">
     <div class="d-flex align-items-center justify-content-between mb-3 flex-wrap gap-2">
         <div>
-            <h4 class="fw-bold mb-0 v2-text-primary">Behavior Catalog 管理 (振る舞い動詞定義)</h4>
+            <h4 class="fw-bold mb-0 v2-text-primary">Behaviors (Verb Catalog)</h4>
             <div class="v2-text-muted small">
-                Core 4プリミティブ (<code>SemanticEffect</code>) に紐づくドメイン固有の動詞・許可対象型・テンプレートを管理します。
+                Manage domain-specific verbs mapped to the 4 core <code>SemanticEffect</code> primitives, allowed target types, and rendering templates.
             </div>
         </div>
         <button type="button" class="v2-btn v2-btn-sm v2-btn-primary" @onclick="CreateNewBehavior">
             <UiIcon Name="plus" Size="13" />
-            <span>新規 Behavior を追加</span>
+            <span>Add Behavior</span>
         </button>
     </div>
 
     @if (Workspace.Document.BehaviorCatalog.Count == 0)
     {
         <EmptyState Icon="layers"
-                    Title="振る舞い定義がありません"
-                    Description="要求の動作（Behavior）で使用する動詞カタログが未登録です。標準 CRUD 動詞プリセット（6種）を一括投入するか、独自の動詞を追加してください。">
+                    Title="No Behaviors Defined"
+                    Description="Define verbs used in atomic requirements. Load the 6 standard CRUD verb presets or add custom domain verbs.">
             <Actions>
                 <button type="button" class="v2-btn v2-btn-sm v2-btn-primary" @onclick="CreateNewBehavior">
                     <UiIcon Name="plus" Size="13" />
-                    <span>振る舞いを追加</span>
+                    <span>Add Behavior</span>
                 </button>
                 <button type="button" class="v2-btn v2-btn-sm v2-btn-outline" @onclick="SeedCrudPreset">
                     <UiIcon Name="package" Size="13" />
-                    <span>標準動詞プリセットを投入</span>
+                    <span>Load Standard CRUD Verbs</span>
                 </button>
             </Actions>
         </EmptyState>
@@ -43,14 +43,14 @@
             <div class="v2-card">
                 <div class="row g-2 mb-3">
                     <div class="col-md-5">
-                        <input type="text" class="form-control form-control-sm" placeholder="ID・ラベル・説明で検索..."
+                        <input type="text" class="form-control form-control-sm" placeholder="Search by ID, label, or description..."
                                @bind="_searchText" @bind:event="oninput" />
                     </div>
                     <div class="col-md-7">
                         <div class="chip-group">
                             <button type="button" class="slot-chip @(_filterEffect is null ? "active" : "")"
                                     @onclick="() => _filterEffect = null">
-                                すべて (@Workspace.Document.BehaviorCatalog.Count)
+                                All (@Workspace.Document.BehaviorCatalog.Count)
                             </button>
                             @foreach (var effect in Enum.GetValues<SemanticEffect>())
                             {
@@ -69,11 +69,11 @@
                         <thead>
                             <tr>
                                 <th>ID</th>
-                                <th>日本語名 / 英語名</th>
+                                <th>@(Workspace.Document.IsJapanese ? "Label (JA / Canonical)" : "Canonical Label")</th>
                                 <th>Effect</th>
-                                <th>許可対象型</th>
-                                <th>スロット</th>
-                                <th class="text-end">操作</th>
+                                <th>Allowed Targets</th>
+                                <th>Slots</th>
+                                <th class="text-end">Actions</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -84,14 +84,21 @@
                                     @onclick="() => SelectBehavior(def.BehaviorDefId)">
                                     <td><span class="v2-mono-id">@def.BehaviorDefId</span></td>
                                     <td>
-                                        <div class="fw-semibold v2-text-primary">@def.JapaneseLabel</div>
-                                        <div class="v2-mono-id">@def.CanonicalLabel</div>
+                                        @if (Workspace.Document.IsJapanese && !string.IsNullOrWhiteSpace(def.JapaneseLabel))
+                                        {
+                                            <div class="fw-semibold v2-text-primary">@def.JapaneseLabel</div>
+                                            <div class="v2-mono-id">@def.CanonicalLabel</div>
+                                        }
+                                        else
+                                        {
+                                            <div class="fw-semibold font-monospace v2-text-primary">@def.CanonicalLabel</div>
+                                        }
                                     </td>
                                     <td><span class="v2-badge v2-badge-outline">@def.Effect</span></td>
                                     <td class="small v2-text-secondary">
                                         @if (def.AllowedTargetTypes.Count == 0)
                                         {
-                                            <span class="v2-text-danger">未指定</span>
+                                            <span class="v2-text-danger">None</span>
                                         }
                                         else
                                         {
@@ -103,11 +110,11 @@
                                     </td>
                                     <td class="text-end">
                                         <button type="button" class="v2-btn v2-btn-xs v2-btn-outline-danger"
-                                                title="Behavior を削除"
+                                                title="Delete behavior"
                                                 @onclick:stopPropagation="true"
                                                 @onclick="() => DeleteBehavior(def.BehaviorDefId)">
                                             <UiIcon Name="trash" Size="12" />
-                                            <span>削除</span>
+                                            <span>Delete</span>
                                         </button>
                                     </td>
                                 </tr>
@@ -126,14 +133,14 @@
             @if (editing is null)
             {
                 <div class="v2-card text-center v2-text-muted py-5">
-                    左の一覧から Behavior を選択するか、「新規 Behavior を追加」をクリックしてください。
+                    Select a behavior from the list on the left or click "Add Behavior".
                 </div>
             }
             else
             {
                 <div class="v2-card">
                     <div class="d-flex align-items-center justify-content-between mb-3">
-                        <span class="fw-bold v2-text-primary">Behavior 定義の編集</span>
+                        <span class="fw-bold v2-text-primary">Edit Behavior Definition</span>
                         <span class="v2-badge v2-badge-outline font-monospace">@editing.BehaviorDefId</span>
                     </div>
 
@@ -145,24 +152,27 @@
                     </div>
 
                     <div class="row g-2 mb-2">
-                        <div class="col-md-6">
-                            <label class="slot-label">日本語名 (JapaneseLabel)</label>
-                            <input type="text" class="form-control form-control-sm"
-                                   placeholder="例: 施錠"
-                                   value="@editing.JapaneseLabel"
-                                   @oninput="e => { editing.JapaneseLabel = e.Value?.ToString() ?? string.Empty; Workspace.NotifyChanged(); }" />
-                        </div>
-                        <div class="col-md-6">
-                            <label class="slot-label">英語正本名 (CanonicalLabel)</label>
+                        <div class="@(Workspace.Document.IsJapanese ? "col-md-6" : "col-12")">
+                            <label class="slot-label">Canonical Label</label>
                             <input type="text" class="form-control form-control-sm font-monospace"
-                                   placeholder="例: lock"
+                                   placeholder="e.g., lock"
                                    value="@editing.CanonicalLabel"
                                    @oninput="e => { editing.CanonicalLabel = e.Value?.ToString() ?? string.Empty; Workspace.NotifyChanged(); }" />
                         </div>
+                        @if (Workspace.Document.IsJapanese)
+                        {
+                            <div class="col-md-6">
+                                <label class="slot-label">Japanese Label</label>
+                                <input type="text" class="form-control form-control-sm"
+                                       placeholder="Japanese verb label"
+                                       value="@editing.JapaneseLabel"
+                                       @oninput="e => { editing.JapaneseLabel = e.Value?.ToString() ?? string.Empty; Workspace.NotifyChanged(); }" />
+                            </div>
+                        }
                     </div>
 
                     <div class="mb-3">
-                        <label class="slot-label">説明 (Description)</label>
+                        <label class="slot-label">Description</label>
                         <textarea class="form-control form-control-sm v2-prose" rows="2"
                                   value="@editing.Description"
                                   @oninput="e => { editing.Description = e.Value?.ToString() ?? string.Empty; Workspace.NotifyChanged(); }"></textarea>
@@ -172,8 +182,8 @@
 
                     <div class="mb-3">
                         <div class="d-flex align-items-center justify-content-between mb-1">
-                            <label class="slot-label mb-0">SemanticEffect (4意味プリミティブ)</label>
-                            <span class="small v2-text-muted">選択時に推奨設定を自動補完</span>
+                            <label class="slot-label mb-0">SemanticEffect (4 Primitives)</label>
+                            <span class="small v2-text-muted">Auto-fills recommended defaults</span>
                         </div>
                         <div class="chip-group">
                             @foreach (var effect in Enum.GetValues<SemanticEffect>())
@@ -188,7 +198,7 @@
                     </div>
 
                     <div class="mb-3">
-                        <label class="slot-label">許可対象型 (AllowedTargetTypes)</label>
+                        <label class="slot-label">Allowed Target Types</label>
                         <div class="chip-group">
                             @foreach (var ct in Enum.GetValues<ConceptType>())
                             {
@@ -208,7 +218,7 @@
                                 <input class="form-check-input" type="checkbox" id="chkReqFrom"
                                        checked="@editing.RequiresFromValue"
                                        @onchange="e => { editing.RequiresFromValue = e.Value is bool b && b; Workspace.NotifyChanged(); }" />
-                                <label class="form-check-label small v2-text-secondary" for="chkReqFrom">RequiresFromValue (遷移元必須)</label>
+                                <label class="form-check-label small v2-text-secondary" for="chkReqFrom">RequiresFromValue</label>
                             </div>
                         </div>
                         <div class="col-6">
@@ -216,7 +226,7 @@
                                 <input class="form-check-input" type="checkbox" id="chkReqTo"
                                        checked="@editing.RequiresToValue"
                                        @onchange="e => { editing.RequiresToValue = e.Value is bool b && b; Workspace.NotifyChanged(); }" />
-                                <label class="form-check-label small v2-text-secondary" for="chkReqTo">RequiresToValue (設定/遷移先必須)</label>
+                                <label class="form-check-label small v2-text-secondary" for="chkReqTo">RequiresToValue</label>
                             </div>
                         </div>
                     </div>
@@ -225,40 +235,47 @@
 
                     <div class="mb-2">
                         <div class="d-flex align-items-center justify-content-between">
-                            <label class="slot-label mb-0">日本語テンプレート (JapaneseTemplate)</label>
+                            <label class="slot-label mb-0">English Template</label>
                             <button type="button" class="v2-btn-link"
                                     @onclick="() => ApplyRecommendedDefaults(editing, editing.Effect)">
-                                推奨雛形を適用
+                                Apply Recommended Template
                             </button>
                         </div>
-                        <input type="text" class="form-control form-control-sm mt-1"
-                               placeholder="例: {target}を{from}から{to}へ遷移すること"
-                               value="@editing.JapaneseTemplate"
-                               @oninput="e => { editing.JapaneseTemplate = e.Value?.ToString() ?? string.Empty; Workspace.NotifyChanged(); }" />
-                    </div>
-
-                    <div class="mb-2">
-                        <label class="slot-label">英語テンプレート (EnglishTemplate)</label>
-                        <input type="text" class="form-control form-control-sm font-monospace"
-                               placeholder="例: transition {target} from {from} to {to}"
+                        <input type="text" class="form-control form-control-sm font-monospace mt-1"
+                               placeholder="e.g., transition {target} from {from} to {to}"
                                value="@editing.EnglishTemplate"
                                @oninput="e => { editing.EnglishTemplate = e.Value?.ToString() ?? string.Empty; Workspace.NotifyChanged(); }" />
-                        <div class="small v2-text-muted mt-1">
-                            プレースホルダ: <code>{target}</code>, <code>{from}</code>, <code>{to}</code>, <code>{prohibitedAction}</code>
+                    </div>
+
+                    @if (Workspace.Document.IsJapanese)
+                    {
+                        <div class="mb-2">
+                            <label class="slot-label">Japanese Template</label>
+                            <input type="text" class="form-control form-control-sm"
+                                   placeholder="Japanese EARS clause template using {target}, {from}, {to}, {prohibitedAction}"
+                                   value="@editing.JapaneseTemplate"
+                                   @oninput="e => { editing.JapaneseTemplate = e.Value?.ToString() ?? string.Empty; Workspace.NotifyChanged(); }" />
                         </div>
+                    }
+
+                    <div class="small v2-text-muted mb-2">
+                        Placeholders: <code>{target}</code>, <code>{from}</code>, <code>{to}</code>, <code>{prohibitedAction}</code>
                     </div>
 
                     <hr />
 
                     <div class="preview-box mb-0">
                         <div class="d-flex align-items-center justify-content-between mb-2">
-                            <div class="wb-section-title mb-0">ダミー語彙でのリアルタイムプレビュー</div>
+                            <div class="wb-section-title mb-0">Live EARS Preview (Sample Terms)</div>
                             <span class="v2-badge v2-badge-outline">@editing.Effect</span>
                         </div>
-                        <div class="mb-2">
-                            <div class="small v2-text-muted">日本語 (EARS):</div>
-                            <div class="preview-sentence" style="font-size: 0.9rem;">@RenderDummyPreview(editing, isJapanese: true)</div>
-                        </div>
+                        @if (Workspace.Document.IsJapanese)
+                        {
+                            <div class="mb-2">
+                                <div class="small v2-text-muted">Japanese (EARS):</div>
+                                <div class="preview-sentence" style="font-size: 0.9rem;">@RenderDummyPreview(editing, isJapanese: true)</div>
+                            </div>
+                        }
                         <div>
                             <div class="small v2-text-muted mb-1">English (Canonical EARS):</div>
                             <div class="preview-en-block">@RenderDummyPreview(editing, isJapanese: false)</div>
@@ -337,7 +354,7 @@
         {
             BehaviorDefId = id,
             CanonicalLabel = $"customAction{idx}",
-            JapaneseLabel = $"カスタム動作{idx}",
+            JapaneseLabel = string.Empty,
             Description = string.Empty,
             Effect = effect
         };
@@ -383,40 +400,23 @@
 
     private static void ApplyRecommendedDefaults(BehaviorDefinition def, SemanticEffect effect)
     {
-        switch (effect)
+        var presets = KnowledgeGraphDocument.CreateDefaultCrudBehaviors();
+        var templatePreset = effect switch
         {
-            case SemanticEffect.MutateState:
-                def.AllowedTargetTypes = [ConceptType.LifecycleState, ConceptType.StateVariable];
-                def.RequiresFromValue = true;
-                def.RequiresToValue = true;
-                def.JapaneseTemplate = "{target}を{from}から{to}へ遷移すること";
-                def.EnglishTemplate = "transition {target} from {from} to {to}";
-                break;
+            SemanticEffect.MutateState => presets.First(p => p.BehaviorDefId == "BEH-TRANSITION"),
+            SemanticEffect.ManageEntity => presets.First(p => p.BehaviorDefId == "BEH-CREATE"),
+            SemanticEffect.EmitAction => presets.First(p => p.BehaviorDefId == "BEH-DISPLAY"),
+            SemanticEffect.Prohibit => presets.First(p => p.BehaviorDefId == "BEH-PROHIBIT"),
+            _ => presets.First(p => p.BehaviorDefId == "BEH-DISPLAY")
+        };
 
-            case SemanticEffect.ManageEntity:
-                def.AllowedTargetTypes = [ConceptType.DomainObject];
-                def.RequiresFromValue = false;
-                def.RequiresToValue = false;
-                def.JapaneseTemplate = "{target}を作成すること";
-                def.EnglishTemplate = "create {target}";
-                break;
-
-            case SemanticEffect.EmitAction:
-                def.AllowedTargetTypes = [ConceptType.DomainObject];
-                def.RequiresFromValue = false;
-                def.RequiresToValue = false;
-                def.JapaneseTemplate = "{target}を表示すること";
-                def.EnglishTemplate = "display {target}";
-                break;
-
-            case SemanticEffect.Prohibit:
-                def.AllowedTargetTypes = [ConceptType.DomainObject, ConceptType.LifecycleState, ConceptType.StateVariable];
-                def.RequiresFromValue = false;
-                def.RequiresToValue = false;
-                def.JapaneseTemplate = "{target}の{prohibitedAction}を禁止すること";
-                def.EnglishTemplate = "prohibit {prohibitedAction} on {target}";
-                break;
-        }
+        def.AllowedTargetTypes = effect == SemanticEffect.MutateState
+            ? [ConceptType.LifecycleState, ConceptType.StateVariable]
+            : [.. templatePreset.AllowedTargetTypes];
+        def.RequiresFromValue = templatePreset.RequiresFromValue;
+        def.RequiresToValue = templatePreset.RequiresToValue;
+        def.JapaneseTemplate = templatePreset.JapaneseTemplate;
+        def.EnglishTemplate = templatePreset.EnglishTemplate;
     }
 
     private void ToggleAllowedTargetType(BehaviorDefinition def, ConceptType ct)
@@ -445,7 +445,7 @@
             {
                 Id = "DUMMY-SYS",
                 CanonicalName = "TargetSystem",
-                DisplayName = "対象システム",
+                DisplayName = "TargetSystem",
                 ConceptType = ConceptType.System
             },
             isStateTarget
@@ -453,24 +453,19 @@
                 {
                     Id = "DUMMY-TARGET",
                     CanonicalName = "DoorLockState",
-                    DisplayName = "ドアロック状態",
+                    DisplayName = "DoorLockState",
                     ConceptType = ConceptType.LifecycleState,
                     LogicalType = new LogicalTypeDefinition
                     {
                         Kind = LogicalTypeKind.Enum,
-                        AllowedValues = ["Unlocked", "Locked"],
-                        ValueLabels = new Dictionary<string, string>
-                        {
-                            ["Unlocked"] = "解錠",
-                            ["Locked"] = "施錠"
-                        }
+                        AllowedValues = ["Unlocked", "Locked"]
                     }
                 }
                 : new()
                 {
                     Id = "DUMMY-TARGET",
                     CanonicalName = "CustomerRecord",
-                    DisplayName = "顧客データ",
+                    DisplayName = "CustomerRecord",
                     ConceptType = ConceptType.DomainObject
                 }
         };
@@ -482,7 +477,7 @@
             {
                 BehaviorDefId = "DUMMY-ACTION",
                 CanonicalLabel = "delete",
-                JapaneseLabel = "削除",
+                JapaneseLabel = "delete",
                 Effect = SemanticEffect.ManageEntity
             }
         };

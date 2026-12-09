@@ -9,7 +9,7 @@
             <div class="v2-brand">
                 <span class="v2-brand-mark" aria-hidden="true"></span>
                 <span class="v2-brand-title">ReqPipeline</span>
-                <span class="v2-schema-tag">V2.1</span>
+                <span class="v2-schema-tag">V2.2</span>
             </div>
 
             <nav class="v2-nav" aria-label="Primary Navigation">
@@ -22,8 +22,8 @@
                 <NavLink class="v2-nav-tab" href="behaviors">
                     Behaviors
                 </NavLink>
-                <NavLink class="v2-nav-tab" href="usdm">
-                    USDM
+                <NavLink class="v2-nav-tab" href="spec">
+                    Spec
                 </NavLink>
                 <NavLink class="v2-nav-tab" href="fsm">
                     FSM
@@ -41,7 +41,7 @@
         </div>
 
         <div class="v2-header-right">
-            <div class="v2-lint-summary" title="GraphLinter リアルタイム検証結果">
+            <div class="v2-lint-summary" title="GraphLinter real-time validation summary">
                 <span class="v2-status-pill @(Workspace.ErrorCount == 0 ? "v2-status-pill-ok" : "v2-status-pill-error")">
                     <span class="v2-dot @(Workspace.ErrorCount == 0 ? "v2-dot-success" : "v2-dot-danger")"></span>
                     <span>Errors: @Workspace.ErrorCount</span>
@@ -68,7 +68,7 @@
                         <span class="v2-switcher-name">@GetCurrentProjectLabel()</span>
                         @if (Workspace.IsDirty)
                         {
-                            <span class="v2-dirty-dot" title="未保存の変更があります" aria-label="未保存の変更があります"></span>
+                            <span class="v2-dirty-dot" title="Unsaved changes" aria-label="Unsaved changes"></span>
                         }
                         <UiIcon Name="chevron-down" Size="13" />
                     </button>
@@ -82,17 +82,17 @@
                                     role="menuitem"
                                     @onclick="RequestNewProject">
                                 <UiIcon Name="folder-plus" Size="14" />
-                                <span>新規プロジェクトを作成...</span>
+                                <span>+ New Project...</span>
                             </button>
 
                             <div class="v2-switcher-divider"></div>
-                            <div class="v2-switcher-section-label">サンプルプロジェクト</div>
+                            <div class="v2-switcher-section-label">Samples</div>
 
                             <button type="button"
                                     class="v2-switcher-item @(Workspace.ActiveSampleKey == "doorlock" ? "active" : "")"
                                     role="menuitem"
-                                    @onclick='() => RequestSwitchSample("doorlock", "DoorLock（組込み安全系）")'>
-                                <span class="v2-switcher-item-text">DoorLock（組込み安全系）</span>
+                                    @onclick='() => RequestSwitchSample("doorlock", "DoorLock (Embedded Safety)")'>
+                                <span class="v2-switcher-item-text">DoorLock (Embedded Safety)</span>
                                 @if (Workspace.ActiveSampleKey == "doorlock")
                                 {
                                     <UiIcon Name="check" Size="13" />
@@ -102,8 +102,8 @@
                             <button type="button"
                                     class="v2-switcher-item @(Workspace.ActiveSampleKey == "crud" ? "active" : "")"
                                     role="menuitem"
-                                    @onclick='() => RequestSwitchSample("crud", "CRUD（Web業務系）")'>
-                                <span class="v2-switcher-item-text">CRUD（Web業務系）</span>
+                                    @onclick='() => RequestSwitchSample("crud", "CRUD (Web Business)")'>
+                                <span class="v2-switcher-item-text">CRUD (Web Business)</span>
                                 @if (Workspace.ActiveSampleKey == "crud")
                                 {
                                     <UiIcon Name="check" Size="13" />
@@ -118,22 +118,22 @@
                                         role="menuitem"
                                         @onclick="RequestRestoreDraft">
                                     <UiIcon Name="rotate-ccw" Size="14" />
-                                    <span class="v2-switcher-item-text">ローカル下書きを復元</span>
+                                    <span class="v2-switcher-item-text">Restore Local Draft</span>
                                 </button>
                             }
                         </div>
                     }
                 </div>
 
-                <label class="v2-btn v2-btn-sm v2-btn-outline mb-0" role="button" title="V2/V2.1 JSONファイルをインポート">
+                <label class="v2-btn v2-btn-sm v2-btn-outline mb-0" role="button" title="Import a V2.0 / V2.1 / V2.2 JSON document">
                     <UiIcon Name="upload" Size="14" />
-                    <span>Import</span>
+                    <span>Import JSON</span>
                     <InputFile @key="_importInputKey" OnChange="HandleImportJson" accept=".json,application/json" style="display:none" />
                 </label>
 
-                <button type="button" class="v2-btn v2-btn-sm v2-btn-outline" @onclick="HandleExportJson" title="現在の正本JSONをダウンロード">
+                <button type="button" class="v2-btn v2-btn-sm v2-btn-outline" @onclick="HandleExportJson" title="Export the current KnowledgeGraphDocument as JSON">
                     <UiIcon Name="download" Size="14" />
-                    <span>Export</span>
+                    <span>Export JSON</span>
                 </button>
             </div>
         </div>
@@ -145,21 +145,21 @@
             <span class="d-inline-flex align-items-center gap-2">
                 <UiIcon Name="rotate-ccw" Size="15" />
                 <span>
-                    前回の編集下書き
+                    Unsaved local draft found
                     @if (!string.IsNullOrWhiteSpace(_draftPreviewTitle))
                     {
-                        <strong>「@_draftPreviewTitle」</strong>
+                        <span>: <strong>@_draftPreviewTitle</strong></span>
                     }
-                    を復元できます。
+                    .
                 </span>
             </span>
             <div class="d-inline-flex align-items-center gap-2">
                 <button type="button" class="v2-btn v2-btn-xs v2-btn-outline-warning" @onclick="RequestRestoreDraft">
                     <UiIcon Name="rotate-ccw" Size="12" />
-                    <span>復元</span>
+                    <span>Restore</span>
                 </button>
                 <button type="button" class="v2-btn v2-btn-xs v2-btn-ghost" @onclick="DiscardSavedDraft">
-                    <span>破棄</span>
+                    <span>Discard</span>
                 </button>
             </div>
         </div>
@@ -172,7 +172,7 @@
                 <UiIcon Name="@(_statusIsError ? "x-circle" : "check-circle")" Size="15" />
                 <span>@_statusMessage</span>
             </span>
-            <button type="button" class="v2-banner-close" aria-label="閉じる" @onclick="() => _statusMessage = null">
+            <button type="button" class="v2-banner-close" aria-label="Close" @onclick="() => _statusMessage = null">
                 <UiIcon Name="x" Size="15" />
             </button>
         </div>
@@ -191,21 +191,21 @@
             <div class="v2-modal-header">
                 <h5 id="new-project-modal-title" class="v2-modal-title">
                     <UiIcon Name="folder-plus" Size="16" />
-                    <span>新規プロジェクトを作成</span>
+                    <span>Create New Project</span>
                 </h5>
-                <button type="button" class="v2-btn v2-btn-xs v2-btn-ghost" aria-label="閉じる" @onclick="CloseNewProjectModal">
+                <button type="button" class="v2-btn v2-btn-xs v2-btn-ghost" aria-label="Close" @onclick="CloseNewProjectModal">
                     <UiIcon Name="x" Size="15" />
                 </button>
             </div>
             <div class="v2-modal-body">
                 <div class="mb-3">
                     <label class="slot-label" for="new-project-title">
-                        プロジェクト名 <span class="v2-text-danger">*</span>
+                        Project Title <span class="v2-text-danger">*</span>
                     </label>
                     <input id="new-project-title"
                            type="text"
                            class="form-control form-control-sm"
-                           placeholder="例: エレベーター開閉制御仕様"
+                           placeholder="e.g., Elevator Door Control Specification"
                            @bind="_newProjectTitle"
                            @bind:event="oninput"
                            @onkeydown="OnNewProjectKeyDown" />
@@ -216,12 +216,25 @@
                 </div>
 
                 <div class="mb-3">
-                    <label class="slot-label" for="new-project-desc">概要・目的（任意）</label>
+                    <label class="slot-label" for="new-project-desc">Description (Optional)</label>
                     <textarea id="new-project-desc"
                               class="form-control form-control-sm v2-prose"
                               rows="3"
-                              placeholder="対象システムのスコープや設計方針を記述（任意）"
+                              placeholder="Describe the target system scope or design intent (optional)"
                               @bind="_newProjectDescription"></textarea>
+                </div>
+
+                <div class="mb-3">
+                    <label class="slot-label" for="new-project-language">Template Language</label>
+                    <select id="new-project-language"
+                            class="form-select form-select-sm"
+                            @bind="_newProjectLanguage">
+                        <option value="en">English (Default)</option>
+                        <option value="ja">Japanese (EARS / Test Templates)</option>
+                    </select>
+                    <div class="small v2-text-muted mt-1">
+                        Controls generated EARS statements and test case wording. UI remains in English.
+                    </div>
                 </div>
 
                 <div class="v2-subcard">
@@ -230,22 +243,22 @@
                                class="form-check-input mt-1 flex-shrink-0"
                                @bind="_newProjectIncludeCrudBehaviors" />
                         <span>
-                            <strong class="v2-text-primary d-block">標準 CRUD 動詞プリセット（6種）を初期投入する</strong>
-                            <span class="v2-text-muted">create / delete / set / transition / display / prohibit を Behavior Catalog へ事前登録します。</span>
+                            <strong class="v2-text-primary d-block">Seed standard CRUD verbs (6 presets)</strong>
+                            <span class="v2-text-muted">Pre-populates create / delete / set / transition / display / prohibit in the Behavior Catalog.</span>
                         </span>
                     </label>
                 </div>
             </div>
             <div class="v2-modal-footer">
                 <button type="button" class="v2-btn v2-btn-sm v2-btn-outline" @onclick="CloseNewProjectModal">
-                    キャンセル
+                    Cancel
                 </button>
                 <button type="button"
                         class="v2-btn v2-btn-sm v2-btn-primary"
                         disabled="@string.IsNullOrWhiteSpace(_newProjectTitle)"
                         @onclick="ConfirmCreateNewProject">
                     <UiIcon Name="plus" Size="13" />
-                    <span>空プロジェクトを作成</span>
+                    <span>Create Empty Project</span>
                 </button>
             </div>
         </div>
@@ -260,30 +273,30 @@
             <div class="v2-modal-header">
                 <h5 id="dirty-guard-modal-title" class="v2-modal-title v2-text-warning">
                     <UiIcon Name="alert-triangle" Size="16" />
-                    <span>未保存の変更があります</span>
+                    <span>Unsaved Changes</span>
                 </h5>
-                <button type="button" class="v2-btn v2-btn-xs v2-btn-ghost" aria-label="閉じる" @onclick="CancelDirtyGuard">
+                <button type="button" class="v2-btn v2-btn-xs v2-btn-ghost" aria-label="Close" @onclick="CancelDirtyGuard">
                     <UiIcon Name="x" Size="15" />
                 </button>
             </div>
             <div class="v2-modal-body">
                 <p class="mb-2 v2-prose">
-                    現在のプロジェクト「<strong>@GetCurrentProjectLabel()</strong>」にエクスポートされていない変更があります。
+                    The current project <strong>@GetCurrentProjectLabel()</strong> has unexported changes.
                 </p>
                 <p class="mb-0 small v2-text-secondary v2-prose">
-                    「@_pendingGuard.ActionLabel」を続行する前に、現在の仕様を JSON Export で退避するか、変更を破棄して続行するかを選択してください。
+                    Before continuing with "@_pendingGuard.ActionLabel", export your specification as JSON or discard your changes.
                 </p>
             </div>
             <div class="v2-modal-footer">
                 <button type="button" class="v2-btn v2-btn-sm v2-btn-outline" @onclick="CancelDirtyGuard">
-                    キャンセル
+                    Cancel
                 </button>
                 <button type="button" class="v2-btn v2-btn-sm v2-btn-outline-danger" @onclick="DiscardAndProceedAsync">
-                    変更を破棄して続行
+                    Discard &amp; Continue
                 </button>
                 <button type="button" class="v2-btn v2-btn-sm v2-btn-primary" @onclick="ExportAndProceedAsync">
                     <UiIcon Name="download" Size="13" />
-                    <span>JSON Export して続行</span>
+                    <span>Export JSON &amp; Continue</span>
                 </button>
             </div>
         </div>
@@ -291,8 +304,8 @@
 }
 
 <div id="blazor-error-ui" data-nosnippet>
-    予期しないエラーが発生しました。
-    <a href="." class="reload">再読み込み</a>
+    An unexpected error has occurred.
+    <a href="." class="reload">Reload</a>
     <span class="dismiss">×</span>
 </div>
 
@@ -308,6 +321,7 @@
     private bool _showNewProjectModal;
     private string _newProjectTitle = string.Empty;
     private string _newProjectDescription = string.Empty;
+    private string _newProjectLanguage = KnowledgeGraphDocument.DefaultLanguage;
     private bool _newProjectIncludeCrudBehaviors;
     private string? _newProjectError;
 
@@ -351,13 +365,13 @@
             {
                 var parsed = KnowledgeGraphDocument.FromJson(draftJson);
                 _hasSavedDraft = true;
-                _draftPreviewTitle = string.IsNullOrWhiteSpace(parsed.Title) ? "無題のプロジェクト" : parsed.Title;
+                _draftPreviewTitle = string.IsNullOrWhiteSpace(parsed.Title) ? "Untitled Project" : parsed.Title;
                 _showDraftBanner = true;
                 StateHasChanged();
             }
             catch
             {
-                // 破損または旧形式のドラフトは安全に削除して起動不能を防ぐ
+                // Safely clear corrupted or incompatible drafts to prevent startup failures
                 await JS.InvokeAsync<bool>("reqPipelineV2.clearDraft");
                 _hasSavedDraft = false;
                 _showDraftBanner = false;
@@ -366,7 +380,7 @@
         }
         catch
         {
-            // JS Interop 不可時は安全にスキップ
+            // Skip safely when JS Interop is unavailable
         }
     }
 
@@ -423,23 +437,23 @@
         }
         catch (TaskCanceledException)
         {
-            // デバウンスによる正常キャンセル
+            // Expected cancellation during debounce
         }
         catch
         {
-            // 切断時や localStorage エラーは安全に握りつぶす
+            // Ignore disconnect or localStorage errors safely
         }
     }
 
     private string GetCurrentProjectLabel() =>
         string.IsNullOrWhiteSpace(Workspace.Document.Title)
-            ? "無題のプロジェクト"
+            ? "Untitled Project"
             : Workspace.Document.Title;
 
     private string GetProjectSwitcherTooltip() =>
         Workspace.IsDirty
-            ? $"{GetCurrentProjectLabel()}（未保存の変更あり）— クリックしてプロジェクトを切替"
-            : $"{GetCurrentProjectLabel()} — クリックしてプロジェクトを切替";
+            ? $"{GetCurrentProjectLabel()} (unsaved changes) — Click to switch project"
+            : $"{GetCurrentProjectLabel()} — Click to switch project";
 
     private void ToggleProjectMenu()
     {
@@ -454,7 +468,7 @@
     private void RequestNewProject()
     {
         _projectMenuOpen = false;
-        RunWithDirtyGuard("新規プロジェクト作成", () =>
+        RunWithDirtyGuard("Create New Project", () =>
         {
             OpenNewProjectModal();
             return Task.CompletedTask;
@@ -465,6 +479,7 @@
     {
         _newProjectTitle = string.Empty;
         _newProjectDescription = string.Empty;
+        _newProjectLanguage = KnowledgeGraphDocument.DefaultLanguage;
         _newProjectIncludeCrudBehaviors = false;
         _newProjectError = null;
         _showNewProjectModal = true;
@@ -492,28 +507,30 @@
     {
         if (string.IsNullOrWhiteSpace(_newProjectTitle))
         {
-            _newProjectError = "プロジェクト名を入力してください。";
+            _newProjectError = "Please enter a project title.";
             return;
         }
 
         var title = _newProjectTitle.Trim();
         var description = _newProjectDescription.Trim();
         var includeCrud = _newProjectIncludeCrudBehaviors;
+        var language = KnowledgeGraphDocument.NormalizeLanguage(_newProjectLanguage);
 
         CancelPendingDraftSave();
-        Workspace.CreateNewProject(title, description, includeCrud);
+        Workspace.CreateNewProject(title, description, includeCrud, language);
         _showNewProjectModal = false;
         _newProjectError = null;
         _statusIsError = false;
+        var langLabel = language == KnowledgeGraphDocument.JapaneseLanguage ? "Japanese templates" : "English templates";
         _statusMessage = includeCrud
-            ? $"空プロジェクト「{title}」を作成しました（標準 CRUD 動詞 6種を初期投入）。"
-            : $"空プロジェクト「{title}」を作成しました。";
+            ? $"Created empty project '{title}' ({langLabel}, seeded 6 standard CRUD verbs)."
+            : $"Created empty project '{title}' ({langLabel}).";
     }
 
     private void RequestSwitchSample(string sampleKey, string displayName)
     {
         _projectMenuOpen = false;
-        RunWithDirtyGuard($"{displayName} への切替", () =>
+        RunWithDirtyGuard($"Switch to {displayName}", () =>
         {
             SwitchSampleCore(sampleKey, displayName);
             return Task.CompletedTask;
@@ -526,19 +543,19 @@
         if (Workspace.TryLoadSample(sampleKey, out var error))
         {
             _statusIsError = false;
-            _statusMessage = $"'{displayName}' サンプルを読み込みました（要求: {Workspace.Document.Requirements.Count}件 / 動詞: {Workspace.Document.BehaviorCatalog.Count}件 / 語彙: {Workspace.Document.Glossary.Count}件）。";
+            _statusMessage = $"Loaded sample '{displayName}' (Requirements: {Workspace.Document.Requirements.Count}, Behaviors: {Workspace.Document.BehaviorCatalog.Count}, Glossary: {Workspace.Document.Glossary.Count}).";
         }
         else
         {
             _statusIsError = true;
-            _statusMessage = error ?? $"'{displayName}' サンプルの読み込みに失敗しました。";
+            _statusMessage = error ?? $"Failed to load sample '{displayName}'.";
         }
     }
 
     private void RequestRestoreDraft()
     {
         _projectMenuOpen = false;
-        RunWithDirtyGuard("ローカル下書きの復元", RestoreSavedDraftCoreAsync);
+        RunWithDirtyGuard("Restore Local Draft", RestoreSavedDraftCoreAsync);
     }
 
     private async Task RestoreSavedDraftCoreAsync()
@@ -552,7 +569,7 @@
                 _hasSavedDraft = false;
                 _showDraftBanner = false;
                 _statusIsError = true;
-                _statusMessage = "復元可能なローカル下書きが見つかりませんでした。";
+                _statusMessage = "No restorable local draft was found.";
                 return;
             }
 
@@ -560,7 +577,7 @@
             {
                 _showDraftBanner = false;
                 _statusIsError = false;
-                _statusMessage = $"ローカル下書き「{GetCurrentProjectLabel()}」を復元しました。";
+                _statusMessage = $"Restored local draft '{GetCurrentProjectLabel()}'.";
             }
             else
             {
@@ -568,13 +585,13 @@
                 _hasSavedDraft = false;
                 _showDraftBanner = false;
                 _statusIsError = true;
-                _statusMessage = error ?? "ローカル下書きが破損していたため破棄しました。";
+                _statusMessage = error ?? "Local draft was corrupted and has been discarded.";
             }
         }
         catch (Exception ex)
         {
             _statusIsError = true;
-            _statusMessage = $"ローカル下書きの読み込みエラー: {ex.Message}";
+            _statusMessage = $"Error loading local draft: {ex.Message}";
         }
     }
 
@@ -604,10 +621,10 @@
             var json = await reader.ReadToEndAsync();
             var fileName = file.Name;
 
-            // 同一ファイル再選択を可能にするため InputFile を再生成
+            // Recreate InputFile so re-selecting the same file triggers OnChange
             _importInputKey++;
 
-            RunWithDirtyGuard($"'{fileName}' のインポート", () =>
+            RunWithDirtyGuard($"Import '{fileName}'", () =>
             {
                 ImportJsonCore(fileName, json);
                 return Task.CompletedTask;
@@ -617,7 +634,7 @@
         {
             _importInputKey++;
             _statusIsError = true;
-            _statusMessage = $"ファイル読み込みエラー: {ex.Message}";
+            _statusMessage = $"File read error: {ex.Message}";
         }
     }
 
@@ -627,12 +644,13 @@
         if (Workspace.TryImportJson(json, out var error))
         {
             _statusIsError = false;
-            _statusMessage = $"'{fileName}' をインポートしました（要求: {Workspace.Document.Requirements.Count}件 / 語彙: {Workspace.Document.Glossary.Count}件）。";
+            var langTag = Workspace.Document.IsJapanese ? "ja" : "en";
+            _statusMessage = $"Imported '{fileName}' (Requirements: {Workspace.Document.Requirements.Count}, Glossary: {Workspace.Document.Glossary.Count}, Templates: {langTag}).";
         }
         else
         {
             _statusIsError = true;
-            _statusMessage = error ?? "JSONのインポートに失敗しました。";
+            _statusMessage = error ?? "Failed to import JSON.";
         }
     }
 
@@ -662,7 +680,7 @@
         }
 
         _statusIsError = false;
-        _statusMessage = $"'{fileName}' をエクスポートしました。";
+        _statusMessage = $"Exported '{fileName}'.";
     }
 
     private void RunWithDirtyGuard(string actionLabel, Func<Task> executeAsync)
