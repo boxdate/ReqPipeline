@@ -8,7 +8,7 @@
 
 **ReqPipeline V2.2.0** is an English-first deterministic requirements workbench, static verification engine, MBSE / SysML v2 exporter, and 3DEX-style interactive knowledge graph suite. From a single strongly-typed JSON source of truth (`SchemaVersion = "2.2"`, backward-compatible with `"2.0"` and `"2.1"`), it deterministically projects **EARS Specifications**, **SysML Requirement Diagrams**, **Finite State Machines (FSM)**, **SysML v2 (`.sysml`)**, an interactive **Knowledge Graph (`/graph`)**, and **Unit / Component / E2E Test Cases** — with zero LLM hallucinations and zero external database dependencies.
 
-![ReqPipeline V2.1 DEMO](docs/images/demo_v2_1.gif)
+![ReqPipeline V2.2 DEMO](docs/images/demo_v2_2.gif)
 
 ---
 
