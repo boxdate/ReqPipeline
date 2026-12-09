@@ -333,3 +333,32 @@
     flex-direction: column;
     min-height: 0;
 }
+
+@media (max-width: 1360px) {
+    .v2-header {
+        gap: 0.5rem;
+        padding: 0 0.75rem;
+    }
+
+    .v2-header-left {
+        gap: 0.55rem;
+    }
+
+    .v2-header-right {
+        gap: 0.4rem;
+    }
+
+    ::deep .v2-nav-tab {
+        padding: 0 0.42rem;
+        font-size: 0.78rem;
+    }
+
+    .v2-status-pill {
+        padding: 0.18rem 0.45rem;
+        font-size: 0.72rem;
+    }
+
+    .v2-switcher-name {
+        max-width: 120px;
+    }
+}

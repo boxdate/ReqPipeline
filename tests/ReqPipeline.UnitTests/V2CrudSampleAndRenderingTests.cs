@@ -28,7 +28,8 @@ public class V2CrudSampleAndRenderingTests
         var rawJson = File.ReadAllText(GetSamplePath());
         var doc = KnowledgeGraphDocument.FromJson(rawJson);
 
-        Assert.Equal("2.1", doc.SchemaVersion);
+        Assert.Equal("2.2", doc.SchemaVersion);
+        Assert.Equal("en", doc.Language);
         Assert.Equal("DOC-CRUD-001", doc.DocumentId);
         Assert.Equal(2, doc.Rationales.Count);
         Assert.Equal(15, doc.Glossary.Count);
@@ -66,47 +67,132 @@ public class V2CrudSampleAndRenderingTests
     }
 
     [Fact]
-    public void CrudSampleJson_RendersExpectedJapaneseEarsSentences()
-    {
-        var doc = KnowledgeGraphDocument.FromJson(File.ReadAllText(GetSamplePath()));
-        var reqById = doc.Requirements.ToDictionary(r => r.Id);
-
-        Assert.Equal(
-            "利用者による顧客登録要求が発生したとき、顧客管理システムは、即座に顧客を作成すること。",
-            JapaneseRequirementRenderer.Render(reqById["REQ-001-1"], doc.Glossary, doc.EscapeRecords, doc.BehaviorCatalog));
-
-        Assert.Equal(
-            "利用者による顧客一覧画面表示要求が発生したとき、顧客管理システムは、顧客一覧を表示すること。",
-            JapaneseRequirementRenderer.Render(reqById["REQ-001-2"], doc.Glossary, doc.EscapeRecords, doc.BehaviorCatalog));
-
-        Assert.Equal(
-            "画面状態が一覧の状態で、利用者による顧客選択操作が発生したとき、顧客管理システムは、画面状態を一覧から詳細へ遷移すること。",
-            JapaneseRequirementRenderer.Render(reqById["REQ-001-3"], doc.Glossary, doc.EscapeRecords, doc.BehaviorCatalog));
-
-        Assert.Equal(
-            "もしユーザーロールが管理者以外であり、利用者による顧客削除要求が発生したならば、顧客管理システムは、顧客の削除を禁止すること。",
-            JapaneseRequirementRenderer.Render(reqById["REQ-002-1"], doc.Glossary, doc.EscapeRecords, doc.BehaviorCatalog));
-    }
-
-    [Fact]
-    public void CrudSampleJson_RendersExpectedUsdmMarkdownHierarchy()
+    public void CrudSampleJson_RendersExpectedEnglishUsdmMarkdownHierarchy()
     {
         var doc = KnowledgeGraphDocument.FromJson(File.ReadAllText(GetSamplePath()));
 
         var markdown = UsdmMarkdownRenderer.Render(doc);
 
-        Assert.Contains("# 顧客管理CRUDアプリケーション要件仕様", markdown);
-        Assert.Contains("## [RAT-001] 顧客情報の一元管理と業務効率化", markdown);
-        Assert.Contains("### [REQ-001] 顧客の登録から一覧確認・詳細閲覧までの一連操作", markdown);
-        Assert.Contains("利用者が顧客管理システム上で新規顧客を登録し、登録済みの顧客一覧を表示して、任意の顧客を選択することで詳細画面へ遷移できること。", markdown);
+        Assert.Contains("# Customer Management CRUD Service", markdown);
+        Assert.Contains("## [RAT-001] Centralized Customer Management and Workflow Efficiency", markdown);
+        Assert.Contains("> **Rationale:**", markdown);
+        Assert.Contains("> **Stakeholder:** Sales Operations", markdown);
+        Assert.Contains("### [REQ-001] Customer Registration, Listing, Detail, and Edit Workflow", markdown);
+        Assert.Contains("1. **[REQ-001-1] Create Customer Record** (`EventDriven`): When User triggers CustomerCreateRequested, the CustomerManagementSystem shall immediately create Customer.", markdown);
+        Assert.Contains("2. **[REQ-001-2] Display Customer List** (`EventDriven`): When User triggers CustomerListViewRequested, the CustomerManagementSystem shall display CustomerList.", markdown);
+        Assert.Contains("3. **[REQ-001-3] Navigate to Customer Detail Screen** (`EventDriven`): While ScreenState is List, when User triggers CustomerSelected, the CustomerManagementSystem shall transition ScreenState from List to Detail.", markdown);
+        Assert.Contains("## [RAT-002] Deletion Protection and Role-Based Access Control", markdown);
+        Assert.Contains("### [REQ-002] Prevent Customer Deletion by Non-Admin Users", markdown);
+        Assert.Contains("1. **[REQ-002-1] Prohibit Non-Admin Customer Deletion** (`UnwantedBehavior`): If UserRole is not Admin and User triggers CustomerDeleteRequested, then the CustomerManagementSystem shall prohibit delete on Customer.", markdown);
+        Assert.DoesNotContain("*Canonical EARS:*", markdown);
+    }
+
+    [Fact]
+    public void JapaneseDocument_RendersJapaneseEarsAndUsdmMarkdownRegression()
+    {
+        var doc = new KnowledgeGraphDocument
+        {
+            SchemaVersion = "2.2",
+            DocumentId = "DOC-JA-REGRESSION",
+            Title = "顧客管理CRUDアプリケーション要件仕様",
+            Language = "ja",
+            Rationales =
+            [
+                new RationaleNode
+                {
+                    Id = "RAT-001",
+                    Title = "顧客情報の一元管理と業務効率化",
+                    Description = "営業およびサポート担当者が最新の顧客情報を迅速に登録・閲覧・詳細確認できるようにする。",
+                    Stakeholder = "営業部門"
+                }
+            ],
+            Glossary =
+            [
+                new ApprovedGlossaryTerm { Id = "TERM-SYS-001", CanonicalName = "CustomerManagementSystem", DisplayName = "顧客管理システム", ConceptType = ConceptType.System },
+                new ApprovedGlossaryTerm { Id = "TERM-ACT-001", CanonicalName = "User", DisplayName = "利用者", ConceptType = ConceptType.Actor },
+                new ApprovedGlossaryTerm { Id = "TERM-OBJ-001", CanonicalName = "Customer", DisplayName = "顧客", ConceptType = ConceptType.DomainObject },
+                new ApprovedGlossaryTerm { Id = "TERM-EVT-001", CanonicalName = "CustomerCreateRequested", DisplayName = "顧客登録要求", ConceptType = ConceptType.Event },
+                new ApprovedGlossaryTerm { Id = "TERM-EVT-004", CanonicalName = "CustomerDeleteRequested", DisplayName = "顧客削除要求", ConceptType = ConceptType.Event },
+                new ApprovedGlossaryTerm
+                {
+                    Id = "TERM-SV-001",
+                    CanonicalName = "UserRole",
+                    DisplayName = "ユーザーロール",
+                    ConceptType = ConceptType.StateVariable,
+                    LogicalType = new LogicalTypeDefinition
+                    {
+                        Kind = LogicalTypeKind.Enum,
+                        AllowedValues = ["Admin", "Member"],
+                        ValueLabels = new Dictionary<string, string> { ["Admin"] = "管理者", ["Member"] = "一般メンバー" }
+                    }
+                }
+            ],
+            BehaviorCatalog = KnowledgeGraphDocument.CreateDefaultCrudBehaviors(),
+            Requirements =
+            [
+                new CanonicalRequirementNode
+                {
+                    Id = "REQ-001",
+                    Title = "顧客操作",
+                    NodeKind = RequirementNodeKind.Composite,
+                    RationaleRefs = ["RAT-001"],
+                    SubjectSystemRef = "TERM-SYS-001"
+                },
+                new CanonicalRequirementNode
+                {
+                    Id = "REQ-001-1",
+                    Title = "顧客の新規作成",
+                    NodeKind = RequirementNodeKind.Atomic,
+                    ParentRequirementId = "REQ-001",
+                    RationaleRefs = ["RAT-001"],
+                    EarsPattern = EarsEntryPattern.EventDriven,
+                    SubjectSystemRef = "TERM-SYS-001",
+                    ActorRef = "TERM-ACT-001",
+                    TriggerEventRef = "TERM-EVT-001",
+                    Behavior = new BehaviorNode
+                    {
+                        BehaviorDefRef = "BEH-CREATE",
+                        TargetTermRef = "TERM-OBJ-001",
+                        Timing = TimingKind.IMMEDIATE
+                    }
+                },
+                new CanonicalRequirementNode
+                {
+                    Id = "REQ-002-1",
+                    Title = "管理者以外の顧客削除禁止",
+                    NodeKind = RequirementNodeKind.Atomic,
+                    ParentRequirementId = "REQ-001",
+                    RationaleRefs = ["RAT-001"],
+                    EarsPattern = EarsEntryPattern.UnwantedBehavior,
+                    SubjectSystemRef = "TERM-SYS-001",
+                    ActorRef = "TERM-ACT-001",
+                    TriggerEventRef = "TERM-EVT-004",
+                    Preconditions =
+                    [
+                        new PreconditionClause { StateTermRef = "TERM-SV-001", Operator = ComparisonOperator.NEQ, ExpectedValues = ["Admin"] }
+                    ],
+                    Behavior = new BehaviorNode
+                    {
+                        BehaviorDefRef = "BEH-PROHIBIT",
+                        TargetTermRef = "TERM-OBJ-001",
+                        ProhibitedBehaviorDefRef = "BEH-DELETE"
+                    }
+                }
+            ]
+        };
+
+        var reqById = doc.Requirements.ToDictionary(r => r.Id);
+        Assert.Equal(
+            "利用者による顧客登録要求が発生したとき、顧客管理システムは、即座に顧客を作成すること。",
+            RequirementRenderer.Render(doc, reqById["REQ-001-1"]));
+        Assert.Equal(
+            "もしユーザーロールが管理者以外であり、利用者による顧客削除要求が発生したならば、顧客管理システムは、顧客の削除を禁止すること。",
+            RequirementRenderer.Render(doc, reqById["REQ-002-1"]));
+
+        var markdown = UsdmMarkdownRenderer.Render(doc);
+        Assert.Contains("> **理由 (Rationale):**", markdown);
         Assert.Contains("1. **[REQ-001-1] 顧客の新規作成** (`EventDriven`): 利用者による顧客登録要求が発生したとき、顧客管理システムは、即座に顧客を作成すること。", markdown);
-        Assert.Contains("2. **[REQ-001-2] 顧客一覧の表示** (`EventDriven`): 利用者による顧客一覧画面表示要求が発生したとき、顧客管理システムは、顧客一覧を表示すること。", markdown);
-        Assert.Contains("3. **[REQ-001-3] 顧客詳細画面への遷移** (`EventDriven`): 画面状態が一覧の状態で、利用者による顧客選択操作が発生したとき、顧客管理システムは、画面状態を一覧から詳細へ遷移すること。", markdown);
-        Assert.Contains("## [RAT-002] 誤削除防止とアクセス制御の徹底", markdown);
-        Assert.Contains("### [REQ-002] 管理者以外の利用者による顧客削除の防止", markdown);
-        Assert.Contains("管理者権限（Admin）を持たない利用者が顧客の削除を試みた場合、顧客管理システムはその削除操作を禁止すること。", markdown);
-        Assert.Contains("1. **[REQ-002-1] 管理者以外の顧客削除禁止** (`UnwantedBehavior`): もしユーザーロールが管理者以外であり、利用者による顧客削除要求が発生したならば、顧客管理システムは、顧客の削除を禁止すること。", markdown);
-        Assert.Contains("*Canonical EARS:* `If UserRole is not Admin and User triggers CustomerDeleteRequested, then the CustomerManagementSystem shall prohibit delete on Customer.`", markdown);
+        Assert.Contains("*Canonical EARS:* `When User triggers CustomerCreateRequested, the CustomerManagementSystem shall immediately create Customer.`", markdown);
     }
 
     [Fact]

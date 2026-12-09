@@ -181,6 +181,14 @@ public sealed class TestSpecificationDocument
     public string DocumentId { get; init; } = string.Empty;
     public string Title { get; init; } = string.Empty;
     public string? Description { get; init; }
+    public string Language { get; init; } = KnowledgeGraphDocument.DefaultLanguage;
+
+    [JsonIgnore]
+    public TestExportLanguage DefaultExportLanguage =>
+        string.Equals(Language, KnowledgeGraphDocument.JapaneseLanguage, StringComparison.OrdinalIgnoreCase)
+            ? TestExportLanguage.Japanese
+            : TestExportLanguage.English;
+
     public TestSpecificationSummary Summary { get; init; } = new();
     public List<TestViewpointContainer> ViewpointContainers { get; init; } = [];
     public List<StateTransitionMatrix> TransitionMatrices { get; init; } = [];

@@ -224,7 +224,7 @@ public class SysmlGenerationTests
 
         // Package header
         Assert.Contains("package DOC_DOORLOCK_001 {", sysml);
-        Assert.Contains("DOC-DOORLOCK-001, Schema 2.1", sysml);
+        Assert.Contains("DOC-DOORLOCK-001, Schema 2.2", sysml);
 
         // Glossary types
         Assert.Contains("part def TERM_SYS_001 {", sysml);
@@ -232,13 +232,13 @@ public class SysmlGenerationTests
         Assert.Contains("item def TERM_EVT_001;", sysml);
         Assert.Contains("attribute def TERM_SV_001;", sysml);
 
-        // Rationales & Requirements
+        // Rationales & Requirements (English EARS doc comments)
         Assert.Contains("concern def RAT_001 {", sysml);
         Assert.Contains("requirement <'REQ-001'> REQ_001 {", sysml);
         Assert.Contains("requirement <'REQ-001-1'> REQ_001_1 {", sysml);
-        Assert.Contains("[Normal]", sysml);
+        Assert.Contains("[Normal] While DoorAjarState is Closed, when Driver triggers LockSwitchPressed, the DoorLockECU shall immediately lock DoorLockState from Unlocked to Locked.", sysml);
         Assert.Contains("requirement <'REQ-002-1'> REQ_002_1 {", sysml);
-        Assert.Contains("[Prohibit]", sysml);
+        Assert.Contains("[Prohibit] While DoorAjarState is Ajar, the DoorLockECU shall immediately interlock lock on DoorLockState.", sysml);
 
         // Many-to-many Verification objective
         Assert.Contains("verification <'AC-002'> AC_002 {", sysml);

@@ -3,18 +3,19 @@ using System.Text;
 namespace ReqPipeline.Core.Testing;
 
 /// <summary>
-/// TestSpecificationDocument からレビュー資料・GitHub PR 添付向けの Markdown テスト仕様書を生成するエクスポーター。
-/// 1. サマリー / 2. 観点コンテナ別テストケース一覧 / 3. 状態遷移マトリクス表 を 1 ファイルで出力する。
+/// Exports a <see cref="TestSpecificationDocument"/> as a Markdown test specification
+/// containing Summary, Test Cases by Viewpoint Container, and State Transition Matrices.
 /// </summary>
 public static class MarkdownTestExporter
 {
     public static string Export(
         TestSpecificationDocument spec,
-        TestExportLanguage language = TestExportLanguage.Japanese)
+        TestExportLanguage? language = null)
     {
         ArgumentNullException.ThrowIfNull(spec);
 
-        var isJa = language == TestExportLanguage.Japanese;
+        var effectiveLanguage = language ?? spec.DefaultExportLanguage;
+        var isJa = effectiveLanguage == TestExportLanguage.Japanese;
         var sb = new StringBuilder();
 
         // タイトル

@@ -24,12 +24,12 @@
     <aside class="wb-pane wb-pane-left">
         <div class="d-flex align-items-center justify-content-between mb-2 gap-1">
             <div>
-                <div class="wb-section-title mb-0">Customer Journeys</div>
-                <div class="small v2-text-muted">しりとり検証シナリオ一覧 (@journeys.Count 件)</div>
+                <div class="wb-section-title mb-0">E2E Journeys</div>
+                <div class="small v2-text-muted">State-chain scenarios (@journeys.Count)</div>
             </div>
             <button type="button" class="v2-btn v2-btn-xs v2-btn-primary" @onclick="CreateJourney">
                 <UiIcon Name="plus" Size="12" />
-                <span>ジャーニー追加</span>
+                <span>Add Journey</span>
             </button>
         </div>
 
@@ -37,7 +37,7 @@
             @if (journeys.Count == 0)
             {
                 <div class="small v2-text-muted py-2">
-                    ジャーニーがまだありません。「ジャーニー追加」から作成してください。
+                    No journeys defined yet. Click "Add Journey" to create one.
                 </div>
             }
             else
@@ -56,7 +56,7 @@
                                 <span class="v2-mono-id me-1">@j.Id</span>@j.Title
                             </div>
                             <div class="v2-text-muted" style="font-size: 0.72rem;">
-                                @j.Steps.Count ステップ
+                                @j.Steps.Count @(j.Steps.Count == 1 ? "step" : "steps")
                             </div>
                         </div>
                         <div class="tree-badges">
@@ -66,11 +66,11 @@
                             }
                             else
                             {
-                                <span class="v2-badge v2-badge-danger">@previewSim.FailedStepCount 断絶</span>
+                                <span class="v2-badge v2-badge-danger">@previewSim.FailedStepCount broken</span>
                             }
                             <button type="button"
                                     class="v2-btn v2-btn-xs v2-btn-outline-danger p-1"
-                                    title="ジャーニーを削除"
+                                    title="Delete journey"
                                     @onclick:stopPropagation="true"
                                     @onclick="() => DeleteJourney(j.Id)">
                                 <UiIcon Name="trash" Size="11" />
@@ -86,17 +86,17 @@
             <hr class="my-2" />
 
             <div class="mb-3">
-                <div class="wb-section-title">ジャーニー基本情報</div>
+                <div class="wb-section-title">Journey Details</div>
                 <div class="mb-2">
-                    <label class="slot-label">タイトル</label>
+                    <label class="slot-label">Title</label>
                     <input type="text" class="form-control form-control-sm"
                            value="@selectedJourney.Title"
                            @oninput="e => { selectedJourney.Title = e.Value?.ToString() ?? string.Empty; Workspace.NotifyChanged(); }" />
                 </div>
                 <div>
-                    <label class="slot-label">説明</label>
+                    <label class="slot-label">Description</label>
                     <textarea class="form-control form-control-sm v2-prose" rows="2"
-                              placeholder="シナリオの目的や確認観点"
+                              placeholder="Scenario goal and verification focus"
                               value="@selectedJourney.Description"
                               @oninput="e => { selectedJourney.Description = EmptyToNull(e.Value?.ToString()); Workspace.NotifyChanged(); }"></textarea>
                 </div>
@@ -105,15 +105,15 @@
             <hr class="my-2" />
 
             <div>
-                <div class="wb-section-title">初期状態 (InitialStates)</div>
+                <div class="wb-section-title">Initial States</div>
                 <div class="small v2-text-muted mb-2">
-                    チップを切り替えると右ペインの検証結果がリアルタイム更新されます。
+                    Toggle state chips to update simulation results in real time.
                 </div>
 
                 @if (stateTerms.Count == 0)
                 {
                     <div class="small v2-text-muted">
-                        <code>LifecycleState</code> または <code>StateVariable</code> (Boolean/Enum) の語彙がありません。
+                        No <code>LifecycleState</code> or <code>StateVariable</code> (Boolean/Enum) terms defined.
                     </div>
                 }
                 else
@@ -143,7 +143,7 @@
                                     <button type="button"
                                             class="slot-chip @(!hasExplicit ? "active" : "")"
                                             @onclick="() => ClearInitialState(selectedJourney, term.Id)">
-                                        (未設定)
+                                        (unset)
                                     </button>
                                 }
 
@@ -169,12 +169,12 @@
         @if (selectedJourney is null || simulation is null)
         {
             <EmptyState Icon="compass"
-                        Title="E2E シナリオがありません"
-                        Description="ユーザー行動と Atomic 要求をつなぐカスタマージャーニーを作成すると、状態のバトン渡し（しりとり整合性）をリアルタイム検証できます。">
+                        Title="No E2E Journeys Defined"
+                        Description="Create a user journey linking actions to Atomic requirements to verify state handoffs and interlocks in real time.">
                 <Actions>
                     <button type="button" class="v2-btn v2-btn-sm v2-btn-primary" @onclick="CreateJourney">
                         <UiIcon Name="plus" Size="13" />
-                        <span>Journey を作成</span>
+                        <span>Create Journey</span>
                     </button>
                 </Actions>
             </EmptyState>
@@ -223,17 +223,21 @@
 
                 <!-- Final States Summary -->
                 <div class="pt-2 mt-2 d-flex align-items-center flex-wrap gap-2" style="border-top: 1px solid var(--border-subtle);">
-                    <span class="small fw-semibold v2-text-muted">最終状態 (FinalStates):</span>
+                    <span class="small fw-semibold v2-text-muted">Final States:</span>
                     @if (simulation.FinalStates.Count == 0)
                     {
-                        <span class="small v2-text-muted">なし</span>
+                        <span class="small v2-text-muted">None</span>
                     }
                     else
                     {
                         @foreach (var kv in simulation.FinalStates)
                         {
                             var term = FindTerm(kv.Key);
-                            var termLabel = term is not null ? $"{term.GetDisplayName()} ({term.CanonicalName})" : kv.Key;
+                            var termLabel = term is not null
+                                ? (string.Equals(term.GetDisplayName(), term.CanonicalName, StringComparison.Ordinal)
+                                    ? term.CanonicalName
+                                    : $"{term.GetDisplayName()} ({term.CanonicalName})")
+                                : kv.Key;
                             var valLabel = term is not null ? FormatValueChip(term, kv.Value) : kv.Value;
 
                             <span class="journey-baton-pill">
@@ -249,7 +253,7 @@
             @if (selectedJourney.Steps.Count == 0)
             {
                 <div class="v2-card text-center py-4 v2-text-muted">
-                    まだステップがありません。下の「ステップを追加」からユーザー行動を追加してください。
+                    No steps yet. Click "Add Step" below to add a user action.
                 </div>
             }
             else
@@ -298,19 +302,19 @@
                                     case JourneyStepStatus.StateMismatch:
                                         <span class="v2-badge v2-badge-danger">
                                             <UiIcon Name="x-circle" Size="12" />
-                                            <span>バトン断絶</span>
+                                            <span>STATE MISMATCH</span>
                                         </span>
                                         break;
                                     case JourneyStepStatus.PreconditionFailed:
                                         <span class="v2-badge v2-badge-danger">
                                             <UiIcon Name="x-circle" Size="12" />
-                                            <span>前提不一致</span>
+                                            <span>PRECONDITION FAILED</span>
                                         </span>
                                         break;
                                     case JourneyStepStatus.InvalidRequirement:
                                         <span class="v2-badge v2-badge-danger">
                                             <UiIcon Name="x-circle" Size="12" />
-                                            <span>要求不正</span>
+                                            <span>INVALID REQUIREMENT</span>
                                         </span>
                                         break;
                                 }
@@ -319,39 +323,39 @@
                             <div class="d-flex align-items-center gap-1">
                                 <button type="button" class="v2-btn v2-btn-xs v2-btn-outline"
                                         disabled="@(idx == 0)"
-                                        title="上へ移動"
+                                        title="Move up"
                                         @onclick="() => Workspace.MoveJourneyStep(selectedJourney, idx, -1)">
                                     <UiIcon Name="chevron-up" Size="13" />
                                 </button>
                                 <button type="button" class="v2-btn v2-btn-xs v2-btn-outline"
                                         disabled="@(idx == selectedJourney.Steps.Count - 1)"
-                                        title="下へ移動"
+                                        title="Move down"
                                         @onclick="() => Workspace.MoveJourneyStep(selectedJourney, idx, 1)">
                                     <UiIcon Name="chevron-down" Size="13" />
                                 </button>
                                 <button type="button" class="v2-btn v2-btn-xs v2-btn-outline-danger"
-                                        title="ステップ削除"
+                                        title="Delete step"
                                         @onclick="() => Workspace.DeleteJourneyStep(selectedJourney, idx)">
                                     <UiIcon Name="trash" Size="12" />
-                                    <span>削除</span>
+                                    <span>Delete</span>
                                 </button>
                             </div>
                         </div>
 
                         <div class="row g-2 mb-2">
                             <div class="col-md-6">
-                                <label class="slot-label">ユーザー行動 (UserAction)</label>
+                                <label class="slot-label">User Action</label>
                                 <input type="text" class="form-control form-control-sm"
-                                       placeholder="例: 新規登録ボタンを押して作成画面へ移動する"
+                                       placeholder="e.g., Driver presses the lock switch while all doors are closed"
                                        value="@step.UserAction"
                                        @oninput="e => { step.UserAction = e.Value?.ToString() ?? string.Empty; Workspace.NotifyChanged(); }" />
                             </div>
                             <div class="col-md-6">
-                                <label class="slot-label">発火する Atomic 要求 (RequirementRef)</label>
+                                <label class="slot-label">Triggered Atomic Requirement (RequirementRef)</label>
                                 <select class="form-select form-select-sm"
                                         value="@step.RequirementRef"
                                         @onchange="e => { step.RequirementRef = e.Value?.ToString() ?? string.Empty; Workspace.NotifyChanged(); }">
-                                    <option value="">-- Atomic 要求を選択 --</option>
+                                    <option value="">-- Select Atomic Requirement --</option>
                                     @foreach (var req in atomicRequirements)
                                     {
                                         <option value="@req.Id">[@req.Id] @req.Title</option>
@@ -364,17 +368,20 @@
                         {
                             <div class="v2-subcard mb-2 small">
                                 <div class="d-flex align-items-center justify-content-between gap-2">
-                                    <span class="fw-semibold v2-text-primary v2-prose">@Workspace.RenderJapanesePreview(matchedReq)</span>
+                                    <span class="fw-semibold v2-text-primary v2-prose">@Workspace.RenderRequirementPreview(matchedReq)</span>
                                     <button type="button"
                                             class="v2-btn-link flex-shrink-0"
                                             @onclick="() => NavigateToRequirement(matchedReq.Id)">
-                                        <span>Workbench で開く</span>
+                                        <span>Open in Workbench</span>
                                         <UiIcon Name="external-link" Size="12" />
                                     </button>
                                 </div>
-                                <div class="font-monospace v2-text-muted mt-1" style="font-size: 0.74rem; line-height: 1.55;">
-                                    @Workspace.RenderEnglishPreview(matchedReq)
-                                </div>
+                                @if (Workspace.Document.IsJapanese)
+                                {
+                                    <div class="font-monospace v2-text-muted mt-1" style="font-size: 0.74rem; line-height: 1.55;">
+                                        @Workspace.RenderEnglishPreview(matchedReq)
+                                    </div>
+                                }
                             </div>
                         }
 
@@ -401,7 +408,7 @@
             <div class="mt-3 mb-4">
                 <button type="button" class="v2-btn v2-btn-sm v2-btn-primary" @onclick="() => Workspace.AddJourneyStep(selectedJourney)">
                     <UiIcon Name="plus" Size="13" />
-                    <span>ステップを追加</span>
+                    <span>Add Step</span>
                 </button>
             </div>
         }
@@ -497,8 +504,13 @@
             t => string.Equals(t.Id, termId, StringComparison.Ordinal));
     }
 
-    private static string FormatValueChip(ApprovedGlossaryTerm term, string value)
+    private string FormatValueChip(ApprovedGlossaryTerm term, string value)
     {
+        if (!Workspace.Document.IsJapanese)
+        {
+            return value;
+        }
+
         var label = term.LogicalType.GetValueLabel(value);
         return string.IsNullOrWhiteSpace(label) || string.Equals(label, value, StringComparison.Ordinal)
             ? value
@@ -529,7 +541,7 @@
 
             stepResult.StateBefore.TryGetValue(behavior.TargetTermRef, out var actual);
             var actualLabel = string.IsNullOrWhiteSpace(actual) ? "(unset)" : FormatValueChip(targetTerm, actual);
-            return $"{targetTerm.CanonicalName}: 現在 {actualLabel} ≠ 期待 {fromLabel}";
+            return $"{targetTerm.CanonicalName}: actual {actualLabel} != expected {fromLabel}";
         }
 
         return stepResult.TransitionSummary;

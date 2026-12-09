@@ -5,13 +5,24 @@ namespace ReqPipeline.Core.Domain;
 
 public sealed class KnowledgeGraphDocument
 {
-    public const string CurrentSchemaVersion = "2.1";
-    public static readonly IReadOnlyList<string> SupportedSchemaVersions = ["2.0", "2.1"];
+    public const string CurrentSchemaVersion = "2.2";
+    public static readonly IReadOnlyList<string> SupportedSchemaVersions = ["2.0", "2.1", "2.2"];
+
+    public const string DefaultLanguage = "en";
+    public const string JapaneseLanguage = "ja";
 
     public string SchemaVersion { get; set; } = CurrentSchemaVersion;
     public string DocumentId { get; set; } = string.Empty;
     public string Title { get; set; } = string.Empty;
     public string? Description { get; set; }
+
+    /// <summary>
+    /// Template rendering language for EARS statements and generated test case text ("en" or "ja").
+    /// </summary>
+    public string Language { get; set; } = DefaultLanguage;
+
+    [JsonIgnore]
+    public bool IsJapanese => string.Equals(Language, JapaneseLanguage, StringComparison.OrdinalIgnoreCase);
 
     public List<RationaleNode> Rationales { get; set; } = [];
     public List<ApprovedGlossaryTerm> Glossary { get; set; } = [];
@@ -25,15 +36,22 @@ public sealed class KnowledgeGraphDocument
         !string.IsNullOrWhiteSpace(schemaVersion)
         && SupportedSchemaVersions.Contains(schemaVersion, StringComparer.Ordinal);
 
+    public static string NormalizeLanguage(string? language) =>
+        string.Equals(language?.Trim(), JapaneseLanguage, StringComparison.OrdinalIgnoreCase)
+            ? JapaneseLanguage
+            : DefaultLanguage;
+
     public static KnowledgeGraphDocument CreateEmpty(
         string title,
         string description = "",
-        bool includeDefaultCrudBehaviors = false) => new()
+        bool includeDefaultCrudBehaviors = false,
+        string language = DefaultLanguage) => new()
     {
         SchemaVersion = CurrentSchemaVersion,
         DocumentId = $"DOC-NEW-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString("N")[..6].ToUpperInvariant()}",
         Title = title ?? string.Empty,
         Description = description ?? string.Empty,
+        Language = NormalizeLanguage(language),
         Rationales = [],
         Glossary = [],
         BehaviorCatalog = includeDefaultCrudBehaviors ? CreateDefaultCrudBehaviors() : [],
@@ -50,7 +68,7 @@ public sealed class KnowledgeGraphDocument
             BehaviorDefId = "BEH-CREATE",
             CanonicalLabel = "create",
             JapaneseLabel = "作成",
-            Description = "指定したドメインオブジェクトを新規作成する。",
+            Description = "Create a new instance of the specified domain object.",
             Effect = SemanticEffect.ManageEntity,
             AllowedTargetTypes = [ConceptType.DomainObject],
             RequiresFromValue = false,
@@ -63,7 +81,7 @@ public sealed class KnowledgeGraphDocument
             BehaviorDefId = "BEH-DELETE",
             CanonicalLabel = "delete",
             JapaneseLabel = "削除",
-            Description = "指定したドメインオブジェクトを削除する。",
+            Description = "Delete the specified domain object.",
             Effect = SemanticEffect.ManageEntity,
             AllowedTargetTypes = [ConceptType.DomainObject],
             RequiresFromValue = false,
@@ -76,7 +94,7 @@ public sealed class KnowledgeGraphDocument
             BehaviorDefId = "BEH-SET",
             CanonicalLabel = "set",
             JapaneseLabel = "設定",
-            Description = "状態変数またはライフサイクル状態の値を設定する。",
+            Description = "Set the value of a state variable or lifecycle state.",
             Effect = SemanticEffect.MutateState,
             AllowedTargetTypes = [ConceptType.StateVariable, ConceptType.LifecycleState],
             RequiresFromValue = false,
@@ -89,7 +107,7 @@ public sealed class KnowledgeGraphDocument
             BehaviorDefId = "BEH-TRANSITION",
             CanonicalLabel = "transition",
             JapaneseLabel = "遷移",
-            Description = "ライフサイクル状態を遷移元から遷移先へ遷移する。",
+            Description = "Transition a lifecycle state from a source value to a target value.",
             Effect = SemanticEffect.MutateState,
             AllowedTargetTypes = [ConceptType.LifecycleState],
             RequiresFromValue = true,
@@ -102,7 +120,7 @@ public sealed class KnowledgeGraphDocument
             BehaviorDefId = "BEH-DISPLAY",
             CanonicalLabel = "display",
             JapaneseLabel = "表示",
-            Description = "指定したドメインオブジェクトを表示・出力する。",
+            Description = "Display or output the specified domain object.",
             Effect = SemanticEffect.EmitAction,
             AllowedTargetTypes = [ConceptType.DomainObject],
             RequiresFromValue = false,
@@ -115,7 +133,7 @@ public sealed class KnowledgeGraphDocument
             BehaviorDefId = "BEH-PROHIBIT",
             CanonicalLabel = "prohibit",
             JapaneseLabel = "禁止",
-            Description = "対象に対する特定の振る舞いまたは操作全般を禁止する。",
+            Description = "Prohibit a specific behavior or any operation on the target.",
             Effect = SemanticEffect.Prohibit,
             AllowedTargetTypes = [ConceptType.DomainObject, ConceptType.LifecycleState, ConceptType.StateVariable],
             RequiresFromValue = false,
@@ -138,6 +156,23 @@ public sealed class KnowledgeGraphDocument
 
     public static KnowledgeGraphDocument FromJson(string json)
     {
+        string? rawLanguage = null;
+        using (var parsed = JsonDocument.Parse(json))
+        {
+            if (parsed.RootElement.ValueKind == JsonValueKind.Object)
+            {
+                foreach (var prop in parsed.RootElement.EnumerateObject())
+                {
+                    if (string.Equals(prop.Name, "language", StringComparison.OrdinalIgnoreCase)
+                        && prop.Value.ValueKind == JsonValueKind.String)
+                    {
+                        rawLanguage = prop.Value.GetString();
+                        break;
+                    }
+                }
+            }
+        }
+
         var doc = JsonSerializer.Deserialize<KnowledgeGraphDocument>(json, CreateJsonSerializerOptions())
             ?? throw new JsonException("Failed to deserialize KnowledgeGraphDocument.");
 
@@ -145,6 +180,17 @@ public sealed class KnowledgeGraphDocument
         {
             throw new JsonException(
                 $"Unsupported schemaVersion '{doc.SchemaVersion}'. Supported versions: {string.Join(", ", SupportedSchemaVersions)}.");
+        }
+
+        if (string.IsNullOrWhiteSpace(rawLanguage))
+        {
+            doc.Language = doc.SchemaVersion is "2.0" or "2.1"
+                ? JapaneseLanguage
+                : DefaultLanguage;
+        }
+        else
+        {
+            doc.Language = NormalizeLanguage(rawLanguage);
         }
 
         doc.Rationales ??= [];

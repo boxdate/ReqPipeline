@@ -1,20 +1,21 @@
+@page "/spec"
 @page "/usdm"
 @implements IDisposable
 @inject WorkspaceStateService Workspace
 @inject NavigationManager Navigation
 @inject IJSRuntime JS
 
-<PageTitle>USDM / SysML View - ReqPipeline V2</PageTitle>
+<PageTitle>Spec &amp; SysML - ReqPipeline V2</PageTitle>
 
 @{
     var doc = Workspace.Document;
-    var isUsdmEmpty = doc.Rationales.Count == 0 && doc.Requirements.Count == 0;
-    var isModelEmpty = isUsdmEmpty && doc.Glossary.Count == 0 && doc.AchievementCriteria.Count == 0;
-    var sysmlDiagramCode = _activeMode == UsdmViewMode.SysmlDiagram
+    var isSpecEmpty = doc.Rationales.Count == 0 && doc.Requirements.Count == 0;
+    var isModelEmpty = isSpecEmpty && doc.Glossary.Count == 0 && doc.AchievementCriteria.Count == 0;
+    var sysmlDiagramCode = _activeMode == SpecViewMode.SysmlDiagram
         ? RenderSysmlDiagram()
         : string.Empty;
     var hasSysmlDiagram = !string.IsNullOrWhiteSpace(sysmlDiagramCode);
-    var sysmlV2Code = _activeMode == UsdmViewMode.SysmlV2 && !isModelEmpty
+    var sysmlV2Code = _activeMode == SpecViewMode.SysmlV2 && !isModelEmpty
         ? SysmlV2Exporter.Export(doc, _sysmlV2Scope)
         : string.Empty;
 }
@@ -22,47 +23,47 @@
 <div class="container py-3" style="max-width: 1200px;">
     <div class="d-flex align-items-center justify-content-between mb-3 flex-wrap gap-2">
         <div>
-            <h4 class="fw-bold mb-0 v2-text-primary">USDM &amp; SysML View</h4>
+            <h4 class="fw-bold mb-0 v2-text-primary">Spec &amp; SysML</h4>
             <div class="v2-text-muted small">
-                @if (_activeMode == UsdmViewMode.Document)
+                @if (_activeMode == SpecViewMode.Document)
                 {
-                    <span><code>UsdmMarkdownRenderer</code> による <code>Rationale → Composite → Atomic</code> の決定論的出力</span>
+                    <span>Deterministic <code>Rationale → Composite → Atomic</code> specification rendered by <code>UsdmMarkdownRenderer</code></span>
                 }
-                else if (_activeMode == UsdmViewMode.SysmlDiagram)
+                else if (_activeMode == SpecViewMode.SysmlDiagram)
                 {
-                    <span><code>SysmlRequirementDiagramRenderer</code> による USDM 分解（実線）× WDD AC 検証（破線）対ビュー</span>
+                    <span>SysML Requirement Diagram pairing requirement decomposition (solid) with Achievement Criteria verification links (dashed)</span>
                 }
                 else
                 {
-                    <span><code>SysmlV2Exporter</code> による SysML v2 標準テキスト（<code>.sysml</code>）決定論的投影</span>
+                    <span>Deterministic SysML v2 textual notation (<code>.sysml</code>) exported by <code>SysmlV2Exporter</code></span>
                 }
             </div>
         </div>
 
         <div class="d-flex align-items-center gap-2 flex-wrap">
             <!-- 3-mode segmented control -->
-            <div class="v2-segment" role="tablist" aria-label="USDM 表示モード">
+            <div class="v2-segment" role="tablist" aria-label="Spec View Mode">
                 <button type="button"
                         role="tab"
-                        aria-selected="@(_activeMode == UsdmViewMode.Document)"
-                        class="v2-segment-item @(_activeMode == UsdmViewMode.Document ? "active" : "")"
-                        @onclick="() => SetMode(UsdmViewMode.Document)">
+                        aria-selected="@(_activeMode == SpecViewMode.Document)"
+                        class="v2-segment-item @(_activeMode == SpecViewMode.Document ? "active" : "")"
+                        @onclick="() => SetMode(SpecViewMode.Document)">
                     <UiIcon Name="file-text" Size="13" />
-                    <span>文書</span>
+                    <span>Document</span>
                 </button>
                 <button type="button"
                         role="tab"
-                        aria-selected="@(_activeMode == UsdmViewMode.SysmlDiagram)"
-                        class="v2-segment-item @(_activeMode == UsdmViewMode.SysmlDiagram ? "active" : "")"
-                        @onclick="() => SetMode(UsdmViewMode.SysmlDiagram)">
+                        aria-selected="@(_activeMode == SpecViewMode.SysmlDiagram)"
+                        class="v2-segment-item @(_activeMode == SpecViewMode.SysmlDiagram ? "active" : "")"
+                        @onclick="() => SetMode(SpecViewMode.SysmlDiagram)">
                     <UiIcon Name="layers" Size="13" />
-                    <span>SysML 要求図</span>
+                    <span>SysML Diagram</span>
                 </button>
                 <button type="button"
                         role="tab"
-                        aria-selected="@(_activeMode == UsdmViewMode.SysmlV2)"
-                        class="v2-segment-item @(_activeMode == UsdmViewMode.SysmlV2 ? "active" : "")"
-                        @onclick="() => SetMode(UsdmViewMode.SysmlV2)">
+                        aria-selected="@(_activeMode == SpecViewMode.SysmlV2)"
+                        class="v2-segment-item @(_activeMode == SpecViewMode.SysmlV2 ? "active" : "")"
+                        @onclick="() => SetMode(SpecViewMode.SysmlV2)">
                     <UiIcon Name="file-code" Size="13" />
                     <span>SysML v2 (.sysml)</span>
                 </button>
@@ -72,61 +73,61 @@
             {
                 <span class="v2-badge v2-badge-success">
                     <UiIcon Name="check-circle" Size="12" />
-                    <span>コピーしました</span>
+                    <span>Copied</span>
                 </span>
             }
 
-            @if (_activeMode == UsdmViewMode.Document)
+            @if (_activeMode == SpecViewMode.Document)
             {
-                <button type="button" class="v2-btn v2-btn-sm v2-btn-outline" disabled="@isUsdmEmpty" @onclick="CopyMarkdown">
+                <button type="button" class="v2-btn v2-btn-sm v2-btn-outline" disabled="@isSpecEmpty" @onclick="CopyMarkdown">
                     <UiIcon Name="copy" Size="13" />
-                    <span>Markdown コピー</span>
+                    <span>Copy Markdown</span>
                 </button>
-                <button type="button" class="v2-btn v2-btn-sm v2-btn-primary" disabled="@isUsdmEmpty" @onclick="DownloadMarkdown">
+                <button type="button" class="v2-btn v2-btn-sm v2-btn-primary" disabled="@isSpecEmpty" @onclick="DownloadMarkdown">
                     <UiIcon Name="download" Size="13" />
-                    <span>.md DL</span>
+                    <span>Download .md</span>
                 </button>
             }
-            else if (_activeMode == UsdmViewMode.SysmlDiagram)
+            else if (_activeMode == SpecViewMode.SysmlDiagram)
             {
                 <button type="button" class="v2-btn v2-btn-sm v2-btn-outline" disabled="@(!hasSysmlDiagram)" @onclick="CopySysmlMermaid">
                     <UiIcon Name="copy" Size="13" />
-                    <span>Mermaid コピー</span>
+                    <span>Copy Mermaid</span>
                 </button>
                 <button type="button" class="v2-btn v2-btn-sm v2-btn-outline" disabled="@(!hasSysmlDiagram)" @onclick="DownloadSysmlMermaid">
                     <UiIcon Name="download" Size="13" />
-                    <span>.mmd DL</span>
+                    <span>Download .mmd</span>
                 </button>
                 <button type="button" class="v2-btn v2-btn-sm v2-btn-primary" disabled="@(!hasSysmlDiagram)" @onclick="DownloadSysmlSvg">
                     <UiIcon Name="download" Size="13" />
-                    <span>SVG DL</span>
+                    <span>Download SVG</span>
                 </button>
             }
             else
             {
                 <button type="button" class="v2-btn v2-btn-sm v2-btn-outline" disabled="@isModelEmpty" @onclick="CopySysmlV2">
                     <UiIcon Name="copy" Size="13" />
-                    <span>コピー</span>
+                    <span>Copy</span>
                 </button>
                 <button type="button" class="v2-btn v2-btn-sm v2-btn-primary" disabled="@isModelEmpty" @onclick="DownloadSysmlV2">
                     <UiIcon Name="download" Size="13" />
-                    <span>.sysml DL</span>
+                    <span>Download .sysml</span>
                 </button>
             }
         </div>
     </div>
 
-    @if (_activeMode == UsdmViewMode.Document)
+    @if (_activeMode == SpecViewMode.Document)
     {
-        @if (isUsdmEmpty)
+        @if (isSpecEmpty)
         {
             <EmptyState Icon="file-text"
-                        Title="要求が未登録です"
-                        Description="Workbench で Rationale（根拠）と要求（Composite / Atomic）を登録すると、USDM 形式の階層プレビューと Markdown が自動生成されます。">
+                        Title="No Requirements Defined"
+                        Description="Create Rationales and Requirements (Composite / Atomic) in Workbench to generate a hierarchical specification and Markdown output.">
                 <Actions>
                     <button type="button" class="v2-btn v2-btn-sm v2-btn-primary" @onclick='() => Navigation.NavigateTo("/")'>
                         <UiIcon Name="arrow-right" Size="13" />
-                        <span>Workbench で要求を作成</span>
+                        <span>Open Workbench</span>
                     </button>
                 </Actions>
             </EmptyState>
@@ -170,7 +171,7 @@
                                                     <span class="v2-mono-id fw-bold me-1">@child.Id</span>
                                                     <strong class="v2-text-primary">@child.Title</strong>
                                                     <span class="v2-badge v2-badge-outline mx-1">@child.EarsPattern</span>
-                                                    <span class="v2-text-secondary">@Workspace.RenderJapanesePreview(child)</span>
+                                                    <span class="v2-text-secondary">@Workspace.RenderRequirementPreview(child)</span>
                                                 </li>
                                             }
                                         </ol>
@@ -191,17 +192,17 @@
             </div>
         }
     }
-    else if (_activeMode == UsdmViewMode.SysmlDiagram)
+    else if (_activeMode == SpecViewMode.SysmlDiagram)
     {
-        @if (isUsdmEmpty && doc.AchievementCriteria.Count == 0)
+        @if (isSpecEmpty && doc.AchievementCriteria.Count == 0)
         {
             <EmptyState Icon="layers"
-                        Title="要求・根拠が未登録です"
-                        Description="Workbench で Rationale（根拠）・要求・達成基準（AC）を登録すると、SysML 要求図（USDM 分解 × AC 検証リンク）が自動生成されます。">
+                        Title="No Requirements or Rationales Defined"
+                        Description="Create Rationales, Requirements, and Achievement Criteria (AC) in Workbench to automatically generate the SysML Requirement Diagram.">
                 <Actions>
                     <button type="button" class="v2-btn v2-btn-sm v2-btn-primary" @onclick='() => Navigation.NavigateTo("/")'>
                         <UiIcon Name="arrow-right" Size="13" />
-                        <span>Workbench で要求を作成</span>
+                        <span>Open Workbench</span>
                     </button>
                 </Actions>
             </EmptyState>
@@ -212,13 +213,13 @@
             <div class="v2-sysml-toolbar">
                 <div class="d-flex align-items-center gap-3 flex-wrap">
                     <div class="d-flex align-items-center gap-2">
-                        <label for="sysml-rationale-filter" class="small fw-semibold v2-text-secondary text-nowrap mb-0">根拠フィルタ:</label>
+                        <label for="sysml-rationale-filter" class="small fw-semibold v2-text-secondary text-nowrap mb-0">Rationale Filter:</label>
                         <select id="sysml-rationale-filter"
                                 class="form-select form-select-sm"
                                 style="min-width: 210px; max-width: 300px;"
                                 value="@_rationaleFilter"
                                 @onchange="OnRationaleFilterChanged">
-                            <option value="">すべて表示 (@doc.Rationales.Count 件)</option>
+                            <option value="">All (@doc.Rationales.Count)</option>
                             @foreach (var rat in doc.Rationales)
                             {
                                 <option value="@rat.Id">@rat.Id : @rat.Title</option>
@@ -232,14 +233,14 @@
                                    class="form-check-input mt-0"
                                    checked="@_includeAtomics"
                                    @onchange="OnIncludeAtomicsChanged" />
-                            <span>子要求 (Atomic)</span>
+                            <span>Atomic Requirements</span>
                         </label>
                         <label class="form-check form-check-inline mb-0 small v2-text-primary d-inline-flex align-items-center gap-1" style="cursor: pointer;">
                             <input type="checkbox"
                                    class="form-check-input mt-0"
                                    checked="@_includeVerificationLinks"
                                    @onchange="OnIncludeVerificationChanged" />
-                            <span>AC 検証リンク («verify»)</span>
+                            <span>AC Verify Links («verify»)</span>
                         </label>
                         <label class="form-check form-check-inline mb-0 small @(_includeVerificationLinks ? "v2-text-primary" : "v2-text-muted") d-inline-flex align-items-center gap-1" style="cursor: @(_includeVerificationLinks ? "pointer" : "not-allowed");">
                             <input type="checkbox"
@@ -247,23 +248,23 @@
                                    checked="@_includeJourneys"
                                    disabled="@(!_includeVerificationLinks)"
                                    @onchange="OnIncludeJourneysChanged" />
-                            <span>E2E シナリオ (Journey)</span>
+                            <span>E2E Journeys</span>
                         </label>
                     </div>
                 </div>
 
                 <!-- Zoom controls -->
                 <div class="d-flex align-items-center gap-1">
-                    <button type="button" class="v2-btn v2-btn-xs v2-btn-outline" title="縮小" disabled="@(_zoomPercent <= 60)" @onclick="ZoomOut">
+                    <button type="button" class="v2-btn v2-btn-xs v2-btn-outline" title="Zoom out" disabled="@(_zoomPercent <= 60)" @onclick="ZoomOut">
                         <UiIcon Name="minus" Size="12" />
                     </button>
                     <span class="v2-mono-id px-1">@(_zoomPercent)%</span>
-                    <button type="button" class="v2-btn v2-btn-xs v2-btn-outline" title="拡大" disabled="@(_zoomPercent >= 160)" @onclick="ZoomIn">
+                    <button type="button" class="v2-btn v2-btn-xs v2-btn-outline" title="Zoom in" disabled="@(_zoomPercent >= 160)" @onclick="ZoomIn">
                         <UiIcon Name="plus" Size="12" />
                     </button>
                     @if (_zoomPercent != 100)
                     {
-                        <button type="button" class="v2-btn v2-btn-xs v2-btn-ghost" title="100%に戻す" @onclick="ResetZoom">
+                        <button type="button" class="v2-btn v2-btn-xs v2-btn-ghost" title="Reset to 100%" @onclick="ResetZoom">
                             <UiIcon Name="rotate-ccw" Size="12" />
                         </button>
                     }
@@ -271,25 +272,25 @@
             </div>
 
             <!-- Compact Legend Strip -->
-            <div class="v2-sysml-legend" aria-label="SysML 要求図 凡例">
+            <div class="v2-sysml-legend" aria-label="SysML Requirement Diagram Legend">
                 <span class="v2-sysml-legend-item">
                     <span class="v2-legend-line-solid"></span>
-                    <span>USDM 包含・分解</span>
+                    <span>Requirement Decomposition</span>
                 </span>
                 <span class="v2-sysml-legend-item">
                     <span class="v2-legend-line-verify"></span>
-                    <span>«verify» AC 検証リンク</span>
+                    <span>«verify» AC Verification Link</span>
                 </span>
                 @if (_includeJourneys && _includeVerificationLinks)
                 {
                     <span class="v2-sysml-legend-item">
                         <span class="v2-legend-line-test"></span>
-                        <span>«test» E2E シナリオ</span>
+                        <span>«test» E2E Journey</span>
                     </span>
                 }
                 <span class="v2-sysml-legend-item">
                     <span class="v2-legend-box-prohibit"></span>
-                    <span>«prohibit» 禁止・安全制約</span>
+                    <span>«prohibit» Prohibit / Safety</span>
                 </span>
             </div>
 
@@ -297,8 +298,8 @@
             {
                 <EmptyState Icon="layers"
                             Compact="true"
-                            Title="条件に一致する要素がありません"
-                            Description="根拠フィルタや表示レイヤーの設定を変更してください。" />
+                            Title="No Matching Elements"
+                            Description="Adjust the Rationale filter or layer visibility options." />
             }
             else
             {
@@ -306,7 +307,7 @@
                     <div class="d-flex align-items-center justify-content-between mb-2">
                         <div class="wb-section-title mb-0">SysML Requirement Diagram (Mermaid Live Preview)</div>
                         <span class="small v2-text-muted">
-                            根拠: @doc.Rationales.Count / 要求: @doc.Requirements.Count / AC: @doc.AchievementCriteria.Count
+                            Rationales: @doc.Rationales.Count / Requirements: @doc.Requirements.Count / AC: @doc.AchievementCriteria.Count
                         </span>
                     </div>
 
@@ -318,7 +319,7 @@
                     </div>
 
                     <details>
-                        <summary class="small v2-text-secondary" style="cursor: pointer;">Mermaid ソースを表示</summary>
+                        <summary class="small v2-text-secondary" style="cursor: pointer;">Show Mermaid Source</summary>
                         <pre class="v2-code-block mt-2">@sysmlDiagramCode</pre>
                     </details>
                 </div>
@@ -330,12 +331,12 @@
         @if (isModelEmpty)
         {
             <EmptyState Icon="file-code"
-                        Title="SysML v2 モデル要素が未登録です"
-                        Description="Glossary・要求（USDM）・達成基準（AC）を登録すると、SysML v2 標準テキスト（.sysml）が決定論的に生成されます。">
+                        Title="No SysML v2 Model Elements"
+                        Description="Define Glossary terms, Requirements, and Achievement Criteria (AC) to deterministically generate SysML v2 textual notation (.sysml).">
                 <Actions>
                     <button type="button" class="v2-btn v2-btn-sm v2-btn-primary" @onclick='() => Navigation.NavigateTo("/")'>
                         <UiIcon Name="arrow-right" Size="13" />
-                        <span>Workbench でモデルを作成</span>
+                        <span>Open Workbench</span>
                     </button>
                 </Actions>
             </EmptyState>
@@ -344,22 +345,22 @@
         {
             <div class="v2-sysml-toolbar">
                 <div class="d-flex align-items-center gap-2 flex-wrap">
-                    <span class="small fw-semibold v2-text-secondary">出力スコープ:</span>
-                    <div class="v2-segment" role="group" aria-label="SysML v2 出力スコープ">
+                    <span class="small fw-semibold v2-text-secondary">Export Scope:</span>
+                    <div class="v2-segment" role="group" aria-label="SysML v2 Export Scope">
                         <button type="button"
                                 class="v2-segment-item @(_sysmlV2Scope == SysmlV2ExportScope.Full ? "active" : "")"
                                 @onclick="() => _sysmlV2Scope = SysmlV2ExportScope.Full">
-                            統合モデル (Full)
+                            Full Model
                         </button>
                         <button type="button"
                                 class="v2-segment-item @(_sysmlV2Scope == SysmlV2ExportScope.RequirementsOnly ? "active" : "")"
                                 @onclick="() => _sysmlV2Scope = SysmlV2ExportScope.RequirementsOnly">
-                            要求・検証のみ
+                            Requirements &amp; Verification
                         </button>
                         <button type="button"
                                 class="v2-segment-item @(_sysmlV2Scope == SysmlV2ExportScope.StateMachinesOnly ? "active" : "")"
                                 @onclick="() => _sysmlV2Scope = SysmlV2ExportScope.StateMachinesOnly">
-                            状態遷移のみ
+                            State Machines Only
                         </button>
                     </div>
                 </div>
@@ -378,14 +379,14 @@
 </div>
 
 @code {
-    private enum UsdmViewMode
+    private enum SpecViewMode
     {
         Document,
         SysmlDiagram,
         SysmlV2
     }
 
-    private UsdmViewMode _activeMode = UsdmViewMode.Document;
+    private SpecViewMode _activeMode = SpecViewMode.Document;
     private string _rationaleFilter = string.Empty;
     private bool _includeAtomics = true;
     private bool _includeVerificationLinks = true;
@@ -402,7 +403,7 @@
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
-        if (_activeMode != UsdmViewMode.SysmlDiagram)
+        if (_activeMode != SpecViewMode.SysmlDiagram)
         {
             return;
         }
@@ -433,7 +434,7 @@
         InvokeAsync(StateHasChanged);
     }
 
-    private void SetMode(UsdmViewMode mode)
+    private void SetMode(SpecViewMode mode)
     {
         if (_activeMode == mode)
         {
@@ -520,9 +521,9 @@
     {
         var md = Workspace.RenderUsdmMarkdown();
         var docId = string.IsNullOrWhiteSpace(Workspace.Document.DocumentId)
-            ? "usdm-spec"
+            ? "spec"
             : Workspace.Document.DocumentId.ToLowerInvariant();
-        await JS.InvokeVoidAsync("reqPipelineV2.downloadTextFile", $"{docId}.usdm.md", md, "text/markdown;charset=utf-8");
+        await JS.InvokeVoidAsync("reqPipelineV2.downloadTextFile", $"{docId}.spec.md", md, "text/markdown;charset=utf-8");
     }
 
     private async Task CopySysmlMermaid()

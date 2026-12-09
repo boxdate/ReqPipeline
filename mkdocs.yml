@@ -1,0 +1,46 @@
+site_name: ReqPipeline
+site_description: Local-first, deterministic requirements engineering workbench (USDM × WDD × SysML v2)
+site_url: https://boxdate.github.io/ReqPipeline/
+repo_url: https://github.com/boxdate/ReqPipeline
+repo_name: boxdate/ReqPipeline
+docs_dir: docs/wiki
+
+theme:
+  name: material
+  palette:
+    - scheme: default
+      primary: teal
+      accent: amber
+      toggle:
+        icon: material/brightness-7
+        name: Switch to dark mode
+    - scheme: slate
+      primary: teal
+      accent: amber
+      toggle:
+        icon: material/brightness-4
+        name: Switch to light mode
+  features:
+    - navigation.instant
+    - navigation.sections
+    - navigation.top
+    - search.suggest
+    - content.code.copy
+
+markdown_extensions:
+  - admonition
+  - tables
+  - toc:
+      permalink: true
+  - pymdownx.details
+  - pymdownx.superfences:
+      custom_fences:
+        - name: mermaid
+          class: mermaid
+          format: !!python/name:pymdownx.superfences.fence_code_format
+
+nav:
+  - Home: index.md
+  - Quick Start & Tutorial: tutorial.md
+  - Background & Philosophy: philosophy.md
+  - Modeling Guide: modeling-guide.md

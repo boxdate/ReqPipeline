@@ -35,7 +35,7 @@ public sealed class WorkspaceStateService
     {
         if (!TryLoadSample("crud", out _))
         {
-            Document = KnowledgeGraphDocument.CreateEmpty("新規要件仕様書");
+            Document = KnowledgeGraphDocument.CreateEmpty("New Requirements Specification");
             ActiveSampleKey = string.Empty;
             SelectedRequirementId = null;
             SelectedRationaleId = null;
@@ -46,12 +46,16 @@ public sealed class WorkspaceStateService
         }
     }
 
-    public void CreateNewProject(string title, string description = "", bool includeDefaultCrudBehaviors = false)
+    public void CreateNewProject(
+        string title,
+        string description = "",
+        bool includeDefaultCrudBehaviors = false,
+        string language = KnowledgeGraphDocument.DefaultLanguage)
     {
-        var trimmedTitle = string.IsNullOrWhiteSpace(title) ? "新規プロジェクト" : title.Trim();
+        var trimmedTitle = string.IsNullOrWhiteSpace(title) ? "Untitled Project" : title.Trim();
         var trimmedDescription = description?.Trim() ?? string.Empty;
 
-        Document = KnowledgeGraphDocument.CreateEmpty(trimmedTitle, trimmedDescription, includeDefaultCrudBehaviors);
+        Document = KnowledgeGraphDocument.CreateEmpty(trimmedTitle, trimmedDescription, includeDefaultCrudBehaviors, language);
         ActiveSampleKey = string.Empty;
         SelectedRequirementId = null;
         SelectedRationaleId = null;
@@ -60,6 +64,18 @@ public sealed class WorkspaceStateService
         LastErrorMessage = null;
         IsDirty = false;
         RefreshLintAndNotify();
+    }
+
+    public void SetDocumentLanguage(string language)
+    {
+        var normalized = KnowledgeGraphDocument.NormalizeLanguage(language);
+        if (string.Equals(Document.Language, normalized, StringComparison.Ordinal))
+        {
+            return;
+        }
+
+        Document.Language = normalized;
+        NotifyChanged();
     }
 
     public void MarkExported()
@@ -94,7 +110,7 @@ public sealed class WorkspaceStateService
         }
         catch (Exception ex)
         {
-            error = $"ローカル下書きの復元に失敗しました: {ex.Message}";
+            error = $"Failed to restore local draft: {ex.Message}";
             LastErrorMessage = error;
             OnChange?.Invoke();
             return false;
@@ -133,7 +149,7 @@ public sealed class WorkspaceStateService
 
         if (fileName is null)
         {
-            error = $"未知のサンプルキー '{sampleKey}' です。";
+            error = $"Unknown sample key '{sampleKey}'.";
             LastErrorMessage = error;
             OnChange?.Invoke();
             return false;
@@ -144,7 +160,7 @@ public sealed class WorkspaceStateService
 
         if (path is null || !File.Exists(path))
         {
-            error = $"サンプルファイル 'samples/{fileName}' が見つかりませんでした。";
+            error = $"Sample file 'samples/{fileName}' was not found.";
             LastErrorMessage = error;
             OnChange?.Invoke();
             return false;
@@ -170,7 +186,7 @@ public sealed class WorkspaceStateService
         }
         catch (Exception ex)
         {
-            error = $"サンプルJSONの読み込みに失敗しました: {ex.Message}";
+            error = $"Failed to load sample JSON: {ex.Message}";
             LastErrorMessage = error;
             OnChange?.Invoke();
             return false;
@@ -242,7 +258,7 @@ public sealed class WorkspaceStateService
         {
             Id = $"AC-{nextIndex:000}",
             RationaleId = parentRationaleId,
-            Title = $"新規達成基準 {nextIndex}",
+            Title = $"New Achievement Criterion {nextIndex}",
             Description = string.Empty,
             LinkedCompositeIds = [],
             LinkedJourneyIds = [],
@@ -292,7 +308,7 @@ public sealed class WorkspaceStateService
         var rationale = new RationaleNode
         {
             Id = $"RAT-{nextIndex:000}",
-            Title = $"新規理由 {nextIndex}",
+            Title = $"New Rationale {nextIndex}",
             Description = string.Empty
         };
 
@@ -341,7 +357,7 @@ public sealed class WorkspaceStateService
         }
         catch (Exception ex)
         {
-            error = $"JSONの読み込みに失敗しました: {ex.Message}";
+            error = $"Failed to load JSON: {ex.Message}";
             LastErrorMessage = error;
             OnChange?.Invoke();
             return false;
@@ -369,12 +385,22 @@ public sealed class WorkspaceStateService
         catch (Exception ex)
         {
             result = null;
-            error = $"Glossary JSON の読み込みに失敗しました: {ex.Message}";
+            error = $"Failed to load Glossary JSON: {ex.Message}";
             return false;
         }
     }
 
     public string RenderUsdmMarkdown() => UsdmMarkdownRenderer.Render(Document);
+
+    public string RenderRequirementPreview(CanonicalRequirementNode node)
+    {
+        if (node.NodeKind != RequirementNodeKind.Atomic)
+        {
+            return string.Empty;
+        }
+
+        return RequirementRenderer.Render(Document, node);
+    }
 
     public string RenderJapanesePreview(CanonicalRequirementNode node)
     {
@@ -508,7 +534,7 @@ public sealed class WorkspaceStateService
         var composite = new CanonicalRequirementNode
         {
             Id = $"REQ-{nextIndex:000}",
-            Title = $"新規親要求 {nextIndex}",
+            Title = $"New Composite Requirement {nextIndex}",
             NodeKind = RequirementNodeKind.Composite,
             RationaleRefs = rationaleRefs,
             SubjectSystemRef = defaultSystem,
@@ -541,7 +567,7 @@ public sealed class WorkspaceStateService
         var child = new CanonicalRequirementNode
         {
             Id = newId,
-            Title = $"{parent.Title} - ステップ {suffix}",
+            Title = $"{parent.Title} - Step {suffix}",
             Namespace = parent.Namespace,
             NodeKind = RequirementNodeKind.Atomic,
             ParentRequirementId = parent.Id,
@@ -658,7 +684,7 @@ public sealed class WorkspaceStateService
                  && e.Status == EscapeRecordStatus.PENDING))
         {
             esc.Status = EscapeRecordStatus.RESOLVED;
-            esc.ResolutionNote = "構造化スロットへ再変換済み";
+            esc.ResolutionNote = "Converted to structured requirement slots";
         }
 
         node.Behavior = CreateDefaultBehaviorNode();
@@ -716,7 +742,7 @@ public sealed class WorkspaceStateService
         var journey = new UserJourney
         {
             Id = $"JRN-{nextIndex:000}",
-            Title = $"新規ジャーニー {nextIndex}",
+            Title = $"New Journey {nextIndex}",
             Description = string.Empty,
             InitialStates = initialStates,
             Steps = []
