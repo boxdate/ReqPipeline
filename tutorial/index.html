@@ -1,0 +1,1159 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="Local-first, deterministic requirements engineering workbench (USDM × WDD × SysML v2)">
+      
+      
+      
+        <link rel="canonical" href="https://boxdate.github.io/ReqPipeline/tutorial/">
+      
+      
+        <link rel="prev" href="..">
+      
+      
+        <link rel="next" href="../philosophy/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
+    
+    
+      
+        <title>Quick Start & Tutorial - ReqPipeline</title>
+      
+    
+    
+      <link rel="stylesheet" href="../assets/stylesheets/main.57a0d79d.min.css">
+      
+        
+        <link rel="stylesheet" href="../assets/stylesheets/palette.fb2fffe2.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="teal" data-md-color-accent="amber">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#quick-start-tutorial" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href=".." title="ReqPipeline" class="md-header__button md-logo" aria-label="ReqPipeline" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            ReqPipeline
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Quick Start & Tutorial
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="default" data-md-color-primary="teal" data-md-color-accent="amber"  aria-label="Switch to dark mode"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Switch to dark mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a4 4 0 0 0-4 4 4 4 0 0 0 4 4 4 4 0 0 0 4-4 4 4 0 0 0-4-4m0 10a6 6 0 0 1-6-6 6 6 0 0 1 6-6 6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="slate" data-md-color-primary="teal" data-md-color-accent="amber"  aria-label="Switch to light mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Switch to light mode" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 18c-.89 0-1.74-.2-2.5-.55C11.56 16.5 13 14.42 13 12s-1.44-4.5-3.5-5.45C10.26 6.2 11.11 6 12 6a6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/boxdate/ReqPipeline" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    boxdate/ReqPipeline
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href=".." title="ReqPipeline" class="md-nav__button md-logo" aria-label="ReqPipeline" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    ReqPipeline
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/boxdate/ReqPipeline" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    boxdate/ReqPipeline
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href=".." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Home
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Quick Start & Tutorial
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Quick Start & Tutorial
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#installation-30-seconds" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Installation (30 Seconds)
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Installation (30 Seconds)">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#prerequisites" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Prerequisites
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#clone-run" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Clone &amp; Run
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#part-1-3-minute-guided-tour-doorlock-sample" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Part 1: 3-Minute Guided Tour (DoorLock Sample)
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Part 1: 3-Minute Guided Tour (DoorLock Sample)">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#1-trace-3-way-impact-lateral-coupling-graph-tab" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1. Trace 3-Way Impact &amp; Lateral Coupling (Graph Tab)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2-trigger-a-real-time-safety-conflict-workbench-tab" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2. Trigger a Real-Time Safety Conflict (Workbench Tab)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#3-switch-between-spec-sysml-diagram-sysml-v2-and-fsm-spec-fsm-tabs" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3. Switch Between Spec, SysML Diagram, SysML v2, and FSM (Spec &amp; FSM Tabs)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#4-simulate-safety-interlocks-live-journey-tab" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4. Simulate Safety Interlocks Live (Journey Tab)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#5-inspect-2d-state-matrices-export-tests-tests-tab" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5. Inspect 2D State Matrices &amp; Export Tests (Tests Tab)
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#part-15-v23-xddp-spec-diff-spec-driven-ai-implementation-walkthrough" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Part 1.5 (v2.3): XDDP Spec Diff &amp; Spec-Driven AI Implementation Walkthrough
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Part 1.5 (v2.3): XDDP Spec Diff &amp; Spec-Driven AI Implementation Walkthrough">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#a-visual-quality-gate-create-mode-spec-packet-graph" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        A. Visual Quality Gate &amp; Create Mode Spec Packet (/graph)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#b-xddp-structural-diff-delta-mode-spec-packet-diff" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        B. XDDP Structural Diff &amp; Delta Mode Spec Packet (/diff)
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#part-2-5-minute-build-from-scratch-new-project" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Part 2: 5-Minute Build from Scratch (+ New Project...)
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Part 2: 5-Minute Build from Scratch (+ New Project...)">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#step-1-create-an-empty-project" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Step 1: Create an Empty Project
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#step-2-register-3-core-terms-glossary-tab" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Step 2: Register 3 Core Terms (Glossary Tab)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#step-3-confirm-your-verbs-behaviors-tab" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Step 3: Confirm Your Verbs (Behaviors Tab)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#step-4-author-your-first-requirement-ac-workbench-tab" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Step 4: Author Your First Requirement &amp; AC (Workbench Tab)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#step-5-save-your-specification-export-json" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Step 5: Save Your Specification (Export JSON)
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#next-steps" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Next Steps
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../philosophy/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Background & Philosophy
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../modeling-guide/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Modeling Guide
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#installation-30-seconds" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Installation (30 Seconds)
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Installation (30 Seconds)">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#prerequisites" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Prerequisites
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#clone-run" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Clone &amp; Run
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#part-1-3-minute-guided-tour-doorlock-sample" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Part 1: 3-Minute Guided Tour (DoorLock Sample)
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Part 1: 3-Minute Guided Tour (DoorLock Sample)">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#1-trace-3-way-impact-lateral-coupling-graph-tab" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1. Trace 3-Way Impact &amp; Lateral Coupling (Graph Tab)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2-trigger-a-real-time-safety-conflict-workbench-tab" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2. Trigger a Real-Time Safety Conflict (Workbench Tab)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#3-switch-between-spec-sysml-diagram-sysml-v2-and-fsm-spec-fsm-tabs" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3. Switch Between Spec, SysML Diagram, SysML v2, and FSM (Spec &amp; FSM Tabs)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#4-simulate-safety-interlocks-live-journey-tab" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4. Simulate Safety Interlocks Live (Journey Tab)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#5-inspect-2d-state-matrices-export-tests-tests-tab" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5. Inspect 2D State Matrices &amp; Export Tests (Tests Tab)
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#part-15-v23-xddp-spec-diff-spec-driven-ai-implementation-walkthrough" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Part 1.5 (v2.3): XDDP Spec Diff &amp; Spec-Driven AI Implementation Walkthrough
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Part 1.5 (v2.3): XDDP Spec Diff &amp; Spec-Driven AI Implementation Walkthrough">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#a-visual-quality-gate-create-mode-spec-packet-graph" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        A. Visual Quality Gate &amp; Create Mode Spec Packet (/graph)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#b-xddp-structural-diff-delta-mode-spec-packet-diff" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        B. XDDP Structural Diff &amp; Delta Mode Spec Packet (/diff)
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#part-2-5-minute-build-from-scratch-new-project" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Part 2: 5-Minute Build from Scratch (+ New Project...)
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Part 2: 5-Minute Build from Scratch (+ New Project...)">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#step-1-create-an-empty-project" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Step 1: Create an Empty Project
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#step-2-register-3-core-terms-glossary-tab" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Step 2: Register 3 Core Terms (Glossary Tab)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#step-3-confirm-your-verbs-behaviors-tab" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Step 3: Confirm Your Verbs (Behaviors Tab)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#step-4-author-your-first-requirement-ac-workbench-tab" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Step 4: Author Your First Requirement &amp; AC (Workbench Tab)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#step-5-save-your-specification-export-json" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Step 5: Save Your Specification (Export JSON)
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#next-steps" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Next Steps
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+  
+  
+
+
+<h1 id="quick-start-tutorial">Quick Start &amp; Tutorial<a class="headerlink" href="#quick-start-tutorial" title="Permanent link">&para;</a></h1>
+<p>Get ReqPipeline running locally in 30 seconds, experience 5 "Aha!" moments with the built-in <strong>DoorLock</strong> safety sample in 3 minutes, and build your first specification from scratch in 5 minutes.</p>
+<hr />
+<h2 id="installation-30-seconds">Installation (30 Seconds)<a class="headerlink" href="#installation-30-seconds" title="Permanent link">&para;</a></h2>
+<h3 id="prerequisites">Prerequisites<a class="headerlink" href="#prerequisites" title="Permanent link">&para;</a></h3>
+<ul>
+<li><a href="https://dotnet.microsoft.com/download/dotnet/10.0">.NET 10.0 SDK</a> (required by <code>ReqPipeline.Web</code> targeting <code>net10.0</code>)</li>
+<li>A modern desktop browser (Chrome, Edge, Firefox, or Safari)</li>
+</ul>
+<h3 id="clone-run">Clone &amp; Run<a class="headerlink" href="#clone-run" title="Permanent link">&para;</a></h3>
+<div class="highlight"><pre><span></span><code>git<span class="w"> </span>clone<span class="w"> </span>https://github.com/boxdate/ReqPipeline.git
+<span class="nb">cd</span><span class="w"> </span>ReqPipeline
+dotnet<span class="w"> </span>run<span class="w"> </span>--project<span class="w"> </span>src/ReqPipeline.Web
+</code></pre></div>
+<p>Once the console prints <code>Now listening on: http://localhost:5087</code>, open <strong><a href="http://localhost:5087">http://localhost:5087</a></strong> in your browser.</p>
+<blockquote>
+<p><strong>No external database or API key required.</strong> ReqPipeline starts immediately with the <strong>DoorLock (Embedded Safety)</strong> sample loaded in memory (<code>SchemaVersion = "2.2"</code>).</p>
+</blockquote>
+<hr />
+<h2 id="part-1-3-minute-guided-tour-doorlock-sample">Part 1: 3-Minute Guided Tour (<code>DoorLock</code> Sample)<a class="headerlink" href="#part-1-3-minute-guided-tour-doorlock-sample" title="Permanent link">&para;</a></h2>
+<p>The pre-loaded <strong>Automotive Door Lock Control System</strong> (<code>DOC-DOORLOCK-001</code>) models an embedded door lock ECU with normal lock/unlock control, door-ajar and driving-speed safety interlocks, an answer-back buzzer, and DTC fault logging.</p>
+<p>Walk through these 5 moments to see how ReqPipeline keeps requirements, diagrams, state machines, and tests deterministically in sync.</p>
+<h3 id="1-trace-3-way-impact-lateral-coupling-graph-tab">1. Trace 3-Way Impact &amp; Lateral Coupling (<code>Graph</code> Tab)<a class="headerlink" href="#1-trace-3-way-impact-lateral-coupling-graph-tab" title="Permanent link">&para;</a></h3>
+<ol>
+<li>Click the <strong><code>Graph</code></strong> tab in the top navigation bar.</li>
+<li>In the right-hand <strong><code>AC Quick Pivot</code></strong> panel, click <strong><code>AC-001</code></strong> (<em>Reliable Locking/Unlocking with Answer-Back Feedback</em>).</li>
+</ol>
+<p>ReqPipeline highlights three traceability directions at once:</p>
+<ul>
+<li><strong>Upstream (Blue):</strong> <code>RAT-001</code> and <code>REQ-001</code> (with its atomic requirements <code>REQ-001-1</code>, <code>REQ-001-2</code>, <code>REQ-001-3</code>).</li>
+<li><strong>Downstream (Teal):</strong> Verification journey <code>JRN-001</code> and its derived test cases.</li>
+<li><strong>Lateral Impact (Amber Dashed Line → <code>AC-002</code>):</strong> Even though <code>AC-001</code> and <code>AC-002</code> belong to different Rationales, they share Glossary state variables and events (<code>DoorLockState</code>, <code>DoorAjarState</code>, <code>DrivingState</code>, <code>LockSwitchPressed</code>, <code>UnlockSwitchPressed</code>). The right-hand <strong><code>Lateral Impact via Shared Terms</code></strong> card lists every shared term so you immediately know that modifying <code>AC-001</code> requires re-verifying the safety interlock in <code>AC-002</code>.</li>
+</ul>
+<pre class="mermaid"><code>flowchart LR
+    RAT1["RAT-001&lt;br/&gt;Entry/Exit Convenience"] --&gt; REQ1["REQ-001&lt;br/&gt;Normal Lock / Unlock"]
+    REQ1 --&gt; AC1["AC-001&lt;br/&gt;Reliable Locking"]
+    AC1 --&gt; JRN1["JRN-001&lt;br/&gt;Normal Lock Flow"]
+    AC1 -. "Lateral Impact&lt;br/&gt;(Shared Glossary Terms:&lt;br/&gt;DoorLockState, DoorAjarState, ...)" .-&gt; AC2["AC-002&lt;br/&gt;Safety Interlock"]</code></pre>
+<p><img alt="Graph tab showing AC-001 3-way impact highlighting and Lateral Impact to AC-002" src="../assets/images/graph-lateral-impact.png" /></p>
+<h3 id="2-trigger-a-real-time-safety-conflict-workbench-tab">2. Trigger a Real-Time Safety Conflict (<code>Workbench</code> Tab)<a class="headerlink" href="#2-trigger-a-real-time-safety-conflict-workbench-tab" title="Permanent link">&para;</a></h3>
+<ol>
+<li>Click the <strong><code>Workbench</code></strong> tab and select <strong><code>REQ-001-1</code> (<code>Lock Doors When Closed</code>)</strong> in the left <strong>Knowledge Graph Tree</strong>.</li>
+<li>Under <strong><code>2. Preconditions</code></strong>, click the red <strong>trash icon</strong> next to <code>Door Ajar State [DoorAjarState]</code> (<code>EQ Closed</code>) to remove the guard.</li>
+<li>Look immediately at the top header (<strong><code>Errors: 2</code></strong> turns red) and the right-hand <strong><code>GRAPHLINTER DIAGNOSTICS</code></strong> panel:</li>
+<li><strong><code>[LINT-008] Error</code></strong>: <em>Conflicts with requirement 'REQ-002-1' under overlapping conditions and trigger (allow vs prohibit contradiction).</em></li>
+</ol>
+<p>Without the <code>DoorAjarState == Closed</code> guard, <code>REQ-001-1</code> (allow locking) directly contradicts <code>REQ-002-1</code> (prohibit locking when <code>DoorAjarState == Ajar</code>).</p>
+<pre class="mermaid"><code>flowchart TD
+    R1["REQ-001-1 (EventDriven)&lt;br/&gt;Lock DoorLockState&lt;br/&gt;(Guard removed!)"] --&gt;|"Overlapping trigger &amp; state"| C{"LINT-008 Conflict&lt;br/&gt;Allow vs. Prohibit"}
+    R2["REQ-002-1 (Prohibit)&lt;br/&gt;Interlock lock when&lt;br/&gt;DoorAjarState == Ajar"] --&gt;|"Forbids BEH-LOCK"| C</code></pre>
+<p><img alt="Workbench showing LINT-008 conflict error after removing the DoorAjarState precondition" src="../assets/images/workbench-lint008.png" /></p>
+<blockquote>
+<p><strong>Restore the guard before continuing:</strong> Under <strong><code>2. Preconditions</code></strong>, click <strong><code>+ Add Condition</code></strong>, choose <strong><code>Door Ajar State [DoorAjarState]</code></strong>, operator <strong><code>EQ</code></strong>, and select the <strong><code>Closed</code></strong> chip. <code>Errors: 0</code> returns immediately. <em>(Alternatively, re-select <strong>DoorLock (Embedded Safety)</strong> from the project switcher dropdown in the header and choose <strong>Discard &amp; Continue</strong>.)</em></p>
+</blockquote>
+<h3 id="3-switch-between-spec-sysml-diagram-sysml-v2-and-fsm-spec-fsm-tabs">3. Switch Between Spec, SysML Diagram, SysML v2, and FSM (<code>Spec</code> &amp; <code>FSM</code> Tabs)<a class="headerlink" href="#3-switch-between-spec-sysml-diagram-sysml-v2-and-fsm-spec-fsm-tabs" title="Permanent link">&para;</a></h3>
+<p>Every view is projected deterministically from the same JSON document—no manual redrawing:</p>
+<ol>
+<li>Click the <strong><code>Spec</code></strong> tab and switch across the three sub-tabs:</li>
+<li><strong><code>Document</code></strong>: Human-readable USDM + EARS specification.</li>
+<li><strong><code>SysML Diagram</code></strong>: Live Mermaid requirement diagram pairing solid decomposition arrows with dashed <code>«verify»</code> links from <code>AC-001</code>..<code>AC-003</code> and red <code>«prohibit»</code> safety blocks (<code>REQ-002-1</code>, <code>REQ-002-2</code>).</li>
+<li><strong><code>SysML v2 (.sysml)</code></strong>: Standard SysML v2 textual notation (<code>package DOC_DOORLOCK_001</code>) ready to copy or download via <strong><code>Download .sysml</code></strong>.</li>
+<li>Click the <strong><code>FSM</code></strong> tab to inspect the live Mermaid <strong><code>State Diagram</code></strong> (<code>Unlocked</code> ↔ <code>Locked</code>), <strong><code>State Health Summary</code></strong> (verifying reachability with zero dead ends), and clickable <strong><code>Transition Table</code></strong>.</li>
+</ol>
+<p><img alt="Spec tab rendering the SysML Requirement Diagram with verification links and prohibit nodes" src="../assets/images/spec-sysml-diagram.png" /></p>
+<h3 id="4-simulate-safety-interlocks-live-journey-tab">4. Simulate Safety Interlocks Live (<code>Journey</code> Tab)<a class="headerlink" href="#4-simulate-safety-interlocks-live-journey-tab" title="Permanent link">&para;</a></h3>
+<ol>
+<li>Click the <strong><code>Journey</code></strong> tab.</li>
+<li>Select <strong><code>JRN-001</code> (<code>Normal Lock and Answer-Back Chime Flow</code>)</strong> in the left list—both steps pass (<code>OK</code>) because <code>DoorAjarState</code> starts as <code>Closed</code>.</li>
+<li>Under <strong><code>Initial States</code></strong> in the left pane, click the <strong><code>Ajar</code></strong> chip for <strong><code>DoorAjarState</code></strong>.</li>
+<li>Watch Step 1 (<code>REQ-001-1</code>) flip immediately to <strong><code>BLOCKED</code></strong> as the <code>REQ-002-1</code> safety interlock intercepts the lock transition. Click <strong><code>Closed</code></strong> again to restore the passing flow.</li>
+</ol>
+<h3 id="5-inspect-2d-state-matrices-export-tests-tests-tab">5. Inspect 2D State Matrices &amp; Export Tests (<code>Tests</code> Tab)<a class="headerlink" href="#5-inspect-2d-state-matrices-export-tests-tests-tab" title="Permanent link">&para;</a></h3>
+<ol>
+<li>Click the <strong><code>Tests</code></strong> tab.</li>
+<li>In the left sidebar under <strong><code>FSM TRANSITION MATRICES</code></strong>, click <strong><code>DoorLockState State Transition Matrix</code></strong>.</li>
+<li>Click the <strong><code>Unlocked</code> × <code>LockSwitchPressed</code></strong> cell (<code>Locked (Cond.)</code> / <code>Blocked</code>).</li>
+<li>Below the matrix, <strong><code>SELECTED CELL DETAILS</code></strong> expands every derived test case with full-requirement re-evaluated <strong><code>GIVEN / WHEN / THEN</code></strong> steps—both the normal transition (<code>TC-FSM-LC001-Unlocked-EVT001-01</code>, <code>DoorAjarState = Closed</code>) and the safety interlock (<code>TC-FSM-LC001-Unlocked-EVT001-02</code>, <code>DoorAjarState = Ajar</code>, tagged <code>@safety</code>).</li>
+<li>Use the toolbar buttons (<strong><code>MD</code> / <code>.md</code></strong>, <strong><code>CSV</code></strong>, <strong><code>Gherkin</code> / <code>.feature</code></strong>) to copy or download the full suite.</li>
+</ol>
+<p><img alt="Tests tab showing the 2D DoorLockState transition matrix and expanded GIVEN/WHEN/THEN cell details" src="../assets/images/tests-matrix.png" /></p>
+<hr />
+<h2 id="part-15-v23-xddp-spec-diff-spec-driven-ai-implementation-walkthrough">Part 1.5 (v2.3): XDDP Spec Diff &amp; Spec-Driven AI Implementation Walkthrough<a class="headerlink" href="#part-15-v23-xddp-spec-diff-spec-driven-ai-implementation-walkthrough" title="Permanent link">&para;</a></h2>
+<p>In <code>v2.3</code>, ReqPipeline bridges <strong>change-impact analysis (XDDP)</strong> and <strong>Spec-Driven AI implementation</strong> through two deterministic workflows: <strong>Create Mode</strong> (from <code>/graph</code>) and <strong>Delta Mode</strong> (from <code>/diff</code>).</p>
+<pre class="mermaid"><code>flowchart LR
+    BASE["Baseline JSON&lt;br/&gt;(Git Release / Pinned Snapshot)"] --&gt; DIFF["/diff Tab&lt;br/&gt;Structural Diff &amp; XDDP Impact"]
+    CUR["Current Working Model"] --&gt; DIFF
+    DIFF --&gt; FILTER["Selective Test Filter&lt;br/&gt;dotnet test --filter AC=..."]
+    DIFF --&gt; DELTA["Delta Spec Packet (.md / .json)&lt;br/&gt;Direct ACs + Lateral Guardrails"]
+    CUR --&gt; GRAPH["/graph Tab&lt;br/&gt;Lint Overlay Quality Gate"]
+    GRAPH --&gt; CREATE["Create Spec Packet (.md / .json)&lt;br/&gt;Truth Table + DRY Prohibit Contract"]</code></pre>
+<h3 id="a-visual-quality-gate-create-mode-spec-packet-graph">A. Visual Quality Gate &amp; Create Mode Spec Packet (<code>/graph</code>)<a class="headerlink" href="#a-visual-quality-gate-create-mode-spec-packet-graph" title="Permanent link">&para;</a></h3>
+<ol>
+<li>Open the <strong><code>Graph</code></strong> tab with the <strong>DoorLock</strong> sample loaded.</li>
+<li>Confirm <strong><code>Show Lint Issues</code></strong> is toggled ON in the toolbar. When errors or warnings exist:</li>
+<li><strong>Errors</strong> (e.g., <code>LINT-008</code> guard conflict) render with a crimson ring (<code>#DC2626</code>), <code>!</code> badge, and high-contrast dashed conflict edge.</li>
+<li><strong>Warnings</strong> (e.g., isolated Glossary terms <code>LINT-013</code>, unassigned Composite requirements <code>AC-WARN-003</code>) render with an amber ring (<code>#D97706</code>) and warning dot badge.</li>
+<li>Toggle <strong><code>Focus Issues Only</code></strong> to dim healthy nodes to 20% opacity so defects stand out immediately.</li>
+<li>Click <strong><code>AC-001</code></strong> (or leave unselected for the full graph) and look at the right-hand <strong><code>Export Spec Packet</code></strong> panel:</li>
+<li>Click <strong><code>Copy Create Spec Packet (.md)</code></strong> or <strong><code>Download Create Spec Packet (.md)</code></strong> to export a deterministic implementation contract containing:<ul>
+<li><strong>Lint Status Quality Gate Header</strong> (<code>0 Errors, N Warnings</code>, plus a warning callout if blocking errors exist).</li>
+<li><strong>Canonical Vocabulary</strong> automatically split into <strong>Controlled State</strong> (<code>DoorLockState</code>, encapsulated <code>private set</code>) and <strong>Observed State</strong> (<code>DoorAjarState</code>, <code>DrivingState</code>).</li>
+<li><strong>Centralized <code>PROHIBIT</code> Safety Invariants</strong> (DRY guardrail rule).</li>
+<li><strong>Exhaustive State-Space Truth Table</strong> (expanded when <code>≤ 64</code> cells; otherwise compact FSM slice).</li>
+<li><strong><code>[OUT OF SCOPE FOR AUTOMATION]</code></strong> boundaries for any AC carrying a <code>Manual Verification Note</code>.</li>
+</ul>
+</li>
+<li>Click <strong><code>Download Impact Subgraph (.json)</code></strong> to export a pruned JSON bundle scoped strictly to the selected AC and its lateral guardrails.</li>
+</ol>
+<h3 id="b-xddp-structural-diff-delta-mode-spec-packet-diff">B. XDDP Structural Diff &amp; Delta Mode Spec Packet (<code>/diff</code>)<a class="headerlink" href="#b-xddp-structural-diff-delta-mode-spec-packet-diff" title="Permanent link">&para;</a></h3>
+<ol>
+<li>Click the <strong><code>Diff</code></strong> tab in the top navigation bar.</li>
+<li>Click <strong><code>Try DoorLock v1.0 Baseline</code></strong> (or load any previous release <code>.json</code> via <strong><code>Load Baseline JSON...</code></strong>, or click <strong><code>Pin Current as Baseline</code></strong> before editing in <code>Workbench</code>).</li>
+<li>Inspect the <strong>Change &amp; Impact Summary</strong>:</li>
+<li><strong>Added / Modified / Deleted</strong> entity counts with inline <code>Before → After</code> field tables filterable by change kind and entity type.</li>
+<li><strong>Directly Impacted ACs</strong> and <strong>Lateral Impact Guardrails</strong> (neighboring ACs sharing modified <code>StateVariable</code>s that must stay green).</li>
+<li><strong>Orphan Reference Warnings</strong> if a surviving AC or Journey still points to a deleted requirement or glossary term.</li>
+<li><strong>Selective Test Filter:</strong> Copy the generated <code>dotnet test --filter "AC=..."</code> command directly into your terminal or CI job.</li>
+<li>Click <strong><code>Copy Delta Packet (.md)</code></strong> (or <strong><code>Download (.md)</code></strong> / <strong><code>Impact Subgraph (.json)</code></strong>) and hand the packet to your AI coding agent or engineer to implement the change without naming drift, duplicated safety guards, or lateral regressions.</li>
+</ol>
+<hr />
+<h2 id="part-2-5-minute-build-from-scratch-new-project">Part 2: 5-Minute Build from Scratch (<code>+ New Project...</code>)<a class="headerlink" href="#part-2-5-minute-build-from-scratch-new-project" title="Permanent link">&para;</a></h2>
+<p>Now create a minimal project from zero to see how Glossary terms, Behavior verbs, and EARS slots fit together.</p>
+<pre class="mermaid"><code>flowchart LR
+    S1["1. + New Project...&lt;br/&gt;Template Language: English"] --&gt; S2["2. Glossary&lt;br/&gt;Add 3 Terms"]
+    S2 --&gt; S3["3. Behaviors&lt;br/&gt;Load Standard CRUD Verbs"]
+    S3 --&gt; S4["4. Workbench&lt;br/&gt;RAT → REQ → Atomic → AC"]
+    S4 --&gt; S5["5. Export JSON&lt;br/&gt;Save .json Source of Truth"]</code></pre>
+<h3 id="step-1-create-an-empty-project">Step 1: Create an Empty Project<a class="headerlink" href="#step-1-create-an-empty-project" title="Permanent link">&para;</a></h3>
+<ol>
+<li>Click the project switcher dropdown in the top-right header (e.g., <strong><code>Automotive Door ...</code></strong>) and select <strong><code>+ New Project...</code></strong>. <em>(If prompted about unsaved edits from Part 1, click <strong>Discard &amp; Continue</strong>.)</em></li>
+<li>In the <strong><code>Create New Project</code></strong> modal:</li>
+<li><strong>Project Title:</strong> <code>User Account Service</code></li>
+<li><strong>Template Language:</strong> <code>English (Default)</code> <em>(select <code>Japanese (EARS / Test Templates)</code> only when you want Japanese EARS/test text while keeping the English UI)</em></li>
+<li>Keep <strong><code>Seed standard CRUD verbs (6 presets)</code></strong> checked—or leave it unchecked if you prefer to load them manually in Step 3.</li>
+<li>Click <strong><code>+ Create Empty Project</code></strong>.</li>
+</ol>
+<p><img alt="Create New Project modal with Template Language selection and CRUD verb preset option" src="../assets/images/new-project-modal.png" /></p>
+<h3 id="step-2-register-3-core-terms-glossary-tab">Step 2: Register 3 Core Terms (<code>Glossary</code> Tab)<a class="headerlink" href="#step-2-register-3-core-terms-glossary-tab" title="Permanent link">&para;</a></h3>
+<ol>
+<li>Open the <strong><code>Glossary</code></strong> tab and click <strong><code>+ Add Term</code></strong> three times to define your domain nouns:</li>
+<li><strong><code>AccountService</code></strong> — Concept Type: <code>System</code></li>
+<li><strong><code>Admin</code></strong> — Concept Type: <code>Actor</code></li>
+<li><strong><code>UserAccount</code></strong> — Concept Type: <code>DomainObject</code></li>
+</ol>
+<blockquote>
+<p><strong>Note:</strong> In English mode (<code>Template Language: English</code>), enter each term's <strong><code>Canonical Symbol (CanonicalName)</code></strong> directly.</p>
+</blockquote>
+<h3 id="step-3-confirm-your-verbs-behaviors-tab">Step 3: Confirm Your Verbs (<code>Behaviors</code> Tab)<a class="headerlink" href="#step-3-confirm-your-verbs-behaviors-tab" title="Permanent link">&para;</a></h3>
+<ol>
+<li>Open the <strong><code>Behaviors</code></strong> tab.</li>
+<li>If you left the preset checkbox unchecked in Step 1, click <strong><code>Load Standard CRUD Verbs</code></strong> to seed the 6 standard verbs (<code>create</code>, <code>delete</code>, <code>set</code>, <code>transition</code>, <code>display</code>, <code>prohibit</code>). Otherwise, verify that <code>BEH-CREATE</code> (<code>create</code>) is ready in the table.</li>
+</ol>
+<h3 id="step-4-author-your-first-requirement-ac-workbench-tab">Step 4: Author Your First Requirement &amp; AC (<code>Workbench</code> Tab)<a class="headerlink" href="#step-4-author-your-first-requirement-ac-workbench-tab" title="Permanent link">&para;</a></h3>
+<ol>
+<li>Open the <strong><code>Workbench</code></strong> tab.</li>
+<li>Click <strong><code>+ Rationale</code></strong> → set <strong>Title</strong> to <code>User Onboarding</code> (<code>RAT-001</code>).</li>
+<li>Click <strong><code>+ Composite</code></strong> (or the <code>+</code> button on <code>RAT-001</code>) → set <strong>Title</strong> to <code>Account Provisioning</code> (<code>REQ-001</code>).</li>
+<li>Click the <strong><code>+</code></strong> button on <code>REQ-001</code> to add an Atomic requirement (<code>REQ-001-1</code>):</li>
+<li><strong>Title:</strong> <code>Create User Account</code></li>
+<li><strong>1. EARS Pattern:</strong> <code>Ubiquitous</code></li>
+<li><strong>Subject System:</strong> <code>AccountService</code></li>
+<li><strong>Behavior Verb:</strong> <code>create</code> (<code>BEH-CREATE</code>)</li>
+<li><strong>Target Term:</strong> <code>UserAccount</code></li>
+<li>Check the right-hand <strong><code>REAL-TIME PREVIEW</code></strong>: ReqPipeline immediately renders <strong><code>The AccountService shall create UserAccount.</code></strong> with <strong><code>No lint errors or warnings.</code></strong> (<code>Errors: 0</code>).</li>
+<li>Switch the top toggle in the center pane to <strong><code>Achievement Criteria (AC)</code></strong>, click <strong><code>+ AC</code></strong>, title it <code>Successful User Account Creation</code>, and check <strong><code>REQ-001</code></strong> under <strong><code>Realization: Linked Composite Requirements</code></strong> to clear the unassigned-composite warning.</li>
+</ol>
+<p><img alt="Workbench showing a freshly built User Account Service requirement and its real-time English EARS preview" src="../assets/images/scratch-workbench-result.png" /></p>
+<h3 id="step-5-save-your-specification-export-json">Step 5: Save Your Specification (<code>Export JSON</code>)<a class="headerlink" href="#step-5-save-your-specification-export-json" title="Permanent link">&para;</a></h3>
+<p>Click <strong><code>Export JSON</code></strong> in the top-right header to download your <code>KnowledgeGraphDocument</code> (<code>.json</code>) and commit it to Git. You can reload it anytime via <strong><code>Import JSON</code></strong>.</p>
+<hr />
+<h2 id="next-steps">Next Steps<a class="headerlink" href="#next-steps" title="Permanent link">&para;</a></h2>
+<p>Ready to design larger systems with many-to-many ACs, safety interlocks, and clean state machines? Continue to the <strong><a href="../modeling-guide/">Modeling Guide</a></strong>.</p>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "..", "features": ["navigation.instant", "navigation.sections", "navigation.top", "search.suggest", "content.code.copy"], "search": "../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+    
+    
+      <script src="../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+    
+  </body>
+</html>
