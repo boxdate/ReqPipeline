@@ -33,6 +33,30 @@
                     <span>E2E / Tests</span>
                 </label>
             </div>
+
+            <div class="graph-lint-toggles" role="group" aria-label="Lint Overlay Controls">
+                <label class="graph-toggle-pill graph-toggle-lint @(_showLintIssues ? "active" : "") @(_lintOverlay.TotalErrorCount > 0 ? "has-errors" : _lintOverlay.TotalWarningCount > 0 ? "has-warnings" : "")">
+                    <input type="checkbox" checked="@_showLintIssues" @onchange="OnToggleShowLintIssues" />
+                    <span>Show Lint Issues</span>
+                    @if (_lintOverlay.TotalErrorCount > 0)
+                    {
+                        <span class="graph-lint-count-badge lint-badge-error">@_lintOverlay.TotalErrorCount</span>
+                    }
+                    else if (_lintOverlay.TotalWarningCount > 0)
+                    {
+                        <span class="graph-lint-count-badge lint-badge-warning">@_lintOverlay.TotalWarningCount</span>
+                    }
+                </label>
+
+                <label class="graph-toggle-pill graph-toggle-focus @(_focusIssuesOnly ? "active" : "") @(!CanFocusIssues ? "disabled" : "")"
+                       title="@(CanFocusIssues ? "Dim healthy nodes to 20% opacity so lint issues stand out" : "Enable Show Lint Issues with at least one flagged node to focus")">
+                    <input type="checkbox"
+                           checked="@_focusIssuesOnly"
+                           disabled="@(!CanFocusIssues)"
+                           @onchange="OnToggleFocusIssuesOnly" />
+                    <span>Focus Issues Only</span>
+                </label>
+            </div>
         </div>
 
         <div class="graph-toolbar-right">
@@ -47,8 +71,15 @@
                 </span>
                 <span class="graph-legend-item">
                     <span class="graph-legend-line graph-legend-lateral"></span>
-                    <span>Lateral Impact</span>
+                    <span>Lateral</span>
                 </span>
+                @if (_showLintIssues && _lintOverlay.ConflictEdges.Count > 0)
+                {
+                    <span class="graph-legend-item">
+                        <span class="graph-legend-line graph-legend-conflict"></span>
+                        <span>Conflict</span>
+                    </span>
+                }
             </div>
 
             <div class="graph-toolbar-actions">
@@ -64,7 +95,7 @@
                         disabled="@(string.IsNullOrEmpty(_selectedNodeId))"
                         @onclick="ClearSelectionAsync">
                     <UiIcon Name="x" Size="13" />
-                    <span>Clear Selection</span>
+                    <span>Clear</span>
                 </button>
             </div>
         </div>
@@ -107,7 +138,7 @@
                 <div id="@CanvasContainerId" class="graph-canvas" aria-label="Knowledge Graph Canvas"></div>
             </div>
 
-            <!-- Right Pane: Inspector (~28-30%, 340px) -->
+            <!-- Right Pane: Inspector (~28-30%, 344px) -->
             <aside class="graph-inspector v2-card" aria-label="Node Inspector">
                 @{
                     var selectedNode = GetSelectedNode();
@@ -121,7 +152,7 @@
                         <h5 class="inspector-title">@Workspace.Document.Title</h5>
                         <p class="inspector-guide">
                             <UiIcon Name="info" Size="14" />
-                            <span>Click any node to highlight its upstream, downstream, and lateral impact paths. Click a Glossary diamond to trace affected Requirements and ACs end to end.</span>
+                            <span>Click any node to highlight its upstream, downstream, and lateral impact paths, or inspect attached Linter diagnostics.</span>
                         </p>
                     </div>
 
@@ -139,6 +170,65 @@
                             <div class="inspector-stat-value">@_lateralPairCount</div>
                         </div>
                     </div>
+
+                    <!-- Lint Health Summary -->
+                    <div class="inspector-section">
+                        <div class="inspector-section-header @(_lintOverlay.TotalErrorCount > 0 ? "inspector-header-danger" : _lintOverlay.TotalWarningCount > 0 ? "inspector-header-warn" : "inspector-header-ok")">
+                            <span class="inspector-header-label">
+                                <UiIcon Name="@(_lintOverlay.TotalErrorCount > 0 ? "x-circle" : _lintOverlay.TotalWarningCount > 0 ? "alert-triangle" : "check-circle")" Size="13" />
+                                <span>Lint Quality Gate</span>
+                            </span>
+                            <span class="v2-mono-id">@_lintOverlay.TotalErrorCount E / @_lintOverlay.TotalWarningCount W</span>
+                        </div>
+
+                        @if (_lintOverlay.NodeAnnotations.Count == 0 && _lintOverlay.UnmappedDiagnostics.Count == 0)
+                        {
+                            <p class="inspector-lint-clean">All graph elements passed static linter checks.</p>
+                        }
+                        else
+                        {
+                            <div class="inspector-lint-summary-list">
+                                @foreach (var ann in GetSortedLintAnnotations())
+                                {
+                                    var isErr = ann.HighestSeverity == LintSeverity.Error;
+                                    <button type="button"
+                                            class="inspector-lint-node-btn @(isErr ? "lint-item-error" : "lint-item-warning")"
+                                            @onclick="() => PivotToNodeAsync(ann.NodeId)">
+                                        <span class="inspector-lint-node-head">
+                                            <span class="inspector-lint-pill @(isErr ? "pill-error" : "pill-warning")">
+                                                @(isErr ? "!" : "W")
+                                            </span>
+                                            <span class="v2-mono-id">@ann.NodeId</span>
+                                            <span class="inspector-lint-node-counts">
+                                                @ann.Diagnostics.Count @(ann.Diagnostics.Count == 1 ? "issue" : "issues")
+                                            </span>
+                                        </span>
+                                        <span class="inspector-lint-node-preview">
+                                            [@ann.Diagnostics[0].RuleId] @ann.Diagnostics[0].Message
+                                        </span>
+                                    </button>
+                                }
+
+                                @foreach (var diag in _lintOverlay.UnmappedDiagnostics)
+                                {
+                                    var isErr = diag.Severity == LintSeverity.Error;
+                                    <div class="inspector-lint-unmapped @(isErr ? "lint-item-error" : "lint-item-warning")">
+                                        <div class="inspector-lint-node-head">
+                                            <span class="inspector-lint-pill @(isErr ? "pill-error" : "pill-warning")">
+                                                @(isErr ? "!" : "W")
+                                            </span>
+                                            <span class="v2-mono-id">@diag.RuleId</span>
+                                            <span class="inspector-lint-node-counts">@diag.TargetId</span>
+                                        </div>
+                                        <div class="inspector-lint-msg">@diag.Message</div>
+                                    </div>
+                                }
+                            </div>
+                        }
+                    </div>
+
+                    <!-- Create Mode Spec Packet Export Panel (Full Graph) -->
+                    @RenderSpecPacketExportPanel(targetAcId: null)
 
                     <div class="inspector-section">
                         <div class="inspector-section-header">
@@ -176,6 +266,7 @@
                 {
                     <!-- Selected Node Inspector -->
                     var summary = ComputeInspectorSummary(selectedNode);
+                    _lintOverlay.NodeAnnotations.TryGetValue(selectedNode.Id, out var nodeLint);
 
                     <div class="inspector-section">
                         <div class="inspector-node-meta">
@@ -192,6 +283,50 @@
                             <p class="inspector-desc">@selectedNode.Description</p>
                         }
                     </div>
+
+                    <!-- Attached Linter Diagnostics for Selected Node -->
+                    @if (nodeLint is not null)
+                    {
+                        var hasNodeErrors = nodeLint.ErrorCount > 0;
+                        <div class="inspector-section">
+                            <div class="inspector-section-header @(hasNodeErrors ? "inspector-header-danger" : "inspector-header-warn")">
+                                <span class="inspector-header-label">
+                                    <UiIcon Name="@(hasNodeErrors ? "x-circle" : "alert-triangle")" Size="13" />
+                                    <span>Linter Diagnostics</span>
+                                </span>
+                                <span class="v2-mono-id">@nodeLint.Diagnostics.Count</span>
+                            </div>
+
+                            <div class="inspector-lint-diag-list">
+                                @foreach (var diag in nodeLint.Diagnostics)
+                                {
+                                    var isErr = diag.Severity == LintSeverity.Error;
+                                    var (fixRoute, fixLabel) = GraphLintOverlay.ResolveQuickFixForDiagnostic(selectedNode, diag);
+                                    <div class="inspector-lint-diag-card @(isErr ? "lint-item-error" : "lint-item-warning")">
+                                        <div class="inspector-lint-diag-top">
+                                            <span class="inspector-lint-pill @(isErr ? "pill-error" : "pill-warning")">
+                                                @(isErr ? "Error" : "Warning")
+                                            </span>
+                                            <span class="v2-mono-id">@diag.RuleId</span>
+                                        </div>
+                                        <div class="inspector-lint-msg">@diag.Message</div>
+                                        <button type="button"
+                                                class="inspector-lint-fix-link"
+                                                @onclick="() => JumpToFixRoute(selectedNode, fixRoute)">
+                                            <UiIcon Name="external-link" Size="12" />
+                                            <span>@fixLabel</span>
+                                        </button>
+                                    </div>
+                                }
+                            </div>
+                        </div>
+                    }
+
+                    <!-- Create Mode Spec Packet Export Panel (Selected AC) -->
+                    @if (selectedNode.Kind == TraceGraphNodeKinds.Ac)
+                    {
+                        @RenderSpecPacketExportPanel(targetAcId: selectedNode.Id)
+                    }
 
                     <!-- 3-Count Impact Summary Cards -->
                     <div class="inspector-impact-grid" aria-label="Impact Summary">
@@ -214,7 +349,7 @@
                     {
                         <div class="inspector-section">
                             <div class="inspector-section-header inspector-header-warn">
-                                <span>
+                                <span class="inspector-header-label">
                                     <UiIcon Name="zap" Size="13" />
                                     <span>Lateral Impact via Shared Terms</span>
                                 </span>
@@ -309,6 +444,13 @@
     private const string CanvasContainerId = "reqpipeline-trace-graph-canvas";
 
     private TraceGraphViewModel _graph = new();
+    private GraphLintOverlayResult _lintOverlay = new(
+        0,
+        0,
+        new Dictionary<string, GraphLintNodeAnnotation>(StringComparer.Ordinal),
+        [],
+        [],
+        []);
     private Dictionary<string, TraceGraphNode> _nodeById = new(StringComparer.Ordinal);
     private List<TraceGraphNode> _acNodes = [];
     private List<TraceGraphNode> _compositeNodes = [];
@@ -317,6 +459,8 @@
     private bool _includeGlossary = true;
     private bool _includeLateralImpact = true;
     private bool _includeVerification = true;
+    private bool _showLintIssues = true;
+    private bool _focusIssuesOnly = false;
 
     private int _acCount;
     private int _reqCount;
@@ -327,6 +471,21 @@
     private bool _needsRender = true;
     private bool _disposed;
     private DotNetObjectReference<Graph>? _dotNetRef;
+
+    // Spec Packet Export Gate & Feedback State
+    private ExportActionKind? _pendingExportAction;
+    private string? _pendingExportTargetAcId;
+    private string? _exportStatusMessage;
+    private bool _exportStatusIsWarning;
+
+    private enum ExportActionKind
+    {
+        CopyMarkdown,
+        DownloadMarkdown,
+        DownloadSubgraphJson
+    }
+
+    private bool CanFocusIssues => _showLintIssues && _lintOverlay.NodeAnnotations.Count > 0;
 
     private sealed class JsGraphResult
     {
@@ -343,6 +502,93 @@
         public List<LateralImpactAcLink> LateralLinks { get; init; } = [];
     }
 
+    private RenderFragment RenderSpecPacketExportPanel(string? targetAcId) => __builder =>
+    {
+        var hasErrors = _lintOverlay.TotalErrorCount > 0;
+        var scopeLabel = !string.IsNullOrWhiteSpace(targetAcId)
+            ? $"Scope: {targetAcId}"
+            : (_acCount > 0 ? $"Scope: All ACs ({_acCount})" : "Scope: Full Graph");
+
+        <div class="inspector-section inspector-export-panel">
+            <div class="inspector-section-header">
+                <span class="inspector-header-label">
+                    <UiIcon Name="package" Size="13" />
+                    <span>Export Spec Packet</span>
+                </span>
+                @if (hasErrors)
+                {
+                    <span class="export-gate-badge gate-error" title="Blocking lint errors detected">
+                        @_lintOverlay.TotalErrorCount @(_lintOverlay.TotalErrorCount == 1 ? "Error" : "Errors")
+                    </span>
+                }
+                else
+                {
+                    <span class="export-gate-badge gate-ok">Create Mode</span>
+                }
+            </div>
+
+            <div class="inspector-export-scope">@scopeLabel</div>
+
+            <div class="inspector-export-actions">
+                <button type="button"
+                        class="v2-btn v2-btn-sm v2-btn-primary inspector-export-btn"
+                        @onclick="() => RequestExportAsync(ExportActionKind.CopyMarkdown, targetAcId)">
+                    <UiIcon Name="copy" Size="13" />
+                    <span>Copy Create Spec Packet (.md)</span>
+                    @if (hasErrors)
+                    {
+                        <span class="btn-error-pill">@_lintOverlay.TotalErrorCount</span>
+                    }
+                </button>
+                <button type="button"
+                        class="v2-btn v2-btn-sm v2-btn-outline inspector-export-btn"
+                        @onclick="() => RequestExportAsync(ExportActionKind.DownloadMarkdown, targetAcId)">
+                    <UiIcon Name="download" Size="13" />
+                    <span>Download Create Spec Packet (.md)</span>
+                </button>
+                <button type="button"
+                        class="v2-btn v2-btn-sm v2-btn-outline inspector-export-btn"
+                        @onclick="() => RequestExportAsync(ExportActionKind.DownloadSubgraphJson, targetAcId)">
+                    <UiIcon Name="file-code" Size="13" />
+                    <span>Download Impact Subgraph (.json)</span>
+                </button>
+            </div>
+
+            @if (_pendingExportAction is not null && string.Equals(_pendingExportTargetAcId, targetAcId, StringComparison.Ordinal))
+            {
+                <div class="export-gate-confirm" role="alert">
+                    <div class="export-gate-confirm-text">
+                        <UiIcon Name="alert-triangle" Size="14" />
+                        <span>
+                            <strong>@_lintOverlay.TotalErrorCount blocking lint @(_lintOverlay.TotalErrorCount == 1 ? "error" : "errors")</strong> detected.
+                            Export unverified Spec Packet anyway?
+                        </span>
+                    </div>
+                    <div class="export-gate-confirm-actions">
+                        <button type="button"
+                                class="v2-btn v2-btn-sm export-confirm-btn"
+                                @onclick="ConfirmPendingExportAsync">
+                            <span>Export Anyway</span>
+                        </button>
+                        <button type="button"
+                                class="v2-btn v2-btn-sm v2-btn-outline"
+                                @onclick="CancelPendingExport">
+                            <span>Cancel</span>
+                        </button>
+                    </div>
+                </div>
+            }
+
+            @if (!string.IsNullOrWhiteSpace(_exportStatusMessage))
+            {
+                <div class="export-status-note @(_exportStatusIsWarning ? "status-warn" : "status-ok")">
+                    <UiIcon Name="@(_exportStatusIsWarning ? "alert-triangle" : "check")" Size="12" />
+                    <span>@_exportStatusMessage</span>
+                </div>
+            }
+        </div>
+    };
+
     protected override void OnInitialized()
     {
         Workspace.OnChange += HandleWorkspaceChanged;
@@ -357,6 +603,8 @@
         }
 
         RebuildGraph();
+        _pendingExportAction = null;
+        _exportStatusMessage = null;
         _needsRender = true;
         _ = InvokeAsync(StateHasChanged);
     }
@@ -367,11 +615,13 @@
         {
             IncludeAtomic = _includeAtomic,
             IncludeGlossary = _includeGlossary,
+            IncludeUnreferencedGlossary = _showLintIssues,
             IncludeLateralImpact = _includeLateralImpact,
             IncludeVerification = _includeVerification
         };
 
         _graph = KnowledgeGraphViewModelBuilder.Build(Workspace.Document, options);
+        _lintOverlay = GraphLintOverlay.Build(Workspace.Document, _graph, Workspace.Diagnostics);
         _nodeById = _graph.Nodes.ToDictionary(n => n.Id, StringComparer.Ordinal);
         _acNodes = _graph.Nodes.Where(n => n.Kind == TraceGraphNodeKinds.Ac).ToList();
         _compositeNodes = _graph.Nodes.Where(n => n.Kind == TraceGraphNodeKinds.Composite).ToList();
@@ -379,6 +629,11 @@
         _acCount = Workspace.Document.AchievementCriteria.Count;
         _reqCount = Workspace.Document.Requirements.Count;
         _lateralPairCount = _graph.Edges.Count(e => e.Relation == TraceGraphEdgeRelations.LateralImpact);
+
+        if (!CanFocusIssues)
+        {
+            _focusIssuesOnly = false;
+        }
 
         if (!string.IsNullOrEmpty(_selectedNodeId) && !_nodeById.ContainsKey(_selectedNodeId))
         {
@@ -404,12 +659,14 @@
 
         try
         {
+            var lintPayload = BuildLintOverlayJsPayload();
             var result = await JS.InvokeAsync<JsGraphResult>(
                 "reqPipelineGraph.render",
                 CanvasContainerId,
                 _graph,
                 _dotNetRef,
-                _selectedNodeId);
+                _selectedNodeId,
+                lintPayload);
 
             var nextError = (result is not null && !result.Ok) ? result.Error : null;
             if (!string.Equals(_jsErrorMessage, nextError, StringComparison.Ordinal))
@@ -426,10 +683,27 @@
         }
         catch (Exception ex)
         {
-            _jsErrorMessage = $"Failed to load the graph rendering library. Please check your network connection. ({ex.Message})";
+            _jsErrorMessage = $"Failed to load the graph rendering library. ({ex.Message})";
             StateHasChanged();
         }
     }
+
+    private object BuildLintOverlayJsPayload() => new
+    {
+        showLintIssues = _showLintIssues,
+        focusIssuesOnly = _focusIssuesOnly,
+        nodeSeverities = _lintOverlay.NodeAnnotations.ToDictionary(
+            kv => kv.Key,
+            kv => kv.Value.HighestSeverity.ToString(),
+            StringComparer.Ordinal),
+        conflictEdges = _lintOverlay.ConflictEdges.Select(e => new
+        {
+            id = e.Id,
+            source = e.Source,
+            target = e.Target,
+            label = e.Label
+        }).ToList()
+    };
 
     [JSInvokable]
     public Task OnNodeSelected(string? nodeId)
@@ -442,6 +716,8 @@
         _selectedNodeId = !string.IsNullOrEmpty(nodeId) && _nodeById.ContainsKey(nodeId)
             ? nodeId
             : null;
+        _pendingExportAction = null;
+        _exportStatusMessage = null;
 
         StateHasChanged();
         return Task.CompletedTask;
@@ -471,6 +747,23 @@
         ApplyFilterChange();
     }
 
+    private void OnToggleShowLintIssues(ChangeEventArgs e)
+    {
+        _showLintIssues = ParseCheckbox(e.Value);
+        if (!_showLintIssues)
+        {
+            _focusIssuesOnly = false;
+        }
+        // Rebuild graph so unreferenced/isolated Glossary nodes appear/disappear cleanly with Show Lint Issues
+        ApplyFilterChange();
+    }
+
+    private async Task OnToggleFocusIssuesOnly(ChangeEventArgs e)
+    {
+        _focusIssuesOnly = ParseCheckbox(e.Value) && CanFocusIssues;
+        await SafeInvokeVoidAsync("reqPipelineGraph.setLintOptions", CanvasContainerId, _showLintIssues, _focusIssuesOnly);
+    }
+
     private static bool ParseCheckbox(object? value) =>
         value is bool b ? b : string.Equals(value?.ToString(), "true", StringComparison.OrdinalIgnoreCase);
 
@@ -480,6 +773,122 @@
         _needsRender = true;
     }
 
+    private async Task RequestExportAsync(ExportActionKind action, string? targetAcId)
+    {
+        _exportStatusMessage = null;
+        if (_lintOverlay.TotalErrorCount > 0)
+        {
+            _pendingExportAction = action;
+            _pendingExportTargetAcId = targetAcId;
+            return;
+        }
+
+        await ExecuteExportAsync(action, targetAcId);
+    }
+
+    private async Task ConfirmPendingExportAsync()
+    {
+        if (_pendingExportAction is null)
+        {
+            return;
+        }
+
+        var action = _pendingExportAction.Value;
+        var targetAcId = _pendingExportTargetAcId;
+        _pendingExportAction = null;
+        _pendingExportTargetAcId = null;
+
+        await ExecuteExportAsync(action, targetAcId);
+    }
+
+    private void CancelPendingExport()
+    {
+        _pendingExportAction = null;
+        _pendingExportTargetAcId = null;
+    }
+
+    private async Task ExecuteExportAsync(ExportActionKind action, string? targetAcId)
+    {
+        var options = new SpecPacketOptions
+        {
+            Mode = SpecPacketMode.Create,
+            TargetAcIds = string.IsNullOrWhiteSpace(targetAcId) ? null : [targetAcId]
+        };
+
+        var artifact = SpecPacketExporter.ExportCreate(Workspace.Document, options);
+        var filePrefix = BuildExportFilePrefix(targetAcId);
+
+        try
+        {
+            switch (action)
+            {
+                case ExportActionKind.CopyMarkdown:
+                    await JS.InvokeAsync<bool>("reqPipelineV2.copyToClipboard", artifact.Markdown);
+                    _exportStatusMessage = artifact.LintErrorCount > 0
+                        ? $"Copied Create Spec Packet (.md) with {artifact.LintErrorCount} lint error(s)."
+                        : "Copied Create Spec Packet (.md) to clipboard.";
+                    _exportStatusIsWarning = artifact.LintErrorCount > 0;
+                    break;
+
+                case ExportActionKind.DownloadMarkdown:
+                {
+                    var fileName = $"{filePrefix}-spec-packet.md";
+                    await JS.InvokeVoidAsync("reqPipelineV2.downloadTextFile", fileName, artifact.Markdown, "text/markdown;charset=utf-8");
+                    _exportStatusMessage = $"Downloaded {fileName}.";
+                    _exportStatusIsWarning = artifact.LintErrorCount > 0;
+                    break;
+                }
+
+                case ExportActionKind.DownloadSubgraphJson:
+                {
+                    var fileName = $"{filePrefix}-subgraph.json";
+                    await JS.InvokeVoidAsync("reqPipelineV2.downloadTextFile", fileName, artifact.SubgraphJson, "application/json;charset=utf-8");
+                    _exportStatusMessage = $"Downloaded {fileName}.";
+                    _exportStatusIsWarning = artifact.LintErrorCount > 0;
+                    break;
+                }
+            }
+        }
+        catch (JSDisconnectedException)
+        {
+        }
+        catch (TaskCanceledException)
+        {
+        }
+        catch (Exception ex)
+        {
+            _exportStatusMessage = $"Export failed: {ex.Message}";
+            _exportStatusIsWarning = true;
+        }
+    }
+
+    private string BuildExportFilePrefix(string? targetAcId)
+    {
+        var raw = string.IsNullOrWhiteSpace(Workspace.Document.DocumentId)
+            ? "reqpipeline"
+            : Workspace.Document.DocumentId.Trim();
+        var slug = new string(raw
+            .ToLowerInvariant()
+            .Select(ch => char.IsLetterOrDigit(ch) || ch == '-' ? ch : '-')
+            .ToArray())
+            .Trim('-');
+        if (string.IsNullOrWhiteSpace(slug))
+        {
+            slug = "reqpipeline";
+        }
+
+        var scopeSlug = string.IsNullOrWhiteSpace(targetAcId)
+            ? "all"
+            : targetAcId.Trim().ToLowerInvariant();
+        return $"{slug}-{scopeSlug}";
+    }
+
+    private IEnumerable<GraphLintNodeAnnotation> GetSortedLintAnnotations() =>
+        _lintOverlay.NodeAnnotations.Values
+            .OrderBy(a => a.HighestSeverity) // Error before Warning
+            .ThenByDescending(a => a.ErrorCount)
+            .ThenBy(a => a.NodeId, StringComparer.Ordinal);
+
     private async Task PivotToNodeAsync(string nodeId)
     {
         if (!_nodeById.ContainsKey(nodeId))
@@ -488,6 +897,8 @@
         }
 
         _selectedNodeId = nodeId;
+        _pendingExportAction = null;
+        _exportStatusMessage = null;
         await SafeInvokeVoidAsync("reqPipelineGraph.selectNode", CanvasContainerId, nodeId);
     }
 
@@ -499,6 +910,8 @@
     private async Task ClearSelectionAsync()
     {
         _selectedNodeId = null;
+        _pendingExportAction = null;
+        _exportStatusMessage = null;
         await SafeInvokeVoidAsync("reqPipelineGraph.resetSelection", CanvasContainerId);
     }
 
@@ -529,7 +942,6 @@
 
         if (selected.Kind == TraceGraphNodeKinds.Glossary)
         {
-            // Glossary special case: UsesTerm (in) -> Atomic/Composite -> Derive (up) -> Composite -> Verify -> AC -> Test -> Journey/TestSummary
             var reqQueue = new Queue<string>();
             if (incomingByTarget.TryGetValue(selected.Id, out var usesEdges))
             {
@@ -587,7 +999,6 @@
         }
         else
         {
-            // Upstream BFS
             var upQueue = new Queue<string>();
             var upstreamComposites = new List<string>();
             upQueue.Enqueue(selected.Id);
@@ -644,7 +1055,6 @@
                 }
             }
 
-            // Downstream BFS
             var downQueue = new Queue<string>();
             downQueue.Enqueue(selected.Id);
             if (selected.Kind == TraceGraphNodeKinds.Ac)
@@ -698,7 +1108,6 @@
             }
         }
 
-        // Collect LateralImpact links with SharedTermInfo from AcTraceabilityAnalyzer
         var lateralByTarget = new Dictionary<string, LateralImpactAcLink>(StringComparer.Ordinal);
         foreach (var acId in relevantAcIds.OrderBy(id => id, StringComparer.Ordinal))
         {
@@ -739,6 +1148,26 @@
 
     private void JumpToNodeEditor(TraceGraphNode node)
     {
+        SelectNodeInWorkspace(node);
+        Nav.NavigateTo(node.TargetRoute);
+    }
+
+    private void JumpToFixRoute(TraceGraphNode node, string route)
+    {
+        if (string.Equals(route, "/", StringComparison.Ordinal))
+        {
+            SelectNodeInWorkspace(node);
+        }
+        else if (string.Equals(route, "/journey", StringComparison.Ordinal) && node.Kind == TraceGraphNodeKinds.Journey)
+        {
+            Workspace.SelectJourney(node.Id);
+        }
+
+        Nav.NavigateTo(route);
+    }
+
+    private void SelectNodeInWorkspace(TraceGraphNode node)
+    {
         switch (node.Kind)
         {
             case TraceGraphNodeKinds.Ac:
@@ -758,8 +1187,6 @@
                 Workspace.SelectJourney(node.Id);
                 break;
         }
-
-        Nav.NavigateTo(node.TargetRoute);
     }
 
     private static string GetJumpButtonLabel(TraceGraphNode node) => node.TargetRoute switch
@@ -798,6 +1225,11 @@
 
     private async Task SafeInvokeVoidAsync(string identifier, params object?[] args)
     {
+        if (_disposed)
+        {
+            return;
+        }
+
         try
         {
             await JS.InvokeVoidAsync(identifier, args);
@@ -812,15 +1244,9 @@
 
     public async ValueTask DisposeAsync()
     {
-        if (_disposed)
-        {
-            return;
-        }
-
         _disposed = true;
         Workspace.OnChange -= HandleWorkspaceChanged;
         await SafeInvokeVoidAsync("reqPipelineGraph.dispose", CanvasContainerId);
         _dotNetRef?.Dispose();
-        _dotNetRef = null;
     }
 }

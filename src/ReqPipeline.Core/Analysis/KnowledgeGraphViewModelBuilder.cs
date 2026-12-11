@@ -250,7 +250,7 @@ public static class KnowledgeGraphViewModelBuilder
             foreach (var term in document.Glossary
                 .Where(t => !string.IsNullOrWhiteSpace(t.Id)
                             && IsGraphEligibleConceptType(t.ConceptType)
-                            && referencedTermIds.Contains(t.Id))
+                            && (opts.IncludeUnreferencedGlossary || referencedTermIds.Contains(t.Id)))
                 .OrderBy(t => t.Id, StringComparer.Ordinal))
             {
                 var displayName = term.GetDisplayName();
