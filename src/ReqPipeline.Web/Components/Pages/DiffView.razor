@@ -432,10 +432,18 @@
 
     private void HandleLoadDoorLockBaseline()
     {
+        var switchedToDoorLock = false;
+        if (!string.Equals(Workspace.Document.DocumentId, "DOC-DOORLOCK-001", StringComparison.Ordinal))
+        {
+            switchedToDoorLock = Workspace.TryLoadSample("doorlock", out _);
+        }
+
         if (Workspace.TryLoadDoorLockBaselineSample(out var error))
         {
             _statusIsError = false;
-            _statusMessage = "Loaded bundled DoorLock v1.0.0 baseline fixture.";
+            _statusMessage = switchedToDoorLock
+                ? "Loaded DoorLock sample and DoorLock v1.0.0 baseline fixture for one-click comparison."
+                : "Loaded bundled DoorLock v1.0.0 baseline fixture.";
         }
         else
         {

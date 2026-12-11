@@ -59,11 +59,18 @@ Trying to force every physical or non-discrete phenomenon into a state machine m
 
 For behaviors outside discrete logic—such as **mechanical switch bounce**, **simultaneous button presses**, **thermal limits**, or **EMC noise**—keep the formal FSM clean and record the check in the AC's **`Manual Verification Note`** with a descriptive viewpoint tag (e.g., `Physical:Bounce`). ReqPipeline preserves these notes across Linter checks, Test views, and SysML v2 comments without cluttering your state machine.
 
-### 4. Use `Graph` Reviews Before Committing Spec Changes
-Before finalizing a requirement edit:
-1. Click the modified **`Glossary`** state variable (e.g., `DoorAjarState`) in `/graph`.
-2. Inspect every highlighted downstream `Atomic` → `Composite` → `AC` → `Journey`.
-3. Treat that highlighted set as your minimum regression review scope.
+### 4. Use `Graph` & `Diff` Reviews Before Committing Spec Changes
+Before finalizing a requirement edit or handing a spec to an AI coding agent:
+1. Before starting an edit session, open **`Diff`** (`/diff`) and click **`Pin Current as Baseline`** (or load the previous release `.json` from Git).
+2. In **`Graph`** (`/graph`), enable **`Show Lint Issues`** and **`Focus Issues Only`** to confirm `0 Errors` (no `LINT-008` guard conflicts or dangling references) and inspect any isolated Glossary terms (`LINT-013`).
+3. Click the modified **`Glossary`** state variable (e.g., `DoorAjarState`) in `/graph` to trace every affected `Atomic` → `Composite` → `AC` → `Journey`.
+4. Return to **`Diff`** (`/diff`) to review Direct + Lateral impacted ACs, copy the **`dotnet test --filter`** regression command, and export a **Delta Spec Packet (`.md`)** (or **Create Spec Packet** from `/graph` for greenfield features).
+
+### 5. Design Clean Controlled vs. Observed State Boundaries for Spec Packets
+When exporting a **Spec Packet**, ReqPipeline's `StateRoleClassifier` automatically classifies every `StateVariable` / `LifecycleState` without requiring extra schema fields:
+
+* **Controlled State:** Any state mutated as a transition target (`BEH-LOCK`, `BEH-TRANSITION`, `BEH-SET`, etc.). Keep its enum values tight and mutually exclusive so `StateSpaceExpander` can generate a complete truth table (≤ 64 cells) and surface any `[UNSPECIFIED]` cells before coding.
+* **Observed State:** Any state referenced only in preconditions/guards or journey initial states (e.g., `DoorAjarState`, `DrivingState`). Modeling sensors as Observed States ensures Spec Packets explicitly preserve sensor updates even when a Controlled State transition is `Blocked`.
 
 ---
 

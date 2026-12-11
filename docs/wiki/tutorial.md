@@ -102,6 +102,49 @@ Every view is projected deterministically from the same JSON document—no manua
 
 ---
 
+## Part 1.5 (v2.3): XDDP Spec Diff & Spec-Driven AI Implementation Walkthrough
+
+In `v2.3`, ReqPipeline bridges **change-impact analysis (XDDP)** and **Spec-Driven AI implementation** through two deterministic workflows: **Create Mode** (from `/graph`) and **Delta Mode** (from `/diff`).
+
+```mermaid
+flowchart LR
+    BASE["Baseline JSON<br/>(Git Release / Pinned Snapshot)"] --> DIFF["/diff Tab<br/>Structural Diff & XDDP Impact"]
+    CUR["Current Working Model"] --> DIFF
+    DIFF --> FILTER["Selective Test Filter<br/>dotnet test --filter AC=..."]
+    DIFF --> DELTA["Delta Spec Packet (.md / .json)<br/>Direct ACs + Lateral Guardrails"]
+    CUR --> GRAPH["/graph Tab<br/>Lint Overlay Quality Gate"]
+    GRAPH --> CREATE["Create Spec Packet (.md / .json)<br/>Truth Table + DRY Prohibit Contract"]
+```
+
+### A. Visual Quality Gate & Create Mode Spec Packet (`/graph`)
+
+1. Open the **`Graph`** tab with the **DoorLock** sample loaded.
+2. Confirm **`Show Lint Issues`** is toggled ON in the toolbar. When errors or warnings exist:
+   * **Errors** (e.g., `LINT-008` guard conflict) render with a crimson ring (`#DC2626`), `!` badge, and high-contrast dashed conflict edge.
+   * **Warnings** (e.g., isolated Glossary terms `LINT-013`, unassigned Composite requirements `AC-WARN-003`) render with an amber ring (`#D97706`) and warning dot badge.
+   * Toggle **`Focus Issues Only`** to dim healthy nodes to 20% opacity so defects stand out immediately.
+3. Click **`AC-001`** (or leave unselected for the full graph) and look at the right-hand **`Export Spec Packet`** panel:
+   * Click **`Copy Create Spec Packet (.md)`** or **`Download Create Spec Packet (.md)`** to export a deterministic implementation contract containing:
+     * **Lint Status Quality Gate Header** (`0 Errors, N Warnings`, plus a warning callout if blocking errors exist).
+     * **Canonical Vocabulary** automatically split into **Controlled State** (`DoorLockState`, encapsulated `private set`) and **Observed State** (`DoorAjarState`, `DrivingState`).
+     * **Centralized `PROHIBIT` Safety Invariants** (DRY guardrail rule).
+     * **Exhaustive State-Space Truth Table** (expanded when `≤ 64` cells; otherwise compact FSM slice).
+     * **`[OUT OF SCOPE FOR AUTOMATION]`** boundaries for any AC carrying a `Manual Verification Note`.
+   * Click **`Download Impact Subgraph (.json)`** to export a pruned JSON bundle scoped strictly to the selected AC and its lateral guardrails.
+
+### B. XDDP Structural Diff & Delta Mode Spec Packet (`/diff`)
+
+1. Click the **`Diff`** tab in the top navigation bar.
+2. Click **`Try DoorLock v1.0 Baseline`** (or load any previous release `.json` via **`Load Baseline JSON...`**, or click **`Pin Current as Baseline`** before editing in `Workbench`).
+3. Inspect the **Change & Impact Summary**:
+   * **Added / Modified / Deleted** entity counts with inline `Before → After` field tables filterable by change kind and entity type.
+   * **Directly Impacted ACs** and **Lateral Impact Guardrails** (neighboring ACs sharing modified `StateVariable`s that must stay green).
+   * **Orphan Reference Warnings** if a surviving AC or Journey still points to a deleted requirement or glossary term.
+   * **Selective Test Filter:** Copy the generated `dotnet test --filter "AC=..."` command directly into your terminal or CI job.
+4. Click **`Copy Delta Packet (.md)`** (or **`Download (.md)`** / **`Impact Subgraph (.json)`**) and hand the packet to your AI coding agent or engineer to implement the change without naming drift, duplicated safety guards, or lateral regressions.
+
+---
+
 ## Part 2: 5-Minute Build from Scratch (`+ New Project...`)
 
 Now create a minimal project from zero to see how Glossary terms, Behavior verbs, and EARS slots fit together.

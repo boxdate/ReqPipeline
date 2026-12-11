@@ -11,8 +11,8 @@
     align-items: center;
     justify-content: space-between;
     flex-wrap: nowrap;
-    gap: 0.75rem;
-    padding: 0 1.1rem;
+    gap: 0.5rem;
+    padding: 0 0.85rem;
     height: 56px;
     background: var(--surface-card);
     color: var(--text-primary);
@@ -25,7 +25,7 @@
 .v2-header-left {
     display: flex;
     align-items: center;
-    gap: 0.9rem;
+    gap: 0.6rem;
     min-width: 0;
     flex: 1 1 auto;
     height: 100%;
@@ -35,7 +35,7 @@
     display: flex;
     align-items: center;
     flex-shrink: 0;
-    gap: 0.6rem;
+    gap: 0.45rem;
 }
 
 .v2-brand {
@@ -71,7 +71,7 @@
     display: flex;
     align-items: stretch;
     height: 100%;
-    gap: 0.15rem;
+    gap: 0.06rem;
     min-width: 0;
     overflow-x: auto;
     white-space: nowrap;
@@ -86,10 +86,10 @@
     display: inline-flex;
     align-items: center;
     height: 100%;
-    padding: 0 0.54rem;
+    padding: 0 0.42rem;
     color: var(--text-secondary);
     text-decoration: none;
-    font-size: 0.81rem;
+    font-size: 0.79rem;
     font-weight: 500;
     white-space: nowrap;
     border-bottom: 2px solid transparent;
@@ -109,16 +109,16 @@
 .v2-lint-summary {
     display: flex;
     align-items: center;
-    gap: 0.4rem;
+    gap: 0.3rem;
 }
 
 .v2-status-pill {
     display: inline-flex;
     align-items: center;
-    gap: 0.38rem;
-    font-size: 0.74rem;
+    gap: 0.3rem;
+    font-size: 0.72rem;
     font-weight: 600;
-    padding: 0.22rem 0.6rem;
+    padding: 0.18rem 0.48rem;
     border-radius: 999px;
     border: 1px solid var(--border-subtle);
     background: var(--surface-app);
@@ -147,7 +147,49 @@
 .v2-header-actions {
     display: flex;
     align-items: center;
-    gap: 0.45rem;
+    gap: 0.3rem;
+}
+
+.v2-header-actions ::deep .v2-btn,
+.v2-header-actions .v2-btn {
+    padding: 0.22rem 0.48rem;
+    font-size: 0.74rem;
+    gap: 0.28rem;
+}
+
+@media (max-width: 1380px) {
+    .v2-header {
+        padding: 0 0.65rem;
+        gap: 0.35rem;
+    }
+
+    .v2-header-left {
+        gap: 0.45rem;
+    }
+
+    .v2-header-right {
+        gap: 0.35rem;
+    }
+
+    .v2-nav ::deep .v2-nav-tab {
+        padding: 0 0.34rem;
+        font-size: 0.76rem;
+    }
+
+    .v2-status-pill {
+        padding: 0.16rem 0.42rem;
+        font-size: 0.7rem;
+    }
+
+    .v2-switcher-name {
+        max-width: 88px;
+    }
+
+    .v2-header-actions .v2-btn,
+    .v2-header-actions ::deep .v2-btn {
+        padding: 0.2rem 0.42rem;
+        font-size: 0.72rem;
+    }
 }
 
 /* ==================== Project Switcher Dropdown ==================== */
@@ -158,13 +200,13 @@
 .v2-switcher-trigger {
     display: inline-flex;
     align-items: center;
-    gap: 0.4rem;
-    padding: 0.24rem 0.62rem;
+    gap: 0.35rem;
+    padding: 0.22rem 0.5rem;
     border-radius: var(--radius-sm);
     border: 1px solid var(--border-strong);
     background: var(--surface-app);
     color: var(--text-primary);
-    font-size: 0.78rem;
+    font-size: 0.76rem;
     font-weight: 600;
     cursor: pointer;
     white-space: nowrap;
@@ -177,7 +219,7 @@
 }
 
 .v2-switcher-name {
-    max-width: 165px;
+    max-width: 118px;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
