@@ -53,5 +53,15 @@ Engineers should not have to choose between an approachable daily workflow and f
 
 With **SysML v2**, textual notation is now a first-class, standard model representation rather than unreadable XML/XMI. Because ReqPipeline stores typed Glossaries, Requirements, Verifications, and State Machines, it can project the exact same model into:
 
-* **Browser-native diagrams** (Mermaid & Cytoscape.js) for instant daily feedback.
+* **Browser-native diagrams** (Mermaid & Cytoscape.js) bundled locally for **100% air-gapped offline execution**.
 * **Standard SysML v2 (`.sysml`)** for Git code review or handoff into formal SysML v2 ecosystems (such as SysIDE, SysON, or enterprise MBSE platforms).
+
+---
+
+## 5. XDDP Change Impact & Spec-Driven AI Implementation (v2.3)
+
+Real-world engineering rarely happens in a vacuum—most work is **derivative development** (modifying an existing safety-critical specification without breaking adjacent invariants). Inspired by **XDDP (eXtreme Derivative Development Process)**, ReqPipeline treats Git-backed JSON diffs as a first-class engineering artifact:
+
+* **Stateless Structural Diff:** Rather than bloating the model JSON with embedded revision logs, ReqPipeline compares any Git-backed baseline `.json` (or a local browser-pinned snapshot) against the working model by immutable entity ID.
+* **Direct + Lateral Regression Scope:** Changes propagate both directly along traceability links and laterally across shared `StateVariable`s, automatically emitting a minimal `dotnet test --filter` scope.
+* **Bounded Context for AI Agents (Spec Packets):** Feeding an entire specification or prose wiki into an AI coding agent invites naming drift, duplicated guard logic, and missed edge cases. ReqPipeline's **Create Mode** and **Delta Mode Spec Packets** compile the exact subgraph into a deterministic contract—separating Controlled vs. Observed states, centralizing `PROHIBIT` invariants, expanding exhaustive truth tables (up to 64 cells), and flagging `[OUT OF SCOPE FOR AUTOMATION]` manual checks before a single line of code is written.

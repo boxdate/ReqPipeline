@@ -6,13 +6,14 @@ namespace ReqPipeline.Core.Domain;
 public sealed class KnowledgeGraphDocument
 {
     public const string CurrentSchemaVersion = "2.2";
-    public static readonly IReadOnlyList<string> SupportedSchemaVersions = ["2.0", "2.1", "2.2"];
+    public static readonly IReadOnlyList<string> SupportedSchemaVersions = ["2.0", "2.1", "2.2", "2.3"];
 
     public const string DefaultLanguage = "en";
     public const string JapaneseLanguage = "ja";
 
     public string SchemaVersion { get; set; } = CurrentSchemaVersion;
     public string DocumentId { get; set; } = string.Empty;
+    public string? DocumentVersion { get; set; }
     public string Title { get; set; } = string.Empty;
     public string? Description { get; set; }
 
