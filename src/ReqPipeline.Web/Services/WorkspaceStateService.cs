@@ -1,4 +1,6 @@
+using ReqPipeline.Core.Diff;
 using ReqPipeline.Core.Domain;
+using ReqPipeline.Core.Export;
 using ReqPipeline.Core.Rendering;
 using ReqPipeline.Core.Validation;
 
@@ -804,6 +806,97 @@ public sealed class WorkspaceStateService
 
         journey.Steps.RemoveAt(index);
         RefreshLintAndNotify(markDirty: true);
+    }
+
+    public KnowledgeGraphDocument? BaselineDocument { get; private set; }
+    public string? BaselineLabel { get; private set; }
+
+    public bool TryLoadBaselineJson(string json, string? label, out string? error)
+    {
+        try
+        {
+            var parsed = KnowledgeGraphDocument.FromJson(json);
+            BaselineDocument = parsed;
+            BaselineLabel = !string.IsNullOrWhiteSpace(label)
+                ? label
+                : (!string.IsNullOrWhiteSpace(parsed.DocumentVersion) ? $"v{parsed.DocumentVersion}" : "Baseline");
+            error = null;
+            OnChange?.Invoke();
+            return true;
+        }
+        catch (Exception ex)
+        {
+            error = $"Failed to load baseline JSON: {ex.Message}";
+            return false;
+        }
+    }
+
+    public bool TryLoadDoorLockBaselineSample(out string? error)
+    {
+        const string fileName = "doorlock-sample.v2.baseline.json";
+        var path = FindSampleFile(_contentRootPath, fileName)
+            ?? FindSampleFile(AppContext.BaseDirectory, fileName);
+
+        if (path is null || !File.Exists(path))
+        {
+            error = $"Baseline sample '{fileName}' was not found.";
+            return false;
+        }
+
+        try
+        {
+            var json = File.ReadAllText(path);
+            return TryLoadBaselineJson(json, "DoorLock v1.0.0 (Baseline)", out error);
+        }
+        catch (Exception ex)
+        {
+            error = $"Failed to read baseline sample: {ex.Message}";
+            return false;
+        }
+    }
+
+    public string PinCurrentAsBaseline()
+    {
+        var snapshotJson = Document.ToJson();
+        BaselineDocument = KnowledgeGraphDocument.FromJson(snapshotJson);
+        BaselineLabel = !string.IsNullOrWhiteSpace(Document.DocumentVersion)
+            ? $"Pinned (v{Document.DocumentVersion})"
+            : "Pinned Snapshot";
+        OnChange?.Invoke();
+        return snapshotJson;
+    }
+
+    public void ClearBaseline()
+    {
+        BaselineDocument = null;
+        BaselineLabel = null;
+        OnChange?.Invoke();
+    }
+
+    public SpecDiffResult? ComputeDiff(bool includeUnchanged = false)
+    {
+        if (BaselineDocument is null)
+        {
+            return null;
+        }
+
+        return SpecDiffEngine.Diff(
+            BaselineDocument,
+            Document,
+            includeUnchanged: includeUnchanged,
+            baselineLabel: BaselineLabel,
+            currentLabel: !string.IsNullOrWhiteSpace(Document.DocumentVersion) ? $"Current (v{Document.DocumentVersion})" : "Current");
+    }
+
+    public SpecPacketArtifact? ExportDeltaSpecPacket(SpecDiffResult? precomputedDiff = null)
+    {
+        if (BaselineDocument is null)
+        {
+            return null;
+        }
+
+        var diff = precomputedDiff ?? ComputeDiff(includeUnchanged: false);
+        return SpecPacketExporter.ExportDelta(BaselineDocument, Document, precomputedDiff: diff);
     }
 
     private void RefreshLintAndNotify(bool markDirty = false)

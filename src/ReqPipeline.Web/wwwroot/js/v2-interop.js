@@ -82,6 +82,32 @@ window.reqPipelineV2 = {
             return false;
         }
     },
+    _baselineKey: function (projectId) {
+        return "reqpipeline.v2.baseline." + (projectId || "default");
+    },
+    saveBaseline: function (projectId, json) {
+        try {
+            window.localStorage.setItem(this._baselineKey(projectId), json);
+            return true;
+        } catch (err) {
+            return false;
+        }
+    },
+    loadBaseline: function (projectId) {
+        try {
+            return window.localStorage.getItem(this._baselineKey(projectId));
+        } catch (err) {
+            return null;
+        }
+    },
+    clearBaseline: function (projectId) {
+        try {
+            window.localStorage.removeItem(this._baselineKey(projectId));
+            return true;
+        } catch (err) {
+            return false;
+        }
+    },
     _mermaidInitialized: false,
     _mermaidRenderSeq: 0,
     renderMermaid: async function (elementId, code) {

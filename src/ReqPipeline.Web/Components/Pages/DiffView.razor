@@ -1,0 +1,498 @@
+@page "/diff"
+@implements IDisposable
+@inject WorkspaceStateService Workspace
+@inject IJSRuntime JS
+
+<PageTitle>Diff - ReqPipeline V2.3</PageTitle>
+
+<div class="diff-page">
+    <!-- ==================== BASELINE BAR ==================== -->
+    <div class="diff-toolbar v2-card">
+        <div class="diff-toolbar-left">
+            <div class="diff-title-group">
+                <span class="diff-heading">Spec Diff &amp; Impact Analysis</span>
+                @if (Workspace.BaselineDocument is not null)
+                {
+                    <span class="diff-version-pill">
+                        <span class="diff-ver-label">@(Workspace.BaselineLabel ?? "Baseline")</span>
+                        <UiIcon Name="arrow-right" Size="12" />
+                        <span class="diff-ver-label diff-ver-current">@GetCurrentLabel()</span>
+                    </span>
+                }
+            </div>
+        </div>
+
+        <div class="diff-toolbar-actions">
+            <label class="v2-btn v2-btn-outline mb-0" role="button" title="Load a baseline .json file from disk">
+                <UiIcon Name="upload" Size="13" />
+                <span>Load Baseline JSON...</span>
+                <InputFile OnChange="HandleLoadBaselineFile" accept=".json,application/json" style="display:none" />
+            </label>
+
+            <button type="button" class="v2-btn v2-btn-outline" @onclick="HandlePinCurrent" title="Pin current working document as local baseline">
+                <UiIcon Name="check-circle" Size="13" />
+                <span>Pin Current as Baseline</span>
+            </button>
+
+            <button type="button" class="v2-btn v2-btn-outline" @onclick="HandleLoadDoorLockBaseline" title="Load bundled DoorLock v1.0.0 baseline fixture">
+                <UiIcon Name="file-code" Size="13" />
+                <span>DoorLock v1.0 Baseline</span>
+            </button>
+
+            @if (Workspace.BaselineDocument is not null)
+            {
+                <button type="button" class="v2-btn v2-btn-danger-outline" @onclick="HandleClearBaseline" title="Clear active baseline">
+                    <UiIcon Name="trash" Size="13" />
+                    <span>Clear</span>
+                </button>
+            }
+        </div>
+    </div>
+
+    @if (!string.IsNullOrWhiteSpace(_statusMessage))
+    {
+        <div class="diff-status-banner @(_statusIsError ? "diff-status-error" : "diff-status-ok")">
+            <span>@_statusMessage</span>
+            <button type="button" class="diff-banner-close" @onclick="() => _statusMessage = null">×</button>
+        </div>
+    }
+
+    @{
+        var diff = Workspace.ComputeDiff(includeUnchanged: false);
+    }
+
+    @if (diff is null)
+    {
+        <div class="diff-empty-wrap">
+            <EmptyState Icon="git-branch"
+                        Title="No baseline loaded for comparison"
+                        Description="Load a previous JSON release from Git, pin your current document before editing, or try the bundled DoorLock v1.0.0 baseline fixture to inspect XDDP change impact.">
+                <Actions>
+                    <button type="button" class="v2-btn v2-btn-primary" @onclick="HandleLoadDoorLockBaseline">
+                        <UiIcon Name="file-code" Size="14" />
+                        <span>Try DoorLock v1.0 Baseline</span>
+                    </button>
+                    <button type="button" class="v2-btn v2-btn-outline" @onclick="HandlePinCurrent">
+                        <UiIcon Name="check-circle" Size="14" />
+                        <span>Pin Current as Baseline</span>
+                    </button>
+                </Actions>
+            </EmptyState>
+        </div>
+    }
+    else
+    {
+        var addedCount = diff.Entities.Count(e => e.Kind == DiffChangeKind.Added);
+        var modifiedCount = diff.Entities.Count(e => e.Kind == DiffChangeKind.Modified);
+        var deletedCount = diff.Entities.Count(e => e.Kind == DiffChangeKind.Deleted);
+
+        <!-- ==================== IMPACT SUMMARY & DELTA EXPORT ==================== -->
+        <div class="diff-summary-grid">
+            <div class="v2-card diff-metrics-card">
+                <div class="diff-section-label">Change &amp; Impact Summary</div>
+                <div class="diff-metrics-row">
+                    <div class="diff-metric">
+                        <span class="diff-metric-val diff-val-added">+@addedCount</span>
+                        <span class="diff-metric-key">Added</span>
+                    </div>
+                    <div class="diff-metric">
+                        <span class="diff-metric-val diff-val-modified">~@modifiedCount</span>
+                        <span class="diff-metric-key">Modified</span>
+                    </div>
+                    <div class="diff-metric">
+                        <span class="diff-metric-val diff-val-deleted">-@deletedCount</span>
+                        <span class="diff-metric-key">Deleted</span>
+                    </div>
+                    <div class="diff-metric-sep"></div>
+                    <div class="diff-metric">
+                        <span class="diff-metric-val diff-val-primary">@diff.Impact.DirectlyImpactedAcIds.Count</span>
+                        <span class="diff-metric-key">Direct ACs</span>
+                    </div>
+                    <div class="diff-metric">
+                        <span class="diff-metric-val diff-val-warn">@diff.Impact.LaterallyImpactedAcs.Count</span>
+                        <span class="diff-metric-key">Lateral ACs</span>
+                    </div>
+                    <div class="diff-metric">
+                        <span class="diff-metric-val">@diff.Impact.ImpactedJourneyIds.Count</span>
+                        <span class="diff-metric-key">Journeys</span>
+                    </div>
+                </div>
+
+                @if (!string.IsNullOrWhiteSpace(diff.Impact.DotNetTestFilterCommand))
+                {
+                    <div class="diff-filter-cmd">
+                        <span class="diff-cmd-label">Selective Test Filter</span>
+                        <code class="diff-cmd-code">@diff.Impact.DotNetTestFilterCommand</code>
+                        <button type="button" class="v2-btn v2-btn-outline v2-btn-xs" @onclick='() => CopyText(diff.Impact.DotNetTestFilterCommand, "Test filter command")'>
+                            <UiIcon Name="copy" Size="12" />
+                            <span>Copy</span>
+                        </button>
+                    </div>
+                }
+            </div>
+
+            <div class="v2-card diff-export-card">
+                <div class="diff-section-label">
+                    Delta Spec Packet Export
+                    @if (Workspace.ErrorCount > 0)
+                    {
+                        <span class="diff-gate-warn">
+                            <UiIcon Name="alert-triangle" Size="12" />
+                            <span>@Workspace.ErrorCount Lint Error(s)</span>
+                        </span>
+                    }
+                </div>
+                <p class="diff-export-hint">
+                    Export a minimal XDDP delta contract (diff summary, impacted ACs, safety invariants, truth table, and lateral guardrails) for AI agents or engineers.
+                </p>
+                <div class="diff-export-actions">
+                    <button type="button" class="v2-btn v2-btn-primary" @onclick="() => HandleCopyDeltaPacket(diff)">
+                        <UiIcon Name="copy" Size="13" />
+                        <span>Copy Delta Packet (.md)</span>
+                    </button>
+                    <button type="button" class="v2-btn v2-btn-outline" @onclick="() => HandleDownloadDeltaPacket(diff)">
+                        <UiIcon Name="download" Size="13" />
+                        <span>Download (.md)</span>
+                    </button>
+                    <button type="button" class="v2-btn v2-btn-outline" @onclick="() => HandleDownloadSubgraphJson(diff)">
+                        <UiIcon Name="file-code" Size="13" />
+                        <span>Impact Subgraph (.json)</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        @if (diff.Impact.OrphanReferences.Count > 0)
+        {
+            <div class="v2-card diff-orphan-card">
+                <div class="diff-orphan-title">
+                    <UiIcon Name="alert-triangle" Size="14" />
+                    <span>Orphan References Detected (@diff.Impact.OrphanReferences.Count)</span>
+                </div>
+                <ul class="diff-orphan-list">
+                    @foreach (var orphan in diff.Impact.OrphanReferences)
+                    {
+                        <li>
+                            <code>@orphan.ReferencingEntityId</code> (@orphan.ReferencingEntityType) still references deleted
+                            <code>@orphan.DeletedEntityId</code> (@orphan.DeletedEntityType) via <code>@orphan.FieldName</code>.
+                        </li>
+                    }
+                </ul>
+            </div>
+        }
+
+        <!-- ==================== MAIN CONTENT: DIFF LIST + IMPACT DETAILS ==================== -->
+        <div class="diff-content-grid">
+            <div class="v2-card diff-list-card">
+                <div class="diff-list-header">
+                    <div class="diff-filter-group">
+                        @foreach (var kind in new[] { "All", "Added", "Modified", "Deleted" })
+                        {
+                            <button type="button"
+                                    class="diff-filter-chip @(_kindFilter == kind ? "active" : "")"
+                                    @onclick="() => _kindFilter = kind">
+                                @kind
+                            </button>
+                        }
+                    </div>
+
+                    <select class="form-select form-select-sm diff-type-select"
+                            value="@_entityTypeFilter"
+                            @onchange='e => _entityTypeFilter = e.Value?.ToString() ?? "All"'>
+                        <option value="All">All Entity Types</option>
+                        @foreach (var et in diff.Entities.Select(e => e.EntityType).Distinct(StringComparer.Ordinal).OrderBy(x => x))
+                        {
+                            <option value="@et">@et</option>
+                        }
+                    </select>
+                </div>
+
+                @{
+                    var filtered = FilterEntities(diff.Entities);
+                }
+
+                @if (!diff.HasChanges)
+                {
+                    <div class="diff-no-changes">
+                        <UiIcon Name="check-circle" Size="16" />
+                        <span>No structural differences between <strong>@diff.BaselineLabel</strong> and <strong>@diff.CurrentLabel</strong>. Edit the document in Workbench or Glossary to see live changes.</span>
+                    </div>
+                }
+                else if (filtered.Count == 0)
+                {
+                    <div class="diff-no-changes">No entities match the selected filter.</div>
+                }
+                else
+                {
+                    <div class="diff-entity-list">
+                        @foreach (var entity in filtered)
+                        {
+                            <div class="diff-entity-row diff-kind-@entity.Kind.ToString().ToLowerInvariant()">
+                                <div class="diff-entity-head">
+                                    <span class="diff-kind-badge diff-badge-@entity.Kind.ToString().ToLowerInvariant()">
+                                        @entity.Kind
+                                    </span>
+                                    <span class="diff-type-badge">@entity.EntityType</span>
+                                    <code class="diff-entity-id">@entity.EntityId</code>
+                                    <span class="diff-entity-label">@entity.DisplayLabel</span>
+                                </div>
+
+                                @if (entity.Changes.Count > 0)
+                                {
+                                    <table class="diff-field-table">
+                                        <thead>
+                                            <tr>
+                                                <th>Field</th>
+                                                <th>Before</th>
+                                                <th>After</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            @foreach (var ch in entity.Changes)
+                                            {
+                                                <tr>
+                                                    <td class="diff-field-name">@ch.FieldName</td>
+                                                    <td class="diff-field-before">@(ch.Before ?? "—")</td>
+                                                    <td class="diff-field-after">@(ch.After ?? "—")</td>
+                                                </tr>
+                                            }
+                                        </tbody>
+                                    </table>
+                                }
+                            </div>
+                        }
+                    </div>
+                }
+            </div>
+
+            <!-- RIGHT: IMPACTED ACs & LATERAL GUARDRAILS -->
+            <aside class="diff-side-col">
+                <div class="v2-card diff-side-card">
+                    <div class="diff-section-label">Directly Impacted ACs (@diff.Impact.DirectlyImpactedAcIds.Count)</div>
+                    @if (diff.Impact.DirectlyImpactedAcIds.Count == 0)
+                    {
+                        <div class="diff-side-empty">None</div>
+                    }
+                    else
+                    {
+                        <div class="diff-pill-list">
+                            @foreach (var acId in diff.Impact.DirectlyImpactedAcIds)
+                            {
+                                var ac = Workspace.Document.AchievementCriteria.FirstOrDefault(a => a.Id == acId);
+                                <div class="diff-ac-item diff-ac-direct">
+                                    <code class="diff-ac-id">@acId</code>
+                                    <span class="diff-ac-title">@(ac?.Title ?? "(Deleted AC)")</span>
+                                </div>
+                            }
+                        </div>
+                    }
+                </div>
+
+                <div class="v2-card diff-side-card">
+                    <div class="diff-section-label">Lateral Impact Guardrails (@diff.Impact.LaterallyImpactedAcs.Count)</div>
+                    @if (diff.Impact.LaterallyImpactedAcs.Count == 0)
+                    {
+                        <div class="diff-side-empty">No laterally impacted ACs via shared state variables.</div>
+                    }
+                    else
+                    {
+                        <div class="diff-pill-list">
+                            @foreach (var lat in diff.Impact.LaterallyImpactedAcs)
+                            {
+                                var ac = Workspace.Document.AchievementCriteria.FirstOrDefault(a => a.Id == lat.AcId);
+                                <div class="diff-ac-item diff-ac-lateral">
+                                    <div class="d-flex align-items-center gap-2">
+                                        <code class="diff-ac-id">@lat.AcId</code>
+                                        <span class="diff-ac-title">@(ac?.Title ?? lat.AcId)</span>
+                                    </div>
+                                    <div class="diff-lat-meta">
+                                        Shared: @string.Join(", ", lat.SharedStateVariables)
+                                    </div>
+                                </div>
+                            }
+                        </div>
+                    }
+                </div>
+
+                <div class="v2-card diff-side-card">
+                    <div class="diff-section-label">Impacted Journeys (@diff.Impact.ImpactedJourneyIds.Count)</div>
+                    @if (diff.Impact.ImpactedJourneyIds.Count == 0)
+                    {
+                        <div class="diff-side-empty">None</div>
+                    }
+                    else
+                    {
+                        <div class="diff-pill-list">
+                            @foreach (var jrnId in diff.Impact.ImpactedJourneyIds)
+                            {
+                                var jrn = Workspace.Document.Journeys.FirstOrDefault(j => j.Id == jrnId);
+                                <div class="diff-ac-item">
+                                    <code class="diff-ac-id">@jrnId</code>
+                                    <span class="diff-ac-title">@(jrn?.Title ?? "(Deleted Journey)")</span>
+                                </div>
+                            }
+                        </div>
+                    }
+                </div>
+            </aside>
+        </div>
+    }
+</div>
+
+@code {
+    private string _kindFilter = "All";
+    private string _entityTypeFilter = "All";
+    private string? _statusMessage;
+    private bool _statusIsError;
+
+    protected override void OnInitialized()
+    {
+        Workspace.OnChange += HandleWorkspaceChanged;
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender && Workspace.BaselineDocument is null)
+        {
+            try
+            {
+                var savedJson = await JS.InvokeAsync<string?>("reqPipelineV2.loadBaseline", Workspace.Document.DocumentId);
+                if (!string.IsNullOrWhiteSpace(savedJson))
+                {
+                    if (Workspace.TryLoadBaselineJson(savedJson, "Pinned Snapshot (Local)", out _))
+                    {
+                        StateHasChanged();
+                    }
+                }
+            }
+            catch
+            {
+                // Ignore localStorage unavailability
+            }
+        }
+    }
+
+    private void HandleWorkspaceChanged() => InvokeAsync(StateHasChanged);
+
+    private string GetCurrentLabel() =>
+        !string.IsNullOrWhiteSpace(Workspace.Document.DocumentVersion)
+            ? $"Current (v{Workspace.Document.DocumentVersion})"
+            : "Current";
+
+    private List<EntityDiff> FilterEntities(IReadOnlyList<EntityDiff> entities)
+    {
+        IEnumerable<EntityDiff> query = entities.Where(e => e.Kind != DiffChangeKind.Unchanged);
+        if (_kindFilter != "All" && Enum.TryParse<DiffChangeKind>(_kindFilter, out var kind))
+        {
+            query = query.Where(e => e.Kind == kind);
+        }
+
+        if (_entityTypeFilter != "All")
+        {
+            query = query.Where(e => string.Equals(e.EntityType, _entityTypeFilter, StringComparison.Ordinal));
+        }
+
+        return query.ToList();
+    }
+
+    private async Task HandleLoadBaselineFile(InputFileChangeEventArgs e)
+    {
+        try
+        {
+            var file = e.File;
+            using var stream = file.OpenReadStream(maxAllowedSize: 5 * 1024 * 1024);
+            using var reader = new StreamReader(stream);
+            var json = await reader.ReadToEndAsync();
+
+            if (Workspace.TryLoadBaselineJson(json, file.Name, out var error))
+            {
+                _statusIsError = false;
+                _statusMessage = $"Loaded baseline '{file.Name}'.";
+            }
+            else
+            {
+                _statusIsError = true;
+                _statusMessage = error ?? "Failed to load baseline JSON.";
+            }
+        }
+        catch (Exception ex)
+        {
+            _statusIsError = true;
+            _statusMessage = $"File read error: {ex.Message}";
+        }
+    }
+
+    private async Task HandlePinCurrent()
+    {
+        var snapshotJson = Workspace.PinCurrentAsBaseline();
+        await JS.InvokeVoidAsync("reqPipelineV2.saveBaseline", Workspace.Document.DocumentId, snapshotJson);
+        _statusIsError = false;
+        _statusMessage = "Pinned current document as baseline in localStorage.";
+    }
+
+    private void HandleLoadDoorLockBaseline()
+    {
+        if (Workspace.TryLoadDoorLockBaselineSample(out var error))
+        {
+            _statusIsError = false;
+            _statusMessage = "Loaded bundled DoorLock v1.0.0 baseline fixture.";
+        }
+        else
+        {
+            _statusIsError = true;
+            _statusMessage = error ?? "Failed to load DoorLock baseline fixture.";
+        }
+    }
+
+    private async Task HandleClearBaseline()
+    {
+        Workspace.ClearBaseline();
+        await JS.InvokeVoidAsync("reqPipelineV2.clearBaseline", Workspace.Document.DocumentId);
+        _statusIsError = false;
+        _statusMessage = "Cleared baseline.";
+    }
+
+    private async Task HandleCopyDeltaPacket(SpecDiffResult diff)
+    {
+        var artifact = Workspace.ExportDeltaSpecPacket(diff);
+        if (artifact is null) return;
+        await CopyText(artifact.Markdown, "Delta Spec Packet (.md)");
+    }
+
+    private async Task HandleDownloadDeltaPacket(SpecDiffResult diff)
+    {
+        var artifact = Workspace.ExportDeltaSpecPacket(diff);
+        if (artifact is null) return;
+        var fileName = $"{GetSafeDocSlug()}-delta-spec-packet.md";
+        await JS.InvokeVoidAsync("reqPipelineV2.downloadTextFile", fileName, artifact.Markdown, "text/markdown;charset=utf-8");
+        _statusIsError = false;
+        _statusMessage = $"Downloaded '{fileName}'.";
+    }
+
+    private async Task HandleDownloadSubgraphJson(SpecDiffResult diff)
+    {
+        var artifact = Workspace.ExportDeltaSpecPacket(diff);
+        if (artifact is null) return;
+        var fileName = $"{GetSafeDocSlug()}-impact-subgraph.json";
+        await JS.InvokeVoidAsync("reqPipelineV2.downloadTextFile", fileName, artifact.SubgraphJson, "application/json;charset=utf-8");
+        _statusIsError = false;
+        _statusMessage = $"Downloaded '{fileName}'.";
+    }
+
+    private async Task CopyText(string text, string label)
+    {
+        await JS.InvokeVoidAsync("reqPipelineV2.copyToClipboard", text);
+        _statusIsError = false;
+        _statusMessage = $"Copied {label} to clipboard.";
+    }
+
+    private string GetSafeDocSlug() =>
+        string.IsNullOrWhiteSpace(Workspace.Document.DocumentId)
+            ? "reqpipeline"
+            : Workspace.Document.DocumentId.ToLowerInvariant();
+
+    public void Dispose()
+    {
+        Workspace.OnChange -= HandleWorkspaceChanged;
+    }
+}
