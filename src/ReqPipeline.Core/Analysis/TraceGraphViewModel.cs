@@ -26,6 +26,7 @@ public sealed class TraceGraphBuildOptions
 {
     public bool IncludeAtomic { get; set; } = true;
     public bool IncludeGlossary { get; set; } = true;
+    public bool IncludeUnreferencedGlossary { get; set; } = false;
     public bool IncludeLateralImpact { get; set; } = true;
     public bool IncludeVerification { get; set; } = true;
 }

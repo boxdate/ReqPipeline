@@ -142,6 +142,21 @@ window.reqPipelineGraph = {
     _instances: new Map(),
     _dagreRegistered: false,
 
+    _errorBadgeSvg: "data:image/svg+xml;utf8," + encodeURIComponent(
+        '<svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 22 22">' +
+        '<circle cx="11" cy="11" r="10" fill="#DC2626" stroke="#FFFFFF" stroke-width="2"/>' +
+        '<rect x="9.7" y="5.2" width="2.6" height="7.4" rx="1.2" fill="#FFFFFF"/>' +
+        '<circle cx="11" cy="15.7" r="1.5" fill="#FFFFFF"/>' +
+        '</svg>'
+    ),
+
+    _warningBadgeSvg: "data:image/svg+xml;utf8," + encodeURIComponent(
+        '<svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 22 22">' +
+        '<circle cx="11" cy="11" r="10" fill="#D97706" stroke="#FFFFFF" stroke-width="2"/>' +
+        '<circle cx="11" cy="11" r="3.6" fill="#FFFFFF"/>' +
+        '</svg>'
+    ),
+
     _ensureReady: function () {
         if (typeof window.cytoscape !== "function") {
             return {
@@ -361,6 +376,87 @@ window.reqPipelineGraph = {
                     "text-rotation": "none"
                 }
             },
+            {
+                selector: 'edge[relation = "LintConflict"]',
+                style: {
+                    "curve-style": "unbundled-bezier",
+                    "control-point-distances": [-52],
+                    "control-point-weights": [0.5],
+                    "line-style": "dashed",
+                    "line-dash-pattern": [8, 4],
+                    "width": 3,
+                    "line-color": "#DC2626",
+                    "source-arrow-shape": "triangle",
+                    "source-arrow-color": "#DC2626",
+                    "target-arrow-shape": "triangle",
+                    "target-arrow-color": "#DC2626",
+                    "label": "data(label)",
+                    "font-size": "10px",
+                    "font-weight": "700",
+                    "color": "#991B1B",
+                    "text-background-color": "#FEF2F2",
+                    "text-background-opacity": 0.95,
+                    "text-background-padding": "3px",
+                    "text-border-color": "#DC2626",
+                    "text-border-width": 1,
+                    "text-border-opacity": 0.9,
+                    "text-rotation": "none",
+                    "z-index": 20
+                }
+            },
+            {
+                selector: "edge.lint-hidden",
+                style: {
+                    "display": "none"
+                }
+            },
+            /* Lint Overlay Severity Rings & Badges (CUD-Safe) */
+            {
+                selector: "node.lint-warning",
+                style: {
+                    "border-color": "#D97706",
+                    "border-width": 3,
+                    "underlay-color": "#D97706",
+                    "underlay-padding": "4px",
+                    "underlay-opacity": 0.18,
+                    "background-image": this._warningBadgeSvg,
+                    "background-fit": "none",
+                    "background-width": "18px",
+                    "background-height": "18px",
+                    "background-position-x": "100%",
+                    "background-position-y": "0%",
+                    "background-offset-x": "-3px",
+                    "background-offset-y": "3px",
+                    "background-clip": "none",
+                    "bounds-expansion": "12px"
+                }
+            },
+            {
+                selector: "node.lint-error",
+                style: {
+                    "border-color": "#DC2626",
+                    "border-width": 3.5,
+                    "underlay-color": "#DC2626",
+                    "underlay-padding": "5px",
+                    "underlay-opacity": 0.22,
+                    "background-image": this._errorBadgeSvg,
+                    "background-fit": "none",
+                    "background-width": "20px",
+                    "background-height": "20px",
+                    "background-position-x": "100%",
+                    "background-position-y": "0%",
+                    "background-offset-x": "-3px",
+                    "background-offset-y": "3px",
+                    "background-clip": "none",
+                    "bounds-expansion": "12px"
+                }
+            },
+            {
+                selector: ".lint-focus-dimmed",
+                style: {
+                    "opacity": 0.2
+                }
+            },
             /* 3-Direction Highlight Classes */
             {
                 selector: ".dimmed",
@@ -435,7 +531,44 @@ window.reqPipelineGraph = {
         ];
     },
 
-    _applyHighlight: function (cy, nodeId) {
+    _applyLintVisuals: function (entry) {
+        const { cy, lintState } = entry;
+        const showLint = !!(lintState && lintState.showLintIssues);
+        const focusOnly = showLint && !!(lintState && lintState.focusIssuesOnly);
+
+        cy.batch(() => {
+            cy.nodes().removeClass("lint-error lint-warning lint-focus-dimmed");
+            cy.edges().removeClass("lint-hidden lint-focus-dimmed");
+
+            const conflictEdges = cy.edges('edge[relation = "LintConflict"]');
+            if (!showLint) {
+                conflictEdges.addClass("lint-hidden");
+                return;
+            }
+
+            const issueNodes = cy.collection();
+            cy.nodes().forEach(n => {
+                const sev = n.data("lintSeverity");
+                if (sev === "Error") {
+                    n.addClass("lint-error");
+                    issueNodes.merge(n);
+                } else if (sev === "Warning") {
+                    n.addClass("lint-warning");
+                    issueNodes.merge(n);
+                }
+            });
+
+            if (focusOnly) {
+                cy.nodes().difference(issueNodes).addClass("lint-focus-dimmed");
+                cy.edges().difference(conflictEdges).addClass("lint-focus-dimmed");
+            }
+        });
+    },
+
+    _applyHighlight: function (entry, nodeId) {
+        const cy = entry.cy;
+        entry.selectedNodeId = nodeId || null;
+
         cy.batch(() => {
             cy.elements().removeClass("selected-node dimmed hl-upstream hl-downstream hl-lateral");
 
@@ -459,6 +592,7 @@ window.reqPipelineGraph = {
             const lateralEdges = cy.collection();
 
             const kind = target.data("kind");
+            const structuralEdgeFilter = 'edge[relation != "LateralImpact"][relation != "LintConflict"]';
 
             if (kind === "Glossary") {
                 // Glossary special case: UsesTerm (in) -> Atomic/Composite -> Derive (up) -> Composite -> Verify -> AC -> Test -> Journey/TestSummary
@@ -523,14 +657,14 @@ window.reqPipelineGraph = {
                     });
                 });
             } else {
-                // 1. Upstream: walk backwards along non-LateralImpact edges
+                // 1. Upstream: walk backwards along non-LateralImpact, non-LintConflict edges
                 const upQueue = [target];
                 const visitedUp = new Set([nodeId]);
                 const upstreamComposites = [];
 
                 while (upQueue.length > 0) {
                     const curr = upQueue.shift();
-                    curr.incomers('edge[relation != "LateralImpact"]').forEach(edge => {
+                    curr.incomers(structuralEdgeFilter).forEach(edge => {
                         upstreamEdges.merge(edge);
                         const src = edge.source();
                         if (!visitedUp.has(src.id())) {
@@ -561,7 +695,7 @@ window.reqPipelineGraph = {
                     }
                 }
 
-                // 2. Downstream: walk forwards along non-LateralImpact edges
+                // 2. Downstream: walk forwards along non-LateralImpact, non-LintConflict edges
                 const downQueue = [target];
                 const visitedDown = new Set([nodeId]);
                 const ownOrDownAcs = [];
@@ -571,7 +705,7 @@ window.reqPipelineGraph = {
 
                 while (downQueue.length > 0) {
                     const curr = downQueue.shift();
-                    curr.outgoers('edge[relation != "LateralImpact"]').forEach(edge => {
+                    curr.outgoers(structuralEdgeFilter).forEach(edge => {
                         downstreamEdges.merge(edge);
                         const nxt = edge.target();
                         if (!visitedDown.has(nxt.id())) {
@@ -614,16 +748,30 @@ window.reqPipelineGraph = {
                 });
             }
 
-            upstreamNodes.removeClass("dimmed").addClass("hl-upstream");
-            upstreamEdges.removeClass("dimmed").addClass("hl-upstream");
-            downstreamNodes.removeClass("dimmed").addClass("hl-downstream");
-            downstreamEdges.removeClass("dimmed").addClass("hl-downstream");
-            lateralNodes.removeClass("dimmed").addClass("hl-lateral");
-            lateralEdges.removeClass("dimmed").addClass("hl-lateral");
+            upstreamNodes.removeClass("dimmed lint-focus-dimmed").addClass("hl-upstream");
+            upstreamEdges.removeClass("dimmed lint-focus-dimmed").addClass("hl-upstream");
+            downstreamNodes.removeClass("dimmed lint-focus-dimmed").addClass("hl-downstream");
+            downstreamEdges.removeClass("dimmed lint-focus-dimmed").addClass("hl-downstream");
+            lateralNodes.removeClass("dimmed lint-focus-dimmed").addClass("hl-lateral");
+            lateralEdges.removeClass("dimmed lint-focus-dimmed").addClass("hl-lateral");
+
+            // Keep any connected LintConflict edges and peer visible when lint overlay is active
+            if (entry.lintState && entry.lintState.showLintIssues) {
+                target.connectedEdges('edge[relation = "LintConflict"]').forEach(edge => {
+                    edge.removeClass("dimmed lint-focus-dimmed");
+                    edge.source().removeClass("dimmed lint-focus-dimmed");
+                    edge.target().removeClass("dimmed lint-focus-dimmed");
+                });
+            }
         });
+
+        // Re-apply focus-only dimming cleanly when selection is cleared
+        if (!nodeId) {
+            this._applyLintVisuals(entry);
+        }
     },
 
-    render: function (containerId, graphDto, dotNetRef, selectedNodeId) {
+    render: function (containerId, graphDto, dotNetRef, selectedNodeId, lintOverlayDto) {
         const ready = this._ensureReady();
         if (!ready.ok) {
             return ready;
@@ -640,6 +788,10 @@ window.reqPipelineGraph = {
             const elements = [];
             const nodes = (graphDto && Array.isArray(graphDto.nodes)) ? graphDto.nodes : [];
             const edges = (graphDto && Array.isArray(graphDto.edges)) ? graphDto.edges : [];
+            const nodeSeverities = (lintOverlayDto && lintOverlayDto.nodeSeverities) ? lintOverlayDto.nodeSeverities : {};
+            const conflictEdges = (lintOverlayDto && Array.isArray(lintOverlayDto.conflictEdges)) ? lintOverlayDto.conflictEdges : [];
+            const showLintIssues = lintOverlayDto ? lintOverlayDto.showLintIssues !== false : true;
+            const focusIssuesOnly = lintOverlayDto ? !!lintOverlayDto.focusIssuesOnly : false;
 
             for (const n of nodes) {
                 elements.push({
@@ -649,7 +801,8 @@ window.reqPipelineGraph = {
                         kind: n.kind,
                         label: n.label,
                         fullTitle: n.fullTitle,
-                        subKind: n.subKind || ""
+                        subKind: n.subKind || "",
+                        lintSeverity: nodeSeverities[n.id] || ""
                     }
                 });
             }
@@ -667,6 +820,19 @@ window.reqPipelineGraph = {
                 });
             }
 
+            for (const ce of conflictEdges) {
+                elements.push({
+                    group: "edges",
+                    data: {
+                        id: ce.id,
+                        source: ce.source,
+                        target: ce.target,
+                        relation: "LintConflict",
+                        label: ce.label || "LINT-008"
+                    }
+                });
+            }
+
             const cy = window.cytoscape({
                 container: container,
                 elements: elements,
@@ -676,8 +842,8 @@ window.reqPipelineGraph = {
                 wheelSensitivity: 0.25
             });
 
-            // Exclude LateralImpact from dagre layout so all ACs align vertically in the center column
-            cy.elements('node, edge[relation != "LateralImpact"]').layout({
+            // Exclude LateralImpact & LintConflict from dagre layout so all columns align cleanly
+            cy.elements('node, edge[relation != "LateralImpact"][relation != "LintConflict"]').layout({
                 name: "dagre",
                 rankDir: "LR",
                 nodeSep: 36,
@@ -689,9 +855,18 @@ window.reqPipelineGraph = {
 
             cy.fit(undefined, 32);
 
+            const entry = {
+                cy: cy,
+                selectedNodeId: selectedNodeId || null,
+                lintState: {
+                    showLintIssues: showLintIssues,
+                    focusIssuesOnly: focusIssuesOnly
+                }
+            };
+
             cy.on("tap", "node", evt => {
                 const clickedId = evt.target.id();
-                this._applyHighlight(cy, clickedId);
+                this._applyHighlight(entry, clickedId);
                 if (dotNetRef) {
                     dotNetRef.invokeMethodAsync("OnNodeSelected", clickedId).catch(() => {});
                 }
@@ -699,18 +874,19 @@ window.reqPipelineGraph = {
 
             cy.on("tap", evt => {
                 if (evt.target === cy) {
-                    this._applyHighlight(cy, null);
+                    this._applyHighlight(entry, null);
                     if (dotNetRef) {
                         dotNetRef.invokeMethodAsync("OnNodeSelected", null).catch(() => {});
                     }
                 }
             });
 
+            this._applyLintVisuals(entry);
             if (selectedNodeId) {
-                this._applyHighlight(cy, selectedNodeId);
+                this._applyHighlight(entry, selectedNodeId);
             }
 
-            this._instances.set(containerId, cy);
+            this._instances.set(containerId, entry);
             return { ok: true, error: null };
         } catch (err) {
             return {
@@ -720,17 +896,33 @@ window.reqPipelineGraph = {
         }
     },
 
-    selectNode: function (containerId, nodeId) {
-        const cy = this._instances.get(containerId);
-        if (!cy) {
+    setLintOptions: function (containerId, showLintIssues, focusIssuesOnly) {
+        const entry = this._instances.get(containerId);
+        if (!entry) {
             return false;
         }
-        const node = cy.getElementById(nodeId);
+        entry.lintState = {
+            showLintIssues: !!showLintIssues,
+            focusIssuesOnly: !!focusIssuesOnly
+        };
+        this._applyLintVisuals(entry);
+        if (entry.selectedNodeId) {
+            this._applyHighlight(entry, entry.selectedNodeId);
+        }
+        return true;
+    },
+
+    selectNode: function (containerId, nodeId) {
+        const entry = this._instances.get(containerId);
+        if (!entry) {
+            return false;
+        }
+        const node = entry.cy.getElementById(nodeId);
         if (!node || node.empty()) {
             return false;
         }
-        this._applyHighlight(cy, nodeId);
-        cy.animate({
+        this._applyHighlight(entry, nodeId);
+        entry.cy.animate({
             center: { eles: node },
             duration: 240
         });
@@ -738,20 +930,20 @@ window.reqPipelineGraph = {
     },
 
     fit: function (containerId) {
-        const cy = this._instances.get(containerId);
-        if (!cy) {
+        const entry = this._instances.get(containerId);
+        if (!entry) {
             return false;
         }
-        cy.fit(undefined, 32);
+        entry.cy.fit(undefined, 32);
         return true;
     },
 
     resetSelection: function (containerId) {
-        const cy = this._instances.get(containerId);
-        if (!cy) {
+        const entry = this._instances.get(containerId);
+        if (!entry) {
             return false;
         }
-        this._applyHighlight(cy, null);
+        this._applyHighlight(entry, null);
         return true;
     },
 
@@ -759,7 +951,7 @@ window.reqPipelineGraph = {
         const existing = this._instances.get(containerId);
         if (existing) {
             try {
-                existing.destroy();
+                existing.cy.destroy();
             } catch (_) {
                 // Ignore teardown errors
             }
