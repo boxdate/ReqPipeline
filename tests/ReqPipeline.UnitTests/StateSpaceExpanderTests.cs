@@ -3,9 +3,11 @@ using ReqPipeline.Core.Export;
 
 namespace ReqPipeline.UnitTests;
 
+[Trait("Category", "Requirement")]
 public class StateSpaceExpanderTests
 {
     [Fact]
+    [Trait("REQ", "REQ-CORE-041")]
     public void ExpandAll_DoorLockPlusAutoLock_ExpandsFull24CellTruthTableWithPriorityOrder()
     {
         var baseline = ChangeImpactAnalyzerTests.LoadDoorLockSample();
@@ -65,6 +67,7 @@ public class StateSpaceExpanderTests
     }
 
     [Fact]
+    [Trait("REQ", "REQ-CORE-041")]
     public void ExpandAll_MissingGuardCombination_MarksUnspecifiedGap()
     {
         var baseline = ChangeImpactAnalyzerTests.LoadDoorLockSample();
@@ -89,6 +92,7 @@ public class StateSpaceExpanderTests
     }
 
     [Fact]
+    [Trait("REQ", "REQ-CORE-042")]
     public void ExpandAll_Exceeding64Cells_FallsBackToCompactFsmSlice()
     {
         var doc = KnowledgeGraphDocument.CreateEmpty("Large State Space", includeDefaultCrudBehaviors: true);

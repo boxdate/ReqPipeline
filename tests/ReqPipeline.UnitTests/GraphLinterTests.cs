@@ -3,6 +3,8 @@ using ReqPipeline.Core.Validation;
 
 namespace ReqPipeline.UnitTests;
 
+[Trait("Category", "Requirement")]
+[Trait("REQ", "REQ-CORE-011")]
 public class GraphLinterTests
 {
     private static List<BehaviorDefinition> CreateStandardBehaviorCatalog() =>
@@ -425,6 +427,7 @@ public class GraphLinterTests
     }
 
     [Fact]
+    [Trait("REQ", "REQ-CORE-010")]
     public void Lint008_DetectsAllowVsProhibitConflict_WhenPreconditionsOverlap()
     {
         var doc = CreateValidBaseDocument();
@@ -500,6 +503,7 @@ public class GraphLinterTests
     }
 
     [Fact]
+    [Trait("REQ", "REQ-CORE-010")]
     public void Lint008_DoesNotTrigger_WhenPreconditionsAreMutuallyExclusive()
     {
         var doc = CreateValidBaseDocument();
@@ -580,6 +584,7 @@ public class GraphLinterTests
     }
 
     [Fact]
+    [Trait("REQ", "REQ-CORE-010")]
     public void Lint008_DetectsTransitionTargetConflict_ForSameTriggerAndFromValue()
     {
         var doc = CreateValidBaseDocument();
@@ -642,6 +647,7 @@ public class GraphLinterTests
     }
 
     [Fact]
+    [Trait("REQ", "REQ-CORE-010")]
     public void Lint008_ProhibitedToValue_DetectsConflictOnlyWhenToValueMatches()
     {
         var doc = CreateValidBaseDocument();
@@ -714,6 +720,7 @@ public class GraphLinterTests
     }
 
     [Fact]
+    [Trait("REQ", "REQ-CORE-010")]
     public void Lint008_DetectsMutateStateConflict_BetweenSetAndTransition()
     {
         var doc = CreateValidBaseDocument();

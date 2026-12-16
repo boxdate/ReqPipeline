@@ -3,6 +3,8 @@ using ReqPipeline.Core.Domain;
 
 namespace ReqPipeline.UnitTests;
 
+[Trait("Category", "Requirement")]
+[Trait("REQ", "REQ-CORE-065")]
 public class GraphViewModelBuilderTests
 {
     private static string GetSamplePath(string fileName)
@@ -197,6 +199,7 @@ public class GraphViewModelBuilderTests
     }
 
     [Fact]
+    [Trait("REQ", "REQ-CORE-001")]
     public void Build_WithoutAchievementCriteria_FallsBackToCompositeToVerificationEdges()
     {
         var doc = LoadSample("doorlock-sample.v2.json");
@@ -223,6 +226,7 @@ public class GraphViewModelBuilderTests
     }
 
     [Fact]
+    [Trait("REQ", "REQ-CORE-003")]
     public void Build_EmptyProject_ReturnsZeroNodesAndZeroEdgesSafely()
     {
         var empty = KnowledgeGraphDocument.CreateEmpty("空プロジェクトテスト", "0件耐性確認", includeDefaultCrudBehaviors: true);
@@ -234,6 +238,7 @@ public class GraphViewModelBuilderTests
     }
 
     [Fact]
+    [Trait("REQ", "REQ-CORE-002")]
     public void Build_IsDeterministicAcrossRepeatedCalls()
     {
         var doc = LoadSample("doorlock-sample.v2.json");

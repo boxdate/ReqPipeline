@@ -5,6 +5,8 @@ using ReqPipeline.Core.Validation;
 
 namespace ReqPipeline.UnitTests;
 
+[Trait("Category", "Requirement")]
+[Trait("REQ", "REQ-CORE-012")]
 public class GraphLintOverlayTests
 {
     private static string GetSamplePath(string fileName)
@@ -43,6 +45,7 @@ public class GraphLintOverlayTests
     }
 
     [Fact]
+    [Trait("REQ", "REQ-CORE-010")]
     public void Build_Lint008GuardConflict_MapsBothRequirementNodesAndSingleConflictEdge()
     {
         var doc = LoadSample("doorlock-sample.v2.json");

@@ -4,6 +4,8 @@ using ReqPipeline.Core.Rendering;
 
 namespace ReqPipeline.UnitTests;
 
+[Trait("Category", "Requirement")]
+[Trait("REQ", "REQ-CORE-061")]
 public class FsmGraphBuilderTests
 {
     private static string GetSamplePath()
