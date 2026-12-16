@@ -65,7 +65,10 @@ public static class StateSpaceExpander
         }
 
         var roles = StateRoleClassifier.Classify(document);
-        var controlledStates = roles.Where(r => r.Role == StateRole.Controlled).ToList();
+        var controlledStates = roles
+            .Where(r => r.Role == StateRole.Controlled)
+            .OrderBy(r => r.TermId, StringComparer.Ordinal)
+            .ToList();
 
         var results = new List<StateSpaceExpansionResult>();
         foreach (var controlled in controlledStates)
@@ -149,6 +152,9 @@ public static class StateSpaceExpander
         {
             return null;
         }
+
+        transitions.Sort((a, b) => string.Compare(a.Id, b.Id, StringComparison.Ordinal));
+        prohibits.Sort((a, b) => string.Compare(a.Id, b.Id, StringComparison.Ordinal));
 
         // Relevant observed states: Observed states referenced in preconditions of transitions/prohibits
         var observedStateIds = new SortedSet<string>(StringComparer.Ordinal);
@@ -534,17 +540,21 @@ public static class StateSpaceExpander
             return "-";
         }
 
-        return string.Join(" AND ", preconditions.Select(p =>
-        {
-            var name = glossaryById.TryGetValue(p.StateTermRef, out var t) ? t.CanonicalName : p.StateTermRef;
-            var op = p.Operator switch
+        return string.Join(" AND ", preconditions
+            .OrderBy(p => p.StateTermRef, StringComparer.Ordinal)
+            .ThenBy(p => p.Operator)
+            .ThenBy(p => string.Join("|", p.ExpectedValues), StringComparer.Ordinal)
+            .Select(p =>
             {
-                ComparisonOperator.EQ => "==",
-                ComparisonOperator.NEQ => "!=",
-                ComparisonOperator.IN => "IN",
-                _ => p.Operator.ToString()
-            };
-            return $"{name} {op} {string.Join("|", p.ExpectedValues)}";
-        }));
+                var name = glossaryById.TryGetValue(p.StateTermRef, out var t) ? t.CanonicalName : p.StateTermRef;
+                var op = p.Operator switch
+                {
+                    ComparisonOperator.EQ => "==",
+                    ComparisonOperator.NEQ => "!=",
+                    ComparisonOperator.IN => "IN",
+                    _ => p.Operator.ToString()
+                };
+                return $"{name} {op} {string.Join("|", p.ExpectedValues)}";
+            }));
     }
 }
