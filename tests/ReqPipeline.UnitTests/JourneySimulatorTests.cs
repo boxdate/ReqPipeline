@@ -3,6 +3,8 @@ using ReqPipeline.Core.Domain;
 
 namespace ReqPipeline.UnitTests;
 
+[Trait("Category", "Requirement")]
+[Trait("REQ", "REQ-CORE-062")]
 public class JourneySimulatorTests
 {
     private static string GetSamplePath()

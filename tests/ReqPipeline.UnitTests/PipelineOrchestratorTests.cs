@@ -11,6 +11,8 @@ using ReqPipeline.Core.StaticAnalysis; // ※PipelineOrchestratorのネームス
 
 namespace ReqPipeline.UnitTests;
 
+[Trait("Category", "Requirement")]
+[Trait("REQ", "REQ-CORE-011")]
 public class PipelineOrchestratorTests
 {
     [Fact]

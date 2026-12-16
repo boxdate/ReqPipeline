@@ -5,9 +5,14 @@ using ReqPipeline.Core.Validation;
 
 namespace ReqPipeline.UnitTests;
 
+[Trait("Category", "Requirement")]
 public class SpecPacketExporterTests
 {
     [Fact]
+    [Trait("REQ", "REQ-CORE-050")]
+    [Trait("REQ", "REQ-CORE-051")]
+    [Trait("REQ", "REQ-CORE-052")]
+    [Trait("REQ", "REQ-CORE-053")]
     public void ExportCreate_DoorLockFullAndScoped_EmitsCanonicalMarkdownAndSubgraphJson()
     {
         var doc = ChangeImpactAnalyzerTests.LoadDoorLockSample();
@@ -58,6 +63,8 @@ public class SpecPacketExporterTests
     }
 
     [Fact]
+    [Trait("REQ", "REQ-CORE-050")]
+    [Trait("REQ", "REQ-CORE-051")]
     public void ExportDelta_DoorLockV10ToV11AutoLock_EmitsChangeSummaryFilterAndSubgraphJson()
     {
         var baseline = ChangeImpactAnalyzerTests.LoadDoorLockSample();
@@ -88,6 +95,7 @@ public class SpecPacketExporterTests
     }
 
     [Fact]
+    [Trait("REQ", "REQ-CORE-051")]
     public void ExportCreate_WithBlockingLint008Conflict_EmitsWarningCalloutAndErrorCount()
     {
         var doc = ChangeImpactAnalyzerTests.LoadDoorLockSample();
@@ -128,6 +136,7 @@ public class SpecPacketExporterTests
     }
 
     [Fact]
+    [Trait("REQ", "REQ-INFRA-001")]
     public void WebAssets_LocalJsBundlesExistAndAppRazorHasNoExternalCdnLinks()
     {
         var dir = new DirectoryInfo(AppContext.BaseDirectory);

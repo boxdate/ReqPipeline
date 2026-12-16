@@ -5,6 +5,7 @@ using ReqPipeline.Core.Validation;
 
 namespace ReqPipeline.UnitTests;
 
+[Trait("Category", "Requirement")]
 public class V22LanguageAndCompatibilityTests
 {
     private static readonly Regex JapaneseCharRegex = new(@"[\u3040-\u30FF\u4E00-\u9FFF]", RegexOptions.Compiled);
@@ -26,6 +27,8 @@ public class V22LanguageAndCompatibilityTests
     }
 
     [Theory]
+    [Trait("REQ", "REQ-CORE-001")]
+    [Trait("REQ", "REQ-CORE-060")]
     [InlineData("2.0", null, "ja")]
     [InlineData("2.1", null, "ja")]
     [InlineData("2.1", "", "ja")]
@@ -57,6 +60,9 @@ public class V22LanguageAndCompatibilityTests
     }
 
     [Fact]
+    [Trait("REQ", "REQ-CORE-001")]
+    [Trait("REQ", "REQ-CORE-060")]
+    [Trait("REQ", "REQ-CORE-064")]
     public void LegacyV21JapaneseDocument_LoadsAsJapaneseAndPreservesJapaneseEarsAndSysmlV2()
     {
         const string legacyV21Json = """
@@ -127,6 +133,9 @@ public class V22LanguageAndCompatibilityTests
     }
 
     [Theory]
+    [Trait("REQ", "REQ-CORE-001")]
+    [Trait("REQ", "REQ-CORE-060")]
+    [Trait("REQ", "REQ-CORE-064")]
     [InlineData("doorlock-sample.v2.json")]
     [InlineData("crud-sample.v2.json")]
     public void EnglishSamples_HaveNoJapaneseCharactersInJsonOrSysmlV2Output(string sampleFile)
@@ -147,6 +156,7 @@ public class V22LanguageAndCompatibilityTests
     }
 
     [Fact]
+    [Trait("REQ", "REQ-CORE-011")]
     public void GraphLinter_AcWarnings_UseUnifiedV22EnglishTerminology()
     {
         var doc = KnowledgeGraphDocument.CreateEmpty("AC Linter Terminology Test", includeDefaultCrudBehaviors: true);

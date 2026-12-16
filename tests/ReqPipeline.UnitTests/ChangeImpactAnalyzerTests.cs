@@ -3,6 +3,7 @@ using ReqPipeline.Core.Domain;
 
 namespace ReqPipeline.UnitTests;
 
+[Trait("Category", "Requirement")]
 public class ChangeImpactAnalyzerTests
 {
     internal static KnowledgeGraphDocument LoadDoorLockSample()
@@ -126,6 +127,9 @@ public class ChangeImpactAnalyzerTests
     }
 
     [Fact]
+    [Trait("REQ", "REQ-CORE-030")]
+    [Trait("REQ", "REQ-CORE-031")]
+    [Trait("REQ", "REQ-CORE-033")]
     public void Analyze_DoorLockV10ToV11AutoLock_ComputesDirectAndLateralImpactAccurately()
     {
         var baseline = LoadDoorLockSample();
@@ -156,6 +160,7 @@ public class ChangeImpactAnalyzerTests
     }
 
     [Fact]
+    [Trait("REQ", "REQ-CORE-032")]
     public void Analyze_DeletedRequirementAndGlossaryTerm_FlagsOrphanReferences()
     {
         var baseline = LoadDoorLockSample();

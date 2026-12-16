@@ -7,6 +7,8 @@ using ReqPipeline.Core.StaticAnalysis;
 
 namespace ReqPipeline.UnitTests;
 
+[Trait("Category", "Requirement")]
+[Trait("REQ", "REQ-CORE-011")]
 public class GlossaryVerifierTests
 {
     [Fact]

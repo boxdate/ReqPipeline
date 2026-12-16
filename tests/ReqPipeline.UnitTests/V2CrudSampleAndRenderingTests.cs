@@ -4,6 +4,7 @@ using ReqPipeline.Core.Validation;
 
 namespace ReqPipeline.UnitTests;
 
+[Trait("Category", "Requirement")]
 public class V2CrudSampleAndRenderingTests
 {
     private static string GetSamplePath()
@@ -23,6 +24,7 @@ public class V2CrudSampleAndRenderingTests
     }
 
     [Fact]
+    [Trait("REQ", "REQ-CORE-001")]
     public void CrudSampleJson_DeserializesAndRoundTripsWithStringEnums()
     {
         var rawJson = File.ReadAllText(GetSamplePath());
@@ -56,6 +58,7 @@ public class V2CrudSampleAndRenderingTests
     }
 
     [Fact]
+    [Trait("REQ", "REQ-CORE-011")]
     public void CrudSampleJson_PassesGraphLinterWithZeroErrors()
     {
         var doc = KnowledgeGraphDocument.FromJson(File.ReadAllText(GetSamplePath()));
@@ -67,6 +70,7 @@ public class V2CrudSampleAndRenderingTests
     }
 
     [Fact]
+    [Trait("REQ", "REQ-CORE-060")]
     public void CrudSampleJson_RendersExpectedEnglishUsdmMarkdownHierarchy()
     {
         var doc = KnowledgeGraphDocument.FromJson(File.ReadAllText(GetSamplePath()));
@@ -88,6 +92,7 @@ public class V2CrudSampleAndRenderingTests
     }
 
     [Fact]
+    [Trait("REQ", "REQ-CORE-060")]
     public void JapaneseDocument_RendersJapaneseEarsAndUsdmMarkdownRegression()
     {
         var doc = new KnowledgeGraphDocument
@@ -196,6 +201,7 @@ public class V2CrudSampleAndRenderingTests
     }
 
     [Fact]
+    [Trait("REQ", "REQ-CORE-060")]
     public void CrudSampleJson_RendersExpectedEnglishEarsSentences()
     {
         var doc = KnowledgeGraphDocument.FromJson(File.ReadAllText(GetSamplePath()));
@@ -219,6 +225,7 @@ public class V2CrudSampleAndRenderingTests
     }
 
     [Fact]
+    [Trait("REQ", "REQ-CORE-060")]
     public void JapaneseRequirementRenderer_SupportsAllFiveEarsPatternsAndBehaviors()
     {
         var glossary = new List<ApprovedGlossaryTerm>
@@ -323,6 +330,7 @@ public class V2CrudSampleAndRenderingTests
     }
 
     [Fact]
+    [Trait("REQ", "REQ-CORE-060")]
     public void Renderers_HandleProhibitFallbackAndProhibitedToValue()
     {
         var glossary = new List<ApprovedGlossaryTerm>
@@ -431,6 +439,8 @@ public class V2CrudSampleAndRenderingTests
     }
 
     [Fact]
+    [Trait("REQ", "REQ-CORE-001")]
+    [Trait("REQ", "REQ-CORE-060")]
     public void GlossaryMetadata_BooleanAndEnumValueLabels_RenderAndRoundTrip()
     {
         var doc = new KnowledgeGraphDocument

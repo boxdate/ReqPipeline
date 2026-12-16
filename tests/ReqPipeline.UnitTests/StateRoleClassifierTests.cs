@@ -3,6 +3,8 @@ using ReqPipeline.Core.Export;
 
 namespace ReqPipeline.UnitTests;
 
+[Trait("Category", "Requirement")]
+[Trait("REQ", "REQ-CORE-040")]
 public class StateRoleClassifierTests
 {
     [Fact]

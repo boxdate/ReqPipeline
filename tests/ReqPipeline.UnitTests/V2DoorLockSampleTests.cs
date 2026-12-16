@@ -5,6 +5,7 @@ using ReqPipeline.Core.Validation;
 
 namespace ReqPipeline.UnitTests;
 
+[Trait("Category", "Requirement")]
 public class V2DoorLockSampleTests
 {
     private static string GetSamplePath()
@@ -24,6 +25,7 @@ public class V2DoorLockSampleTests
     }
 
     [Fact]
+    [Trait("REQ", "REQ-CORE-001")]
     public void DoorLockSampleJson_DeserializesWithFiveControlVerbsAndZeroCrudVerbs()
     {
         var doc = KnowledgeGraphDocument.FromJson(File.ReadAllText(GetSamplePath()));
@@ -53,6 +55,7 @@ public class V2DoorLockSampleTests
     }
 
     [Fact]
+    [Trait("REQ", "REQ-CORE-011")]
     public void DoorLockSampleJson_PassesGraphLinterWithZeroDiagnostics()
     {
         var doc = KnowledgeGraphDocument.FromJson(File.ReadAllText(GetSamplePath()));
@@ -63,6 +66,8 @@ public class V2DoorLockSampleTests
     }
 
     [Fact]
+    [Trait("REQ", "REQ-CORE-010")]
+    [Trait("REQ", "REQ-CORE-011")]
     public void DoorLockSampleJson_RemovingDrivingPreconditionFromUnlock_TriggersLint008()
     {
         var doc = KnowledgeGraphDocument.FromJson(File.ReadAllText(GetSamplePath()));
@@ -79,6 +84,8 @@ public class V2DoorLockSampleTests
     }
 
     [Fact]
+    [Trait("REQ", "REQ-CORE-010")]
+    [Trait("REQ", "REQ-CORE-011")]
     public void DoorLockSampleJson_RemovingDoorClosedPreconditionFromLock_TriggersLint008AgainstStateDrivenInterlock()
     {
         var doc = KnowledgeGraphDocument.FromJson(File.ReadAllText(GetSamplePath()));
@@ -94,6 +101,7 @@ public class V2DoorLockSampleTests
     }
 
     [Fact]
+    [Trait("REQ", "REQ-CORE-061")]
     public void DoorLockSampleJson_BuildsCyclicTwoStateFsmForDoorLockState()
     {
         var doc = KnowledgeGraphDocument.FromJson(File.ReadAllText(GetSamplePath()));
@@ -119,6 +127,7 @@ public class V2DoorLockSampleTests
     }
 
     [Fact]
+    [Trait("REQ", "REQ-CORE-062")]
     public void DoorLockSampleJson_PresetJourneysBehaveAsExpected()
     {
         var doc = KnowledgeGraphDocument.FromJson(File.ReadAllText(GetSamplePath()));
@@ -144,6 +153,7 @@ public class V2DoorLockSampleTests
     }
 
     [Fact]
+    [Trait("REQ", "REQ-CORE-060")]
     public void DoorLockSampleJson_RendersExpectedEnglishEarsSentences()
     {
         var doc = KnowledgeGraphDocument.FromJson(File.ReadAllText(GetSamplePath()));
