@@ -6,6 +6,7 @@ using ReqPipeline.Core.Validation;
 
 namespace ReqPipeline.UnitTests;
 
+[Trait("Category", "Requirement")]
 public class AchievementCriteriaTests
 {
     private static string GetSamplePath(string fileName)
@@ -128,6 +129,8 @@ public class AchievementCriteriaTests
     };
 
     [Fact]
+    [Trait("REQ", "REQ-CORE-001")]
+    [Trait("REQ", "REQ-CORE-003")]
     public void CreateEmpty_InitializesSchema22WithEmptyCollectionsLanguageAndOptionalCrudBehaviors()
     {
         var empty = KnowledgeGraphDocument.CreateEmpty("Elevator Door Control Specification", "Zero-base door control design");
@@ -164,6 +167,7 @@ public class AchievementCriteriaTests
     }
 
     [Fact]
+    [Trait("REQ", "REQ-CORE-001")]
     public void FromJson_SupportsV20BackwardCompatibilityWithoutAchievementCriteriaProperty()
     {
         const string legacyV20Json = """
@@ -229,6 +233,7 @@ public class AchievementCriteriaTests
     }
 
     [Fact]
+    [Trait("REQ", "REQ-CORE-001")]
     public void FromJson_RejectsUnsupportedSchemaVersion()
     {
         const string unsupportedJson = """
@@ -243,6 +248,7 @@ public class AchievementCriteriaTests
     }
 
     [Fact]
+    [Trait("REQ", "REQ-CORE-001")]
     public void AchievementCriterion_RoundTripsThroughJson()
     {
         var doc = CreateBaseAcDocument();
@@ -275,6 +281,7 @@ public class AchievementCriteriaTests
     }
 
     [Fact]
+    [Trait("REQ", "REQ-CORE-011")]
     public void GraphLinter_AcRules_DetectsAllErrorsAndWarnings()
     {
         var doc = CreateBaseAcDocument();
@@ -337,6 +344,7 @@ public class AchievementCriteriaTests
     }
 
     [Fact]
+    [Trait("REQ", "REQ-CORE-011")]
     public void GraphLinter_AcManyToManyAndManualVerificationNote_ProducesNoAcDiagnostics()
     {
         var doc = CreateBaseAcDocument();
@@ -367,6 +375,8 @@ public class AchievementCriteriaTests
     }
 
     [Fact]
+    [Trait("REQ", "REQ-CORE-031")]
+    [Trait("REQ", "REQ-CORE-065")]
     public void AcTraceabilityAnalyzer_ExcludesSystemAndActorFromLateralImpact_AndDetectsSharedDomainTerms()
     {
         var doc = CreateBaseAcDocument();
@@ -425,6 +435,7 @@ public class AchievementCriteriaTests
     }
 
     [Fact]
+    [Trait("REQ", "REQ-CORE-031")]
     public void AcTraceabilityAnalyzer_DetectsExpectedLateralImpactsInSamples()
     {
         var doorLockDoc = KnowledgeGraphDocument.FromJson(File.ReadAllText(GetSamplePath("doorlock-sample.v2.json")));

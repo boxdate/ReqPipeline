@@ -106,7 +106,10 @@ public static class StateSpaceExpander
             .GroupBy(b => b.BehaviorDefId, StringComparer.Ordinal)
             .ToDictionary(g => g.Key, g => g.First(), StringComparer.Ordinal);
 
-        var roleById = allRoles.ToDictionary(r => r.TermId, StringComparer.Ordinal);
+        var roleById = allRoles
+            .Where(r => !string.IsNullOrWhiteSpace(r.TermId))
+            .GroupBy(r => r.TermId, StringComparer.Ordinal)
+            .ToDictionary(g => g.Key, g => g.First(), StringComparer.Ordinal);
 
         // Collect all scoped Atomic requirements targeting this Controlled State
         var transitions = new List<CanonicalRequirementNode>();
@@ -183,14 +186,34 @@ public static class StateSpaceExpander
         // Build compact FSM slice (always useful for fallback and summary)
         var compactSlice = BuildCompactSlice(transitions, prohibits, glossaryById);
 
-        // Compute Cartesian product size safely
+        // Compute Cartesian product size safely without throwing OverflowException
         long totalSize = controlledState.AllowedValues.Count;
+        var overflowed = false;
         foreach (var obs in relevantObserved)
         {
-            totalSize = checked(totalSize * obs.AllowedValues.Count);
+            var factor = obs.AllowedValues.Count;
+            if (factor > 0 && totalSize > long.MaxValue / factor)
+            {
+                totalSize = long.MaxValue;
+                overflowed = true;
+                break;
+            }
+
+            totalSize *= factor;
         }
+
         var effectiveEventCount = Math.Max(1, scopedEventIds.Count);
-        totalSize = checked(totalSize * effectiveEventCount);
+        if (!overflowed)
+        {
+            if (effectiveEventCount > 0 && totalSize > long.MaxValue / effectiveEventCount)
+            {
+                totalSize = long.MaxValue;
+            }
+            else
+            {
+                totalSize *= effectiveEventCount;
+            }
+        }
 
         if (scopedEventIds.Count == 0 || totalSize > maxCells)
         {

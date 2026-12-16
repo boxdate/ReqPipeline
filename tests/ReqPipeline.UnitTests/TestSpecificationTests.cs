@@ -5,6 +5,8 @@ using ReqPipeline.Core.Testing;
 
 namespace ReqPipeline.UnitTests;
 
+[Trait("Category", "Requirement")]
+[Trait("REQ", "REQ-CORE-063")]
 public class TestSpecificationTests
 {
     private static string GetSamplePath(string fileName)
@@ -27,6 +29,7 @@ public class TestSpecificationTests
         KnowledgeGraphDocument.FromJson(File.ReadAllText(GetSamplePath(fileName)));
 
     [Theory]
+    [Trait("REQ", "REQ-CORE-002")]
     [InlineData("crud-sample.v2.json")]
     [InlineData("doorlock-sample.v2.json")]
     public void Generate_IsDeterministicAcrossRepeatedRuns(string sampleFile)
@@ -441,6 +444,7 @@ public class TestSpecificationTests
     }
 
     [Fact]
+    [Trait("REQ", "REQ-CORE-060")]
     public void JourneyTestCase_ThenIsMultilineAndLocalizedForEnAndJa()
     {
         var crudSpec = TestSpecificationGenerator.Generate(LoadSample("crud-sample.v2.json"));

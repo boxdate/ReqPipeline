@@ -3,6 +3,8 @@ using ReqPipeline.Core.Domain;
 
 namespace ReqPipeline.UnitTests;
 
+[Trait("Category", "Requirement")]
+[Trait("REQ", "REQ-CORE-020")]
 public class SpecDiffEngineTests
 {
     private static KnowledgeGraphDocument LoadDoorLockSample()
@@ -25,6 +27,8 @@ public class SpecDiffEngineTests
         KnowledgeGraphDocument.FromJson(doc.ToJson());
 
     [Fact]
+    [Trait("REQ", "REQ-CORE-022")]
+    [Trait("REQ", "REQ-CORE-033")]
     public void Diff_IdenticalDocuments_YieldsZeroChanges()
     {
         var baseline = LoadDoorLockSample();
@@ -57,6 +61,7 @@ public class SpecDiffEngineTests
     }
 
     [Fact]
+    [Trait("REQ", "REQ-CORE-021")]
     public void Diff_DetectsAddedModifiedDeletedAcrossAllEntityTypes()
     {
         var baseline = LoadDoorLockSample();

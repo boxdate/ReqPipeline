@@ -3,6 +3,8 @@ using ReqPipeline.Core.Rendering;
 
 namespace ReqPipeline.UnitTests;
 
+[Trait("Category", "Requirement")]
+[Trait("REQ", "REQ-CORE-064")]
 public class SysmlGenerationTests
 {
     private static string GetSamplePath(string fileName)
@@ -25,6 +27,7 @@ public class SysmlGenerationTests
         KnowledgeGraphDocument.FromJson(File.ReadAllText(GetSamplePath(fileName)));
 
     [Fact]
+    [Trait("REQ", "REQ-CORE-002")]
     public void RequirementDiagramRenderer_DoorLock_RendersSolidDashedProhibitAndManyToManyVerify()
     {
         var doc = LoadSample("doorlock-sample.v2.json");
@@ -141,6 +144,7 @@ public class SysmlGenerationTests
     }
 
     [Fact]
+    [Trait("REQ", "REQ-CORE-003")]
     public void RequirementDiagramRenderer_EmptyOrUnmatchedFilter_ReturnsEmptyStringSafely()
     {
         var empty = KnowledgeGraphDocument.CreateEmpty("空プロジェクト");
@@ -213,6 +217,7 @@ public class SysmlGenerationTests
     }
 
     [Fact]
+    [Trait("REQ", "REQ-CORE-002")]
     public void SysmlV2Exporter_DoorLock_FullScope_ExportsAllSectionsDeterministically()
     {
         var doc = LoadSample("doorlock-sample.v2.json");
@@ -299,6 +304,7 @@ public class SysmlGenerationTests
     }
 
     [Fact]
+    [Trait("REQ", "REQ-CORE-003")]
     public void SysmlV2Exporter_EmptyDocument_GeneratesValidPackageWithoutErrors()
     {
         var empty = KnowledgeGraphDocument.CreateEmpty("空プロジェクト");
