@@ -52,7 +52,7 @@ ReqPipeline integrates two practical Japanese requirements-engineering practices
 git clone https://github.com/boxdate/ReqPipeline.git
 cd ReqPipeline
 
-# Run the unit test suite (137 xUnit tests)
+# Run the unit test suite (158 xUnit tests: Requirement, PBT, Adversarial)
 dotnet test
 
 # Launch the Blazor Web Workbench (default: http://localhost:5087)
@@ -97,7 +97,7 @@ The header provides 9 tabs (`Workbench`, `Glossary`, `Behaviors`, `Spec`, `FSM`,
 
 * `src/ReqPipeline.Core/`: Schema `2.2`/`2.3` Domain AST (`KnowledgeGraphDocument`, `AchievementCriterion`, `BehaviorCatalogModels`), `Diff/` (`SpecDiffEngine`, `ChangeImpactAnalyzer`), `Export/` (`StateRoleClassifier`, `StateSpaceExpander`, `SpecPacketExporter`), `Graph/` (`GraphLintOverlay`), `AcTraceabilityAnalyzer`, `KnowledgeGraphViewModelBuilder`, `GraphLinter`, `FsmGraphBuilder`, `JourneySimulator`, `Testing` (`TestSpecificationGenerator`, `GherkinTestExporter`, `CsvTestExporter`, `MarkdownTestExporter`), and renderers (`RequirementRenderer`, `EnglishRequirementRenderer`, `JapaneseRequirementRenderer`, `UsdmMarkdownRenderer`, `FsmMermaidRenderer`, `SysmlRequirementDiagramRenderer`, `SysmlV2Exporter`).
 * `src/ReqPipeline.Web/`: Blazor Interactive Server Workbench (`Home`, `GlossaryEditor`, `BehaviorsEditor`, `UsdmView`, `FsmView`, `JourneyView`, `TestView`, `Graph`, `DiffView`, shared `EmptyState`, `SysmlCodeViewer`, `UiIcon`) with locally bundled offline assets in `wwwroot/lib/`.
-* `tests/ReqPipeline.UnitTests/`: 137 xUnit tests covering Schema compatibility, `SpecDiffEngine`, `ChangeImpactAnalyzer`, `StateRoleClassifier`, `StateSpaceExpander`, `SpecPacketExporter`, `GraphLintOverlay`, AC Traceability, `GraphLinter`, `FsmGraphBuilder`, `JourneySimulator`, SysML diagram & SysML v2 export, `KnowledgeGraphViewModelBuilder`, `TestSpecificationGenerator`, and bundled sample datasets.
+* `tests/ReqPipeline.UnitTests/`: 158 xUnit tests (`Requirement`, `PBT` via CsCheck, and `Adversarial`) covering Schema compatibility, `SpecDiffEngine`, `ChangeImpactAnalyzer`, `StateRoleClassifier`, `StateSpaceExpander`, `SpecPacketExporter`, `GraphLintOverlay`, AC Traceability, `GraphLinter`, `FsmGraphBuilder`, `JourneySimulator`, SysML diagram & SysML v2 export, `KnowledgeGraphViewModelBuilder`, `TestSpecificationGenerator`, and bundled sample datasets.
 * `samples/`: Native English sample documents (`doorlock-sample.v2.json`, `doorlock-sample.v2.baseline.json`, `crud-sample.v2.json`).
 * `docs/wiki/`: Official MkDocs Material documentation source ([GitHub Pages](https://boxdate.github.io/ReqPipeline/), [Quick Start & Tutorial](docs/wiki/tutorial.md)).
 * `docs/requirements_dev/`: Internal design notes and versioned implementation specifications (excluded from MkDocs builds).

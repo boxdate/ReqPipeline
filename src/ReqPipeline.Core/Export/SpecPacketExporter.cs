@@ -96,18 +96,26 @@ public static class SpecPacketExporter
 
         if (mode == SpecPacketMode.Delta && diff is not null)
         {
-            targetAcIds = options.TargetAcIds is { Count: > 0 }
-                ? options.TargetAcIds.Where(id => !string.IsNullOrWhiteSpace(id)).Distinct(StringComparer.Ordinal).OrderBy(id => id, StringComparer.Ordinal).ToList()
-                : diff.Impact.DirectlyImpactedAcIds.ToList();
+            targetAcIds = (options.TargetAcIds is { Count: > 0 }
+                    ? options.TargetAcIds
+                    : diff.Impact.DirectlyImpactedAcIds)
+                .Where(id => !string.IsNullOrWhiteSpace(id))
+                .Distinct(StringComparer.Ordinal)
+                .OrderBy(id => id, StringComparer.Ordinal)
+                .ToList();
 
             lateralGuardrails = diff.Impact.LaterallyImpactedAcs
+                .OrderBy(entry => entry.AcId, StringComparer.Ordinal)
                 .Select(entry => new LateralGuardrailInfo(
                     entry.AcId,
                     acById.TryGetValue(entry.AcId, out var ac) ? ac.Title : entry.AcId,
                     entry.SharedStateVariables
+                        .OrderBy(id => id, StringComparer.Ordinal)
                         .Select(id => glossaryById.TryGetValue(id, out var t) ? $"{t.CanonicalName} (`{id}`)" : id)
                         .ToList(),
-                    entry.TriggeringEntityIds))
+                    entry.TriggeringEntityIds
+                        .OrderBy(id => id, StringComparer.Ordinal)
+                        .ToList()))
                 .ToList();
         }
         else
@@ -171,7 +179,11 @@ public static class SpecPacketExporter
                 .ToList();
         }
 
-        var lateralAcIds = lateralGuardrails.Select(l => l.AcId).ToList();
+        var lateralAcIds = lateralGuardrails
+            .Select(l => l.AcId)
+            .Distinct(StringComparer.Ordinal)
+            .OrderBy(id => id, StringComparer.Ordinal)
+            .ToList();
 
         // 4. Collect scoped requirements (Target composites + atomics + lateral PROHIBIT guardrails on shared controlled states)
         var targetCompositeIds = new HashSet<string>(StringComparer.Ordinal);
@@ -423,7 +435,12 @@ public static class SpecPacketExporter
             sb.AppendLine("## 0. Change Summary & Regression Filter");
             sb.AppendLine($"- **Comparison:** `{diff.BaselineLabel}` → `{diff.CurrentLabel}`");
 
-            var changed = diff.Entities.Where(e => e.Kind != DiffChangeKind.Unchanged).ToList();
+            var changed = diff.Entities
+                .Where(e => e.Kind != DiffChangeKind.Unchanged)
+                .OrderBy(e => e.EntityType)
+                .ThenBy(e => e.EntityId, StringComparer.Ordinal)
+                .ThenBy(e => e.Kind)
+                .ToList();
             if (changed.Count == 0)
             {
                 sb.AppendLine("- No structural changes detected.");
@@ -434,7 +451,10 @@ public static class SpecPacketExporter
                 {
                     var tag = entity.Kind.ToString().ToUpperInvariant();
                     sb.AppendLine($"- `[{tag}]` **{entity.EntityType}** `{entity.EntityId}` — {entity.DisplayLabel}");
-                    foreach (var fc in entity.Changes)
+                    foreach (var fc in entity.Changes
+                        .OrderBy(c => c.FieldName, StringComparer.Ordinal)
+                        .ThenBy(c => c.Before, StringComparer.Ordinal)
+                        .ThenBy(c => c.After, StringComparer.Ordinal))
                     {
                         sb.AppendLine($"  - `{fc.FieldName}`: `{fc.Before ?? "(none)"}` → `{fc.After ?? "(none)"}`");
                     }
@@ -450,7 +470,12 @@ public static class SpecPacketExporter
             if (diff.Impact.OrphanReferences.Count > 0)
             {
                 sb.AppendLine("- **Deleted-Reference Orphan Warnings:**");
-                foreach (var orphan in diff.Impact.OrphanReferences)
+                foreach (var orphan in diff.Impact.OrphanReferences
+                    .OrderBy(o => o.ReferencingEntityType)
+                    .ThenBy(o => o.ReferencingEntityId, StringComparer.Ordinal)
+                    .ThenBy(o => o.DeletedEntityType)
+                    .ThenBy(o => o.DeletedEntityId, StringComparer.Ordinal)
+                    .ThenBy(o => o.FieldName, StringComparer.Ordinal))
                 {
                     sb.AppendLine($"  - `{orphan.ReferencingEntityType}` `{orphan.ReferencingEntityId}` still references deleted `{orphan.DeletedEntityType}` `{orphan.DeletedEntityId}` in `{orphan.FieldName}`.");
                 }

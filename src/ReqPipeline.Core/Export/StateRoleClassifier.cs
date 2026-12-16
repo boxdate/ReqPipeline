@@ -78,7 +78,7 @@ public static class StateRoleClassifier
         var results = new List<StateRoleInfo>();
         var seenTermIds = new HashSet<string>(StringComparer.Ordinal);
 
-        foreach (var term in document.Glossary)
+        foreach (var term in document.Glossary.OrderBy(t => t.Id, StringComparer.Ordinal))
         {
             if (term.ConceptType is not (ConceptType.LifecycleState or ConceptType.StateVariable))
             {

@@ -289,6 +289,61 @@ public class CoreAdversarialTests
         AssertAllMarkdownTablesWellFormed(artifactFallback.Markdown);
     }
 
+    [Fact]
+    [Trait("REQ", "REQ-CORE-054")]
+    [Trait("Category", "Adversarial")]
+    public void SpecPacketExporter_DuplicateEventCanonicalNamesInShuffledOrder_ProducesIdenticalMarkdownAndJson()
+    {
+        // Regression for seed 46wroOfjUlb2: two event terms sharing the same CanonicalName
+        // must deterministically flag the lexicographically larger TermId (TERM-EVT-P865) as LINT-009
+        // regardless of Glossary array order.
+        var docOrderA = DocumentGenerators.CloneDoorLock();
+        docOrderA.Glossary.Add(new ApprovedGlossaryTerm
+        {
+            Id = "TERM-EVT-P598",
+            CanonicalName = "PerturbEvent42",
+            DisplayName = "Perturb Event",
+            ConceptType = ConceptType.Event
+        });
+        docOrderA.Glossary.Add(new ApprovedGlossaryTerm
+        {
+            Id = "TERM-EVT-P865",
+            CanonicalName = "PerturbEvent42",
+            DisplayName = "Perturb Event",
+            ConceptType = ConceptType.Event
+        });
+
+        var docOrderB = DocumentGenerators.CloneDoorLock();
+        docOrderB.Glossary.Add(new ApprovedGlossaryTerm
+        {
+            Id = "TERM-EVT-P865",
+            CanonicalName = "PerturbEvent42",
+            DisplayName = "Perturb Event",
+            ConceptType = ConceptType.Event
+        });
+        docOrderB.Glossary.Add(new ApprovedGlossaryTerm
+        {
+            Id = "TERM-EVT-P598",
+            CanonicalName = "PerturbEvent42",
+            DisplayName = "Perturb Event",
+            ConceptType = ConceptType.Event
+        });
+
+        var shuffled = DocumentGenerators.ShuffleAllCollections(docOrderA, seed: 8);
+
+        var artifactA = SpecPacketExporter.ExportCreate(docOrderA);
+        var artifactB = SpecPacketExporter.ExportCreate(docOrderB);
+        var artifactShuffled = SpecPacketExporter.ExportCreate(shuffled);
+
+        Assert.Equal(artifactA.Markdown, artifactB.Markdown);
+        Assert.Equal(artifactA.SubgraphJson, artifactB.SubgraphJson);
+        Assert.Equal(artifactA.Markdown, artifactShuffled.Markdown);
+        Assert.Equal(artifactA.SubgraphJson, artifactShuffled.SubgraphJson);
+
+        Assert.Contains("`LINT-009` (`TERM-EVT-P865`)", artifactA.Markdown);
+        Assert.DoesNotContain("`LINT-009` (`TERM-EVT-P598`)", artifactA.Markdown);
+    }
+
     private static void AssertAllMarkdownTablesWellFormed(string markdown)
     {
         var lines = markdown.Replace("\r\n", "\n").Split('\n');
