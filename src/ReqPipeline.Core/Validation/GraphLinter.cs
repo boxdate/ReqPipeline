@@ -679,7 +679,9 @@ public sealed class GraphLinter
     {
         var seenCanonicalNames = new HashSet<string>(StringComparer.Ordinal);
 
-        foreach (var term in glossary)
+        foreach (var term in glossary
+            .OrderBy(t => t.Id, StringComparer.Ordinal)
+            .ThenBy(t => t.CanonicalName, StringComparer.Ordinal))
         {
             var targetId = string.IsNullOrWhiteSpace(term.Id) ? term.CanonicalName : term.Id;
 
@@ -724,7 +726,7 @@ public sealed class GraphLinter
                 }
             }
 
-            foreach (var key in term.LogicalType.ValueLabels.Keys)
+            foreach (var key in term.LogicalType.ValueLabels.Keys.OrderBy(k => k, StringComparer.Ordinal))
             {
                 if (!term.LogicalType.IsValidValue(key))
                 {
