@@ -1,5 +1,6 @@
 # ReqPipeline V2.3.0
 
+[![CI](https://github.com/boxdate/ReqPipeline/actions/workflows/ci.yml/badge.svg)](https://github.com/boxdate/ReqPipeline/actions/workflows/ci.yml)
 [![.NET](https://img.shields.io/badge/.NET-10.0-purple.svg)](https://dotnet.microsoft.com/)
 [![Blazor](https://img.shields.io/badge/Blazor-Interactive_Server-512BD4.svg)](https://dotnet.microsoft.com/apps/aspnet/web-apps/blazor)
 [![Docs](https://img.shields.io/badge/Docs-GitHub_Pages-009688.svg)](https://boxdate.github.io/ReqPipeline/)

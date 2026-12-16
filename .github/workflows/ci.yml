@@ -1,0 +1,78 @@
+name: CI
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  dotnet-build-and-test:
+    name: Build, Test & Offline Guard (.NET 10)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup .NET 10
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "10.0.x"
+
+      - name: Restore dependencies
+        run: dotnet restore
+
+      - name: Build (Release, TreatWarningsAsErrors)
+        run: dotnet build --no-restore --configuration Release -p:TreatWarningsAsErrors=true
+
+      - name: Run unit test suite
+        run: dotnet test --no-build --configuration Release --verbosity normal
+
+      - name: Verify required test categories are non-empty
+        shell: bash
+        run: |
+          set -euo pipefail
+          for category in Requirement PBT Adversarial; do
+            count=$(dotnet test --no-build --configuration Release --list-tests --filter "Category=${category}" | grep -c '^    [^ ]' || true)
+            echo "Category=${category}: ${count} test(s)"
+            if [ "${count}" -le 0 ]; then
+              echo "::error::Expected at least 1 test with Category=${category}, but found 0."
+              exit 1
+            fi
+          done
+
+      - name: Offline Guard (REQ-INFRA-001)
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -d src/ReqPipeline.Web
+          if grep -rnE --exclude="VERSIONS.md" --exclude-dir="bin" --exclude-dir="obj" \
+            "(cdn\.jsdelivr\.net|unpkg\.com|cdnjs\.cloudflare\.com|fonts\.googleapis\.com)" \
+            src/ReqPipeline.Web/; then
+            echo "::error::External CDN reference detected in src/ReqPipeline.Web/ (violates REQ-INFRA-001)."
+            exit 1
+          fi
+          echo "Offline Guard passed: 0 external CDN references found."
+
+  docs-check:
+    name: Docs Strict Build (MkDocs Material)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install MkDocs Material
+        run: pip install mkdocs-material
+
+      - name: Build documentation strictly (REQ-INFRA-003)
+        run: mkdocs build --strict
