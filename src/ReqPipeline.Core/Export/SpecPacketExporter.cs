@@ -52,8 +52,13 @@ public static class SpecPacketExporter
         SpecDiffResult? diff,
         SpecPacketOptions options)
     {
-        // 1. Run static linter quality gate
-        var diagnostics = GraphLinter.Lint(document);
+        // 1. Run static linter quality gate (canonical order for input-order invariance)
+        var diagnostics = GraphLinter.Lint(document)
+            .OrderBy(d => d.Severity)
+            .ThenBy(d => d.RuleId, StringComparer.Ordinal)
+            .ThenBy(d => d.TargetId, StringComparer.Ordinal)
+            .ThenBy(d => d.Message, StringComparer.Ordinal)
+            .ToList();
         var errorCount = diagnostics.Count(d => d.Severity == LintSeverity.Error);
         var warningCount = diagnostics.Count(d => d.Severity == LintSeverity.Warning);
 
@@ -595,8 +600,8 @@ public static class SpecPacketExporter
                     sb.AppendLine($"*Exhaustive Cartesian truth table: {table.Rows.Count} / {table.TotalStateSpaceSize} cells (Priority: `NoOp` > `Blocked` > `Transitioned`).*");
                     sb.AppendLine();
 
-                    var headers = new List<string> { "Event", table.ControlledStateCanonicalName };
-                    headers.AddRange(table.RelevantObservedStates.Select(o => o.CanonicalName));
+                    var headers = new List<string> { "Event", EscapeMarkdownTableCell(table.ControlledStateCanonicalName) };
+                    headers.AddRange(table.RelevantObservedStates.Select(o => EscapeMarkdownTableCell(o.CanonicalName)));
                     headers.Add("Outcome");
                     headers.Add("Next State");
                     headers.Add("Rule / Note");
@@ -606,29 +611,39 @@ public static class SpecPacketExporter
 
                     foreach (var row in table.Rows)
                     {
-                        var cells = new List<string> { $"`{row.EventCanonicalName}`", $"`{row.ControlledStateValue}`" };
+                        var cells = new List<string>
+                        {
+                            FormatMarkdownCodeCell(row.EventCanonicalName),
+                            FormatMarkdownCodeCell(row.ControlledStateValue)
+                        };
                         foreach (var obs in table.RelevantObservedStates)
                         {
                             var val = row.ObservedStateValues.TryGetValue(obs.TermId, out var v) ? v : "-";
-                            cells.Add($"`{val}`");
+                            cells.Add(FormatMarkdownCodeCell(val));
                         }
-                        cells.Add(row.Outcome == TruthTableOutcome.Unspecified ? row.Note : $"`{row.Outcome}`");
-                        cells.Add($"`{row.ResultingControlledState}`");
-                        cells.Add(row.Note);
+                        cells.Add(row.Outcome == TruthTableOutcome.Unspecified
+                            ? EscapeMarkdownTableCell(row.Note)
+                            : FormatMarkdownCodeCell(row.Outcome.ToString()));
+                        cells.Add(FormatMarkdownCodeCell(row.ResultingControlledState));
+                        cells.Add(EscapeMarkdownTableCell(row.Note));
                         sb.AppendLine("| " + string.Join(" | ", cells) + " |");
                     }
                     sb.AppendLine();
                 }
                 else
                 {
-                    sb.AppendLine($"*State Transition Slice (FSM) fallback: total state-space size is {table.TotalStateSpaceSize} cells (exceeds {maxCells}-cell exhaustive cap or has no discrete trigger events).*");
+                    var totalSizeDisplay = table.TotalStateSpaceSize == long.MaxValue
+                        ? $">{long.MaxValue:N0} (overflow)"
+                        : table.TotalStateSpaceSize.ToString();
+                    sb.AppendLine($"*State Transition Slice (FSM) fallback: total state-space size is {totalSizeDisplay} cells (exceeds {maxCells}-cell exhaustive cap or has no discrete trigger events).*");
                     sb.AppendLine();
                     sb.AppendLine("| Requirement | Kind | Event | From | To | Preconditions |");
                     sb.AppendLine("| :--- | :--- | :--- | :--- | :--- | :--- |");
                     foreach (var entry in table.CompactSlice)
                     {
                         var kind = entry.IsProhibit ? "PROHIBIT" : "Transition";
-                        sb.AppendLine($"| `{entry.RequirementId}` | {kind} | `{entry.TriggerEventCanonicalName}` | `{entry.FromValue}` | `{entry.ToValue}` | {entry.PreconditionsSummary} |");
+                        sb.AppendLine(
+                            $"| {FormatMarkdownCodeCell(entry.RequirementId)} | {kind} | {FormatMarkdownCodeCell(entry.TriggerEventCanonicalName)} | {FormatMarkdownCodeCell(entry.FromValue)} | {FormatMarkdownCodeCell(entry.ToValue)} | {EscapeMarkdownTableCell(entry.PreconditionsSummary)} |");
                     }
                     sb.AppendLine();
                 }
@@ -846,5 +861,73 @@ public static class SpecPacketExporter
             string.Equals(v, defaultValue, StringComparison.Ordinal)
                 ? $"`{v}` (default)"
                 : $"`{v}`"));
+    }
+
+    private static string EscapeMarkdownTableCell(string? value)
+    {
+        if (string.IsNullOrEmpty(value))
+        {
+            return string.Empty;
+        }
+
+        var sb = new StringBuilder(value.Length + 8);
+        for (var i = 0; i < value.Length; i++)
+        {
+            var ch = value[i];
+            if (ch == '\r')
+            {
+                if (i + 1 < value.Length && value[i + 1] == '\n')
+                {
+                    i++;
+                }
+                sb.Append(' ');
+            }
+            else if (ch == '\n' || char.IsControl(ch))
+            {
+                sb.Append(' ');
+            }
+            else if (ch == '|')
+            {
+                sb.Append(@"\|");
+            }
+            else
+            {
+                sb.Append(ch);
+            }
+        }
+
+        return sb.ToString();
+    }
+
+    private static string FormatMarkdownCodeCell(string? value)
+    {
+        var escaped = EscapeMarkdownTableCell(value);
+        if (!escaped.Contains('`', StringComparison.Ordinal))
+        {
+            return $"`{escaped}`";
+        }
+
+        // CommonMark: use a backtick fence longer than any consecutive backtick run in content
+        var maxRun = 0;
+        var currentRun = 0;
+        foreach (var ch in escaped)
+        {
+            if (ch == '`')
+            {
+                currentRun++;
+                if (currentRun > maxRun)
+                {
+                    maxRun = currentRun;
+                }
+            }
+            else
+            {
+                currentRun = 0;
+            }
+        }
+
+        var fence = new string('`', maxRun + 1);
+        var needsPadding = escaped.StartsWith('`') || escaped.EndsWith('`') || escaped.StartsWith(' ') || escaped.EndsWith(' ');
+        return needsPadding ? $"{fence} {escaped} {fence}" : $"{fence}{escaped}{fence}";
     }
 }

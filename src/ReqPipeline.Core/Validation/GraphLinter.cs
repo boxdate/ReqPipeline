@@ -476,6 +476,7 @@ public sealed class GraphLinter
     {
         var atomics = requirements
             .Where(r => r.NodeKind == RequirementNodeKind.Atomic && r.Behavior is not null)
+            .OrderBy(r => r.Id, StringComparer.Ordinal)
             .ToList();
 
         for (var i = 0; i < atomics.Count; i++)
