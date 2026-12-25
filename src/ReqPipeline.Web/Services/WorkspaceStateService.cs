@@ -158,6 +158,7 @@ public sealed class WorkspaceStateService
         {
             "crud" => "crud-sample.v2.json",
             "doorlock" => "doorlock-sample.v2.json",
+            "starter" => "garbage-guide-starter.v2.json",
             _ => null
         };
 

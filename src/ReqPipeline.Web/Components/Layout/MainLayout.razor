@@ -92,6 +92,17 @@
                             <div class="v2-switcher-section-label">Samples</div>
 
                             <button type="button"
+                                    class="v2-switcher-item @(Workspace.ActiveSampleKey == "starter" ? "active" : "")"
+                                    role="menuitem"
+                                    @onclick='() => RequestSwitchSample("starter", "Garbage Guide (Quick Start Starter)")'>
+                                <span class="v2-switcher-item-text">Garbage Guide (Quick Start Starter)</span>
+                                @if (Workspace.ActiveSampleKey == "starter")
+                                {
+                                    <UiIcon Name="check" Size="13" />
+                                }
+                            </button>
+
+                            <button type="button"
                                     class="v2-switcher-item @(Workspace.ActiveSampleKey == "doorlock" ? "active" : "")"
                                     role="menuitem"
                                     @onclick='() => RequestSwitchSample("doorlock", "DoorLock (Embedded Safety)")'>

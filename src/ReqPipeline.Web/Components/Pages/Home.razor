@@ -756,6 +756,10 @@
                     </div>
                 </div>
 
+                @{
+                    var compositeSystems = Workspace.GetGlossaryByTypes(ConceptType.System);
+                    var compositeEvents = Workspace.GetGlossaryByTypes(ConceptType.Event);
+                }
                 <div class="row g-3 mb-3">
                     <div class="col-md-4">
                         <label class="slot-label">Subject System <span class="slot-type-hint">System</span></label>
@@ -763,11 +767,19 @@
                                 value="@(selected.SubjectSystemRef ?? "")"
                                 @onchange="e => { selected.SubjectSystemRef = EmptyToNull(e.Value?.ToString()); Workspace.NotifyChanged(); }">
                             <option value="">-- Unselected --</option>
-                            @foreach (var sys in Workspace.GetGlossaryByTypes(ConceptType.System))
+                            @foreach (var sys in compositeSystems)
                             {
                                 <option value="@sys.Id">@FormatTermOption(sys)</option>
                             }
                         </select>
+                        @if (compositeSystems.Count == 0)
+                        {
+                            <button type="button" class="v2-btn-link small mt-1"
+                                    @onclick='() => Navigation.NavigateTo("/glossary")'>
+                                <UiIcon Name="plus" Size="12" />
+                                <span>Add System in Glossary</span>
+                            </button>
+                        }
                     </div>
                     <div class="col-md-4">
                         <label class="slot-label">Shared Actor <span class="slot-type-hint">Actor</span></label>
@@ -787,11 +799,19 @@
                                 value="@(selected.TriggerEventRef ?? "")"
                                 @onchange="e => { selected.TriggerEventRef = EmptyToNull(e.Value?.ToString()); Workspace.NotifyChanged(); }">
                             <option value="">-- None --</option>
-                            @foreach (var evt in Workspace.GetGlossaryByTypes(ConceptType.Event))
+                            @foreach (var evt in compositeEvents)
                             {
                                 <option value="@evt.Id">@FormatTermOption(evt)</option>
                             }
                         </select>
+                        @if (compositeEvents.Count == 0)
+                        {
+                            <button type="button" class="v2-btn-link small mt-1"
+                                    @onclick='() => Navigation.NavigateTo("/glossary")'>
+                                <UiIcon Name="plus" Size="12" />
+                                <span>Add Event in Glossary</span>
+                            </button>
+                        }
                     </div>
                 </div>
 
@@ -1153,6 +1173,7 @@
                 <!-- ACTOR & TRIGGER SLOT -->
                 @if (ShowsTrigger(selected.EarsPattern))
                 {
+                    var triggerEvents = Workspace.GetGlossaryByTypes(ConceptType.Event);
                     <div class="slot-card">
                         <div class="row g-3">
                             <div class="col-md-6">
@@ -1179,17 +1200,26 @@
                                         value="@(selected.TriggerEventRef ?? "")"
                                         @onchange="e => { selected.TriggerEventRef = EmptyToNull(e.Value?.ToString()); Workspace.NotifyChanged(); }">
                                     <option value="">-- Select Event --</option>
-                                    @foreach (var evt in Workspace.GetGlossaryByTypes(ConceptType.Event))
+                                    @foreach (var evt in triggerEvents)
                                     {
                                         <option value="@evt.Id">@FormatTermOption(evt) (@evt.Id)</option>
                                     }
                                 </select>
+                                @if (triggerEvents.Count == 0)
+                                {
+                                    <button type="button" class="v2-btn-link small mt-1"
+                                            @onclick='() => Navigation.NavigateTo("/glossary")'>
+                                        <UiIcon Name="plus" Size="12" />
+                                        <span>Add Event in Glossary</span>
+                                    </button>
+                                }
                             </div>
                         </div>
                     </div>
                 }
 
                 <!-- SUBJECT & TIMING SLOT -->
+                var atomicSystems = Workspace.GetGlossaryByTypes(ConceptType.System);
                 <div class="slot-card">
                     <div class="row g-3 align-items-end">
                         <div class="col-md-6">
@@ -1201,11 +1231,19 @@
                                     value="@(selected.SubjectSystemRef ?? "")"
                                     @onchange="e => { selected.SubjectSystemRef = EmptyToNull(e.Value?.ToString()); Workspace.NotifyChanged(); }">
                                 <option value="">-- Select System --</option>
-                                @foreach (var sys in Workspace.GetGlossaryByTypes(ConceptType.System))
+                                @foreach (var sys in atomicSystems)
                                 {
                                     <option value="@sys.Id">@FormatTermOption(sys) (@sys.Id)</option>
                                 }
                             </select>
+                            @if (atomicSystems.Count == 0)
+                            {
+                                <button type="button" class="v2-btn-link small mt-1"
+                                        @onclick='() => Navigation.NavigateTo("/glossary")'>
+                                    <UiIcon Name="plus" Size="12" />
+                                    <span>Add System in Glossary</span>
+                                </button>
+                            }
                         </div>
 
                         <div class="col-md-6">
@@ -1267,9 +1305,16 @@
                             </div>
                             @if (Workspace.Document.BehaviorCatalog.Count == 0)
                             {
-                                <div class="v2-alert v2-alert-danger">
-                                    <UiIcon Name="x-circle" Size="15" />
-                                    <span>BehaviorCatalog is empty. Add verbs in the <a href="behaviors" class="v2-btn-link">Behaviors</a> tab.</span>
+                                <div class="v2-alert v2-alert-danger justify-content-between align-items-center flex-wrap gap-2">
+                                    <span class="d-inline-flex align-items-center gap-2">
+                                        <UiIcon Name="x-circle" Size="15" />
+                                        <span>BehaviorCatalog is empty.</span>
+                                    </span>
+                                    <button type="button" class="v2-btn v2-btn-xs v2-btn-outline-danger"
+                                            @onclick='() => Navigation.NavigateTo("/behaviors")'>
+                                        <UiIcon Name="plus" Size="12" />
+                                        <span>Add / Load Verbs in Behaviors</span>
+                                    </button>
                                 </div>
                             }
                             else
@@ -1326,6 +1371,14 @@
                                         </option>
                                     }
                                 </select>
+                                @if (targetCandidates.Count == 0)
+                                {
+                                    <button type="button" class="v2-btn-link small mt-1"
+                                            @onclick='() => Navigation.NavigateTo("/glossary")'>
+                                        <UiIcon Name="plus" Size="12" />
+                                        <span>Add @GetTargetTypeHint(selectedDef) in Glossary</span>
+                                    </button>
+                                }
                                 @{
                                     var targetMetaHint = GetTermMetadataHint(behavior.TargetTermRef);
                                 }
@@ -1597,7 +1650,20 @@
             var visibleDiagnostics = _showAllDiagnostics || !hasSelectedTarget
                 ? Workspace.Diagnostics
                 : selectedScopeDiagnostics;
+            var classifiedDiagnostics = DiagnosticDisplayClassifier.Classify(visibleDiagnostics);
         }
+
+        <div class="d-flex align-items-center flex-wrap gap-1 mb-2">
+            <span class="v2-badge @(classifiedDiagnostics.Errors.Count > 0 ? "v2-badge-danger" : "v2-badge-outline")">
+                Errors (@classifiedDiagnostics.Errors.Count)
+            </span>
+            <span class="v2-badge @(classifiedDiagnostics.SpecToDo.Count > 0 ? "v2-badge-warning" : "v2-badge-outline")">
+                Spec ToDo (@classifiedDiagnostics.SpecToDo.Count)
+            </span>
+            <span class="v2-badge @(classifiedDiagnostics.OtherWarnings.Count > 0 ? "v2-badge-warning" : "v2-badge-outline")">
+                Warnings (@classifiedDiagnostics.OtherWarnings.Count)
+            </span>
+        </div>
 
         @if (visibleDiagnostics.Count == 0)
         {
@@ -1608,22 +1674,76 @@
         }
         else
         {
-            @foreach (var diag in visibleDiagnostics)
+            @if (classifiedDiagnostics.Errors.Count > 0)
             {
-                var isErr = diag.Severity == LintSeverity.Error;
-                <div class="lint-item @(isErr ? "lint-item-error" : "lint-item-warn")">
-                    <div class="d-flex align-items-center justify-content-between mb-1">
-                        <span class="fw-bold d-inline-flex align-items-center gap-1">
-                            <UiIcon Name="@(isErr ? "x-circle" : "alert-triangle")" Size="14" />
-                            <span>[@diag.RuleId] @(isErr ? "Error" : "Warning")</span>
-                        </span>
-                        <button type="button" class="lint-target-btn small"
-                                @onclick="() => JumpToTarget(diag.TargetId)">
-                            @diag.TargetId
-                        </button>
-                    </div>
-                    <div>@diag.Message</div>
+                <div class="d-flex align-items-center justify-content-between mt-2 mb-1">
+                    <span class="small fw-bold v2-text-danger">Errors</span>
+                    <span class="v2-badge v2-badge-danger">@classifiedDiagnostics.Errors.Count</span>
                 </div>
+                @foreach (var diag in classifiedDiagnostics.Errors)
+                {
+                    <div class="lint-item lint-item-error">
+                        <div class="d-flex align-items-center justify-content-between mb-1">
+                            <span class="fw-bold d-inline-flex align-items-center gap-1">
+                                <UiIcon Name="x-circle" Size="14" />
+                                <span>[@diag.RuleId] Error</span>
+                            </span>
+                            <button type="button" class="lint-target-btn small"
+                                    @onclick="() => JumpToTarget(diag.TargetId)">
+                                @diag.TargetId
+                            </button>
+                        </div>
+                        <div>@diag.Message</div>
+                    </div>
+                }
+            }
+
+            @if (classifiedDiagnostics.SpecToDo.Count > 0)
+            {
+                <div class="d-flex align-items-center justify-content-between mt-2 mb-1">
+                    <span class="small fw-bold v2-text-warning">Spec ToDo / Coverage Hints</span>
+                    <span class="v2-badge v2-badge-warning">@classifiedDiagnostics.SpecToDo.Count</span>
+                </div>
+                @foreach (var diag in classifiedDiagnostics.SpecToDo)
+                {
+                    <div class="lint-item lint-item-warn">
+                        <div class="d-flex align-items-center justify-content-between mb-1">
+                            <span class="fw-bold d-inline-flex align-items-center gap-1">
+                                <UiIcon Name="compass" Size="14" />
+                                <span>[@diag.RuleId] Spec ToDo</span>
+                            </span>
+                            <button type="button" class="lint-target-btn small"
+                                    @onclick="() => JumpToTarget(diag.TargetId)">
+                                @diag.TargetId
+                            </button>
+                        </div>
+                        <div>@diag.Message</div>
+                    </div>
+                }
+            }
+
+            @if (classifiedDiagnostics.OtherWarnings.Count > 0)
+            {
+                <div class="d-flex align-items-center justify-content-between mt-2 mb-1">
+                    <span class="small fw-bold v2-text-secondary">Other Warnings</span>
+                    <span class="v2-badge v2-badge-outline">@classifiedDiagnostics.OtherWarnings.Count</span>
+                </div>
+                @foreach (var diag in classifiedDiagnostics.OtherWarnings)
+                {
+                    <div class="lint-item lint-item-warn">
+                        <div class="d-flex align-items-center justify-content-between mb-1">
+                            <span class="fw-bold d-inline-flex align-items-center gap-1">
+                                <UiIcon Name="alert-triangle" Size="14" />
+                                <span>[@diag.RuleId] Warning</span>
+                            </span>
+                            <button type="button" class="lint-target-btn small"
+                                    @onclick="() => JumpToTarget(diag.TargetId)">
+                                @diag.TargetId
+                            </button>
+                        </div>
+                        <div>@diag.Message</div>
+                    </div>
+                }
             }
         }
     </aside>
