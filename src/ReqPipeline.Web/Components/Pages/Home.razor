@@ -8,6 +8,9 @@
 @{
     var isAcMode = string.Equals(Workspace.WorkbenchMode, "ac", StringComparison.Ordinal);
     var selectedAc = Workspace.GetSelectedAc();
+    var onboarding = OnboardingProgressEvaluator.Evaluate(Workspace.Document);
+    var completedStepCount = onboarding.Steps.Count(s => s.IsCompleted);
+    var showOnboardingGuide = _onboardingGuideOverride ?? onboarding.ShouldAutoExpand;
 }
 
 <div class="wb-grid">
@@ -194,6 +197,15 @@
             </div>
 
             <div class="d-flex align-items-center gap-2">
+                <button type="button"
+                        class="v2-btn v2-btn-xs @(showOnboardingGuide ? "v2-btn-outline-primary" : "v2-btn-outline")"
+                        title="Toggle 4-step Onboarding Guide"
+                        @onclick="() => ToggleOnboardingGuide(showOnboardingGuide)">
+                    <UiIcon Name="compass" Size="12" />
+                    <span>Onboarding Guide</span>
+                    <span class="v2-mono-id">@completedStepCount/4</span>
+                </button>
+
                 <div class="v2-segment" role="group" aria-label="Template Language" title="EARS and Test Template Language">
                     <button type="button"
                             class="v2-segment-item @(!Workspace.Document.IsJapanese ? "active" : "")"
@@ -220,6 +232,12 @@
         @{
             var selected = Workspace.GetSelectedRequirement();
             var selectedRationale = Workspace.GetSelectedRationale();
+            var isEmptyCenterSelection = !isAcMode && selected is null && selectedRationale is null;
+        }
+
+        @if (showOnboardingGuide && !isEmptyCenterSelection)
+        {
+            @RenderOnboardingGuideCard(onboarding)
         }
 
         @if (isAcMode)
@@ -610,9 +628,15 @@
         }
         else if (selected is null)
         {
+            @if (showOnboardingGuide)
+            {
+                @RenderOnboardingGuideCard(onboarding)
+            }
+
             @if (Workspace.Document.Rationales.Count == 0 && Workspace.Document.Requirements.Count == 0)
             {
                 <EmptyState Icon="file-text"
+                            Compact="@showOnboardingGuide"
                             Title="No Rationales Defined Yet"
                             Description="Start by creating a Rationale (Why / User Story) or defining domain terms in the Glossary.">
                     <Actions>
@@ -627,7 +651,7 @@
                     </Actions>
                 </EmptyState>
             }
-            else
+            else if (!showOnboardingGuide)
             {
                 <EmptyState Icon="file-text"
                             Compact="true"
@@ -1609,16 +1633,188 @@
     private bool _showAllDiagnostics;
     private string _acCompositeSearch = string.Empty;
     private string _newAcTag = string.Empty;
+    private bool? _onboardingGuideOverride;
+    private string _lastDocumentId = string.Empty;
+    private int _lastRequirementCount;
 
     protected override void OnInitialized()
     {
+        _lastDocumentId = Workspace.Document.DocumentId;
+        _lastRequirementCount = Workspace.Document.Requirements.Count;
         Workspace.OnChange += HandleChanged;
     }
 
     private void HandleChanged()
     {
+        var currentDocId = Workspace.Document.DocumentId;
+        var currentReqCount = Workspace.Document.Requirements.Count;
+
+        if (!string.Equals(_lastDocumentId, currentDocId, StringComparison.Ordinal)
+            || (_lastRequirementCount == 0 && currentReqCount >= 1)
+            || (_lastRequirementCount >= 1 && currentReqCount == 0))
+        {
+            _onboardingGuideOverride = null;
+        }
+
+        _lastDocumentId = currentDocId;
+        _lastRequirementCount = currentReqCount;
         InvokeAsync(StateHasChanged);
     }
+
+    private void ToggleOnboardingGuide(bool currentlyVisible)
+    {
+        _onboardingGuideOverride = !currentlyVisible;
+    }
+
+    private RenderFragment RenderOnboardingGuideCard(OnboardingProgress progress) => __builder =>
+    {
+        var doneCount = progress.Steps.Count(s => s.IsCompleted);
+        <div class="v2-card mb-3">
+            <div class="d-flex align-items-center justify-content-between mb-2 flex-wrap gap-2">
+                <div class="d-flex align-items-center gap-2">
+                    <UiIcon Name="compass" Size="16" Class="v2-text-primary" />
+                    <span class="fw-bold v2-text-primary">Quick Start: First Vertical Slice</span>
+                    <span class="v2-badge @(progress.IsAllCompleted ? "v2-badge-success" : "v2-badge-primary")">
+                        @(progress.IsAllCompleted ? "All Steps Ready" : $"{doneCount} / 4 Complete")
+                    </span>
+                </div>
+                <button type="button"
+                        class="v2-btn v2-btn-xs v2-btn-ghost"
+                        title="Hide Onboarding Guide"
+                        @onclick="() => _onboardingGuideOverride = false">
+                    <UiIcon Name="x" Size="13" />
+                    <span>Hide</span>
+                </button>
+            </div>
+
+            <div class="small v2-text-muted mb-3">
+                Follow these 4 steps to author your first requirement and verify the Knowledge Graph &amp; FSM.
+            </div>
+
+            <div class="d-flex flex-column gap-2">
+                @foreach (var step in progress.Steps)
+                {
+                    var isNext = (!progress.IsAllCompleted && step.StepNumber == progress.NextStep)
+                        || (progress.IsAllCompleted && step.StepNumber == 4);
+                    var borderStyle = isNext
+                        ? "border-color: var(--v2-accent, #2563eb); background: var(--v2-accent-subtle, rgba(37, 99, 235, 0.05));"
+                        : string.Empty;
+
+                    <div class="border rounded p-2 d-flex align-items-center justify-content-between flex-wrap gap-2"
+                         style="@borderStyle">
+                        <div class="d-flex align-items-start gap-2" style="min-width: 0;">
+                            <div class="pt-1">
+                                @if (step.IsCompleted)
+                                {
+                                    <span class="v2-badge v2-badge-success">
+                                        <UiIcon Name="check-circle" Size="12" />
+                                        <span>Step @step.StepNumber</span>
+                                    </span>
+                                }
+                                else if (isNext)
+                                {
+                                    <span class="v2-badge v2-badge-primary">
+                                        <span>Step @step.StepNumber</span>
+                                    </span>
+                                }
+                                else
+                                {
+                                    <span class="v2-badge v2-badge-outline">
+                                        <span>Step @step.StepNumber</span>
+                                    </span>
+                                }
+                            </div>
+                            <div style="min-width: 0;">
+                                <div class="d-flex align-items-center gap-2 flex-wrap">
+                                    <span class="fw-semibold small v2-text-primary">@step.Title</span>
+                                    @if (isNext && !progress.IsAllCompleted)
+                                    {
+                                        <span class="v2-badge v2-badge-primary">Next Step</span>
+                                    }
+                                </div>
+                                @if (!step.IsCompleted && step.MissingItems.Count > 0)
+                                {
+                                    <div class="small v2-text-muted mt-1">
+                                        Missing: <span class="font-monospace">@string.Join(", ", step.MissingItems)</span>
+                                    </div>
+                                }
+                                else if (step.IsCompleted)
+                                {
+                                    <div class="small v2-text-muted mt-1">Completed</div>
+                                }
+                            </div>
+                        </div>
+
+                        <div class="d-flex align-items-center gap-1 flex-shrink-0">
+                            @if (step.StepNumber == 1)
+                            {
+                                <button type="button"
+                                        class="v2-btn v2-btn-xs @(isNext ? "v2-btn-primary" : "v2-btn-outline")"
+                                        @onclick='() => Navigation.NavigateTo("/glossary")'>
+                                    <UiIcon Name="book-open" Size="12" />
+                                    <span>Open Glossary</span>
+                                </button>
+                            }
+                            else if (step.StepNumber == 2)
+                            {
+                                <button type="button"
+                                        class="v2-btn v2-btn-xs @(isNext ? "v2-btn-primary" : "v2-btn-outline")"
+                                        @onclick='() => Navigation.NavigateTo("/behaviors")'>
+                                    <UiIcon Name="layers" Size="12" />
+                                    <span>Open Behaviors</span>
+                                </button>
+                            }
+                            else if (step.StepNumber == 3)
+                            {
+                                var needsAcLinkOnly = step.MissingItems.Contains("Link AC")
+                                    && !step.MissingItems.Contains("CompositeReq (0)")
+                                    && !step.MissingItems.Contains("AtomicReq (0)");
+                                if (needsAcLinkOnly)
+                                {
+                                    <button type="button"
+                                            class="v2-btn v2-btn-xs @(isNext ? "v2-btn-primary" : "v2-btn-outline-primary")"
+                                            @onclick='() => Workspace.SetWorkbenchMode("ac")'>
+                                        <UiIcon Name="clipboard-check" Size="12" />
+                                        <span>Link AC</span>
+                                    </button>
+                                }
+                                <button type="button"
+                                        class="v2-btn v2-btn-xs @(isNext && !needsAcLinkOnly ? "v2-btn-primary" : "v2-btn-outline")"
+                                        @onclick="() => Workspace.AddCompositeRequirement()">
+                                    <UiIcon Name="plus" Size="12" />
+                                    <span>Add Composite Requirement</span>
+                                </button>
+                                if (!needsAcLinkOnly && Workspace.Document.AchievementCriteria.Count > 0)
+                                {
+                                    <button type="button"
+                                            class="v2-btn v2-btn-xs v2-btn-outline"
+                                            @onclick='() => Workspace.SetWorkbenchMode("ac")'>
+                                        <UiIcon Name="clipboard-check" Size="12" />
+                                        <span>Open AC</span>
+                                    </button>
+                                }
+                            }
+                            else if (step.StepNumber == 4)
+                            {
+                                <button type="button"
+                                        class="v2-btn v2-btn-xs @(isNext ? "v2-btn-primary" : "v2-btn-outline")"
+                                        @onclick='() => Navigation.NavigateTo("/graph")'>
+                                    <UiIcon Name="git-branch" Size="12" />
+                                    <span>Open Graph</span>
+                                </button>
+                                <button type="button"
+                                        class="v2-btn v2-btn-xs v2-btn-outline"
+                                        @onclick='() => Navigation.NavigateTo("/fsm")'>
+                                    <UiIcon Name="compass" Size="12" />
+                                    <span>Open FSM</span>
+                                </button>
+                            }
+                        </div>
+                    </div>
+                }
+            </div>
+        </div>
+    };
 
     private RenderFragment RenderAcTreeNode(AchievementCriterion ac) => __builder =>
     {

@@ -12,25 +12,45 @@
                 Manage domain-specific verbs mapped to the 4 core <code>SemanticEffect</code> primitives, allowed target types, and rendering templates.
             </div>
         </div>
-        <button type="button" class="v2-btn v2-btn-sm v2-btn-primary" @onclick="CreateNewBehavior">
-            <UiIcon Name="plus" Size="13" />
-            <span>Add Behavior</span>
-        </button>
+        <div class="d-flex align-items-center flex-wrap gap-2">
+            <button type="button" class="v2-btn v2-btn-sm v2-btn-outline" @onclick="LoadStandardVerbsPreset">
+                <UiIcon Name="package" Size="13" />
+                <span>Load Standard Verbs</span>
+            </button>
+            <button type="button" class="v2-btn v2-btn-sm v2-btn-primary" @onclick="CreateNewBehavior">
+                <UiIcon Name="plus" Size="13" />
+                <span>Add Behavior</span>
+            </button>
+        </div>
     </div>
+
+    @if (!string.IsNullOrWhiteSpace(_statusMessage))
+    {
+        <div class="v2-alert @(_statusIsInfo ? "v2-alert-info" : "v2-alert-success") justify-content-between align-items-center mb-3" role="status">
+            <span class="d-inline-flex align-items-center gap-2">
+                <UiIcon Name="@(_statusIsInfo ? "info" : "check-circle")" Size="15" />
+                <span>@_statusMessage</span>
+            </span>
+            <button type="button" class="v2-btn v2-btn-xs v2-btn-ghost" aria-label="Close"
+                    @onclick="() => _statusMessage = null">
+                <UiIcon Name="x" Size="14" />
+            </button>
+        </div>
+    }
 
     @if (Workspace.Document.BehaviorCatalog.Count == 0)
     {
         <EmptyState Icon="layers"
                     Title="No Behaviors Defined"
-                    Description="Define verbs used in atomic requirements. Load the 6 standard CRUD verb presets or add custom domain verbs.">
+                    Description="Define verbs used in atomic requirements. Load the 4 standard primitive verb presets or add custom domain verbs.">
             <Actions>
-                <button type="button" class="v2-btn v2-btn-sm v2-btn-primary" @onclick="CreateNewBehavior">
+                <button type="button" class="v2-btn v2-btn-sm v2-btn-primary" @onclick="LoadStandardVerbsPreset">
+                    <UiIcon Name="package" Size="13" />
+                    <span>Load Standard Verbs</span>
+                </button>
+                <button type="button" class="v2-btn v2-btn-sm v2-btn-outline" @onclick="CreateNewBehavior">
                     <UiIcon Name="plus" Size="13" />
                     <span>Add Behavior</span>
-                </button>
-                <button type="button" class="v2-btn v2-btn-sm v2-btn-outline" @onclick="SeedCrudPreset">
-                    <UiIcon Name="package" Size="13" />
-                    <span>Load Standard CRUD Verbs</span>
                 </button>
             </Actions>
         </EmptyState>
@@ -181,9 +201,9 @@
                     <hr />
 
                     <div class="mb-3">
-                        <div class="d-flex align-items-center justify-content-between mb-1">
+                        <div class="d-flex align-items-center justify-content-between mb-1 flex-wrap gap-1">
                             <label class="slot-label mb-0">SemanticEffect (4 Primitives)</label>
-                            <span class="small v2-text-muted">Auto-fills recommended defaults</span>
+                            <span class="small v2-text-muted">Sets recommended target &amp; slot defaults (templates remain manual)</span>
                         </div>
                         <div class="chip-group">
                             @foreach (var effect in Enum.GetValues<SemanticEffect>())
@@ -237,7 +257,7 @@
                         <div class="d-flex align-items-center justify-content-between">
                             <label class="slot-label mb-0">English Template</label>
                             <button type="button" class="v2-btn-link"
-                                    @onclick="() => ApplyRecommendedDefaults(editing, editing.Effect)">
+                                    @onclick="() => OnApplyRecommendedTemplate(editing)">
                                 Apply Recommended Template
                             </button>
                         </div>
@@ -261,6 +281,25 @@
                     <div class="small v2-text-muted mb-2">
                         Placeholders: <code>{target}</code>, <code>{from}</code>, <code>{to}</code>, <code>{prohibitedAction}</code>
                     </div>
+
+                    @{
+                        var templateHints = BehaviorTemplateHintAnalyzer.Analyze(editing, isJapaneseEnabled: Workspace.Document.IsJapanese);
+                    }
+                    @if (templateHints.Count > 0)
+                    {
+                        <div class="v2-alert v2-alert-warning flex-column align-items-start gap-1 mb-2" role="status">
+                            <div class="fw-semibold small d-inline-flex align-items-center gap-1">
+                                <UiIcon Name="alert-triangle" Size="14" />
+                                <span>Template Placeholder Hints (@templateHints.Count)</span>
+                            </div>
+                            <ul class="mb-0 ps-3 small">
+                                @foreach (var hint in templateHints)
+                                {
+                                    <li>@hint.Message</li>
+                                }
+                            </ul>
+                        </div>
+                    }
 
                     <hr />
 
@@ -292,6 +331,8 @@
     private string _searchText = string.Empty;
     private SemanticEffect? _filterEffect;
     private string? _selectedDefId;
+    private string? _statusMessage;
+    private bool _statusIsInfo;
 
     protected override void OnInitialized()
     {
@@ -358,16 +399,27 @@
             Description = string.Empty,
             Effect = effect
         };
-        ApplyRecommendedDefaults(def, effect);
+        ApplyRecommendedTargetAndSlotDefaults(def, effect);
+        ApplyRecommendedTemplates(def, effect);
 
         Workspace.AddBehaviorDefinition(def);
         _selectedDefId = def.BehaviorDefId;
     }
 
-    private void SeedCrudPreset()
+    private void LoadStandardVerbsPreset()
     {
-        Workspace.SeedDefaultCrudBehaviors();
-        _selectedDefId = Workspace.Document.BehaviorCatalog.FirstOrDefault()?.BehaviorDefId;
+        var added = Workspace.LoadStandardBehaviors();
+        if (added > 0)
+        {
+            _statusIsInfo = false;
+            _statusMessage = $"Added {added} standard verb{(added == 1 ? "" : "s")}.";
+            _selectedDefId ??= Workspace.Document.BehaviorCatalog.FirstOrDefault()?.BehaviorDefId;
+        }
+        else
+        {
+            _statusIsInfo = true;
+            _statusMessage = "All standard verbs are already loaded.";
+        }
     }
 
     private void DeleteBehavior(string defId)
@@ -394,27 +446,42 @@
     private void OnEffectChanged(BehaviorDefinition def, SemanticEffect effect)
     {
         def.Effect = effect;
-        ApplyRecommendedDefaults(def, effect);
+        ApplyRecommendedTargetAndSlotDefaults(def, effect);
         Workspace.NotifyChanged();
     }
 
-    private static void ApplyRecommendedDefaults(BehaviorDefinition def, SemanticEffect effect)
+    private void OnApplyRecommendedTemplate(BehaviorDefinition def)
     {
-        var presets = KnowledgeGraphDocument.CreateDefaultCrudBehaviors();
-        var templatePreset = effect switch
-        {
-            SemanticEffect.MutateState => presets.First(p => p.BehaviorDefId == "BEH-TRANSITION"),
-            SemanticEffect.ManageEntity => presets.First(p => p.BehaviorDefId == "BEH-CREATE"),
-            SemanticEffect.EmitAction => presets.First(p => p.BehaviorDefId == "BEH-DISPLAY"),
-            SemanticEffect.Prohibit => presets.First(p => p.BehaviorDefId == "BEH-PROHIBIT"),
-            _ => presets.First(p => p.BehaviorDefId == "BEH-DISPLAY")
-        };
+        ApplyRecommendedTemplates(def, def.Effect);
+        Workspace.NotifyChanged();
+    }
 
+    private static BehaviorDefinition GetRecommendedPreset(SemanticEffect effect)
+    {
+        var presets = StandardBehaviorCatalog.CreateStandardBehaviors();
+        return effect switch
+        {
+            SemanticEffect.MutateState => presets.First(p => p.BehaviorDefId == StandardBehaviorCatalog.TransitionId),
+            SemanticEffect.ManageEntity => presets.First(p => p.BehaviorDefId == StandardBehaviorCatalog.ManageId),
+            SemanticEffect.EmitAction => presets.First(p => p.BehaviorDefId == StandardBehaviorCatalog.EmitId),
+            SemanticEffect.Prohibit => presets.First(p => p.BehaviorDefId == StandardBehaviorCatalog.ProhibitId),
+            _ => presets.First(p => p.BehaviorDefId == StandardBehaviorCatalog.EmitId)
+        };
+    }
+
+    private static void ApplyRecommendedTargetAndSlotDefaults(BehaviorDefinition def, SemanticEffect effect)
+    {
+        var templatePreset = GetRecommendedPreset(effect);
         def.AllowedTargetTypes = effect == SemanticEffect.MutateState
             ? [ConceptType.LifecycleState, ConceptType.StateVariable]
             : [.. templatePreset.AllowedTargetTypes];
         def.RequiresFromValue = templatePreset.RequiresFromValue;
         def.RequiresToValue = templatePreset.RequiresToValue;
+    }
+
+    private static void ApplyRecommendedTemplates(BehaviorDefinition def, SemanticEffect effect)
+    {
+        var templatePreset = GetRecommendedPreset(effect);
         def.JapaneseTemplate = templatePreset.JapaneseTemplate;
         def.EnglishTemplate = templatePreset.EnglishTemplate;
     }

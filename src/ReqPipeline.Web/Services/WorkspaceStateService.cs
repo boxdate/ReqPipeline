@@ -1,6 +1,7 @@
 using ReqPipeline.Core.Diff;
 using ReqPipeline.Core.Domain;
 using ReqPipeline.Core.Export;
+using ReqPipeline.Core.Onboarding;
 using ReqPipeline.Core.Rendering;
 using ReqPipeline.Core.Validation;
 
@@ -117,6 +118,17 @@ public sealed class WorkspaceStateService
             OnChange?.Invoke();
             return false;
         }
+    }
+
+    public int LoadStandardBehaviors()
+    {
+        var added = StandardBehaviorCatalog.MergeInto(Document);
+        if (added > 0)
+        {
+            RefreshLintAndNotify(markDirty: true);
+        }
+
+        return added;
     }
 
     public int SeedDefaultCrudBehaviors()
