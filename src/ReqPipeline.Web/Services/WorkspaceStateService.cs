@@ -559,6 +559,7 @@ public sealed class WorkspaceStateService
         Document.Requirements.Add(composite);
         SelectedRequirementId = composite.Id;
         SelectedRationaleId = null;
+        WorkbenchMode = "usdm";
         RefreshLintAndNotify(markDirty: true);
         return composite;
     }
