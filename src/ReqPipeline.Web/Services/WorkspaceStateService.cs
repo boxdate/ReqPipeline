@@ -1,6 +1,7 @@
 using ReqPipeline.Core.Diff;
 using ReqPipeline.Core.Domain;
 using ReqPipeline.Core.Export;
+using ReqPipeline.Core.Onboarding;
 using ReqPipeline.Core.Rendering;
 using ReqPipeline.Core.Validation;
 
@@ -119,6 +120,17 @@ public sealed class WorkspaceStateService
         }
     }
 
+    public int LoadStandardBehaviors()
+    {
+        var added = StandardBehaviorCatalog.MergeInto(Document);
+        if (added > 0)
+        {
+            RefreshLintAndNotify(markDirty: true);
+        }
+
+        return added;
+    }
+
     public int SeedDefaultCrudBehaviors()
     {
         var defaults = KnowledgeGraphDocument.CreateDefaultCrudBehaviors();
@@ -146,6 +158,7 @@ public sealed class WorkspaceStateService
         {
             "crud" => "crud-sample.v2.json",
             "doorlock" => "doorlock-sample.v2.json",
+            "starter" => "garbage-guide-starter.v2.json",
             _ => null
         };
 
@@ -546,6 +559,7 @@ public sealed class WorkspaceStateService
         Document.Requirements.Add(composite);
         SelectedRequirementId = composite.Id;
         SelectedRationaleId = null;
+        WorkbenchMode = "usdm";
         RefreshLintAndNotify(markDirty: true);
         return composite;
     }

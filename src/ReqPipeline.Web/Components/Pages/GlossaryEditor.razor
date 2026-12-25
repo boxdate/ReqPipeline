@@ -210,6 +210,12 @@
                                    value="@editing.Namespace"
                                    @oninput="e => { editing.Namespace = string.IsNullOrWhiteSpace(e.Value?.ToString()) ? null : e.Value.ToString(); Workspace.NotifyChanged(); }" />
                         </div>
+                        <div class="col-12">
+                            <div class="small v2-text-muted d-flex align-items-start gap-1">
+                                <UiIcon Name="info" Size="13" Class="flex-shrink-0 mt-1" />
+                                <span>@GetConceptTypeGuide(editing.ConceptType)</span>
+                            </div>
+                        </div>
                     </div>
 
                     <div class="mb-3">
@@ -266,10 +272,19 @@
                     }
                     else if (editing.LogicalType.Kind == LogicalTypeKind.Enum)
                     {
+                        var isLifecycleEnum = editing.ConceptType == ConceptType.LifecycleState;
+                        var enumCount = editing.LogicalType.AllowedValues.Count;
                         <div class="mt-3">
                             <label class="slot-label">
                                 @(Workspace.Document.IsJapanese ? "AllowedValues (Canonical) + ValueLabels (Japanese)" : "AllowedValues (Canonical Symbols)")
                             </label>
+                            @if (isLifecycleEnum)
+                            {
+                                <div class="small v2-text-muted d-flex align-items-center gap-1 mb-2">
+                                    <UiIcon Name="info" Size="13" />
+                                    <span>First enum value is treated as the FSM Initial state.</span>
+                                </div>
+                            }
                             <div class="d-flex gap-1 mb-2">
                                 <input type="text" class="form-control form-control-sm font-monospace" placeholder="ASCII symbol (e.g., HighSpeed)"
                                        @bind="_newEnumValue"
@@ -286,8 +301,10 @@
                                 </button>
                             </div>
                             <div class="d-flex flex-column gap-1">
-                                @foreach (var val in editing.LogicalType.AllowedValues.ToList())
+                                @for (var idx = 0; idx < enumCount; idx++)
                                 {
+                                    var itemIndex = idx;
+                                    var val = editing.LogicalType.AllowedValues[itemIndex];
                                     <div class="d-flex gap-1 align-items-center">
                                         @if (Workspace.Document.IsJapanese)
                                         {
@@ -304,6 +321,20 @@
                                                 @val
                                             </div>
                                         }
+                                        @if (isLifecycleEnum && itemIndex == 0)
+                                        {
+                                            <span class="v2-badge v2-badge-primary flex-shrink-0" title="FSM Initial State">Initial</span>
+                                        }
+                                        <button type="button" class="v2-btn v2-btn-xs v2-btn-outline" title="Move up"
+                                                disabled="@(itemIndex == 0)"
+                                                @onclick="() => MoveEnumValue(editing, itemIndex, -1)">
+                                            <UiIcon Name="chevron-up" Size="12" />
+                                        </button>
+                                        <button type="button" class="v2-btn v2-btn-xs v2-btn-outline" title="Move down"
+                                                disabled="@(itemIndex == enumCount - 1)"
+                                                @onclick="() => MoveEnumValue(editing, itemIndex, 1)">
+                                            <UiIcon Name="chevron-down" Size="12" />
+                                        </button>
                                         <button type="button" class="v2-btn v2-btn-xs v2-btn-outline-danger" title="Remove value"
                                                 @onclick="() => RemoveEnumValue(editing, val)">
                                             <UiIcon Name="trash" Size="12" />
@@ -520,6 +551,31 @@
         term.LogicalType.ValueLabels.Remove(val);
         Workspace.NotifyChanged();
     }
+
+    private void MoveEnumValue(ApprovedGlossaryTerm term, int index, int delta)
+    {
+        var values = term.LogicalType.AllowedValues;
+        var targetIndex = index + delta;
+        if (index < 0 || index >= values.Count || targetIndex < 0 || targetIndex >= values.Count)
+        {
+            return;
+        }
+
+        (values[index], values[targetIndex]) = (values[targetIndex], values[index]);
+        Workspace.NotifyChanged();
+    }
+
+    private static string GetConceptTypeGuide(ConceptType conceptType) => conceptType switch
+    {
+        ConceptType.System => "Subject system or application for requirements. At least 1 is required.",
+        ConceptType.Actor => "Human user or external actor interacting with the system (Shared Actor).",
+        ConceptType.DomainObject => "Data entity or UI element targeted by EmitAction / ManageEntity behaviors.",
+        ConceptType.Attribute => "Property or numeric value belonging to a domain object (use Unit / Abstraction Note).",
+        ConceptType.Event => "Operation or external event that triggers Event-Driven requirements.",
+        ConceptType.StateVariable => "Guard/precondition or environmental state variable. Not rendered in FSM diagrams.",
+        ConceptType.LifecycleState => "Primary state mutated by the system. Rendered and verified in the FSM tab.",
+        _ => string.Empty
+    };
 
     private static string GetValueLabelInput(LogicalTypeDefinition logicalType, string key) =>
         logicalType.ValueLabels.TryGetValue(key, out var label) ? label : string.Empty;

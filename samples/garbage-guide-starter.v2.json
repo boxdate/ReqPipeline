@@ -1,0 +1,161 @@
+{
+  "schemaVersion": "2.2",
+  "documentId": "DOC-GARBAGE-GUIDE-STARTER-001",
+  "title": "Garbage Guide App (Quick Start Starter)",
+  "description": "Minimal starter specification for the 5-minute First Vertical Slice quickstart. Contains glossary terms, rationales, achievement criteria, and journeys ready for authoring with zero lint errors.",
+  "language": "ja",
+  "rationales": [
+    {
+      "id": "RAT-001",
+      "title": "ゴミ捨ての度に調べる必要がない状態にしたい",
+      "description": "利用者が毎回のゴミ出し前に収集カレンダーや自治体サイトを調べ直さなくても、翌日のゴミ種別を迷わず確認できる状態を実現する。",
+      "stakeholder": "利用者"
+    }
+  ],
+  "glossary": [
+    {
+      "id": "TERM-SYS-001",
+      "canonicalName": "GarbageGuideApp",
+      "displayName": "ゴミ出し案内アプリ",
+      "conceptType": "System",
+      "description": "利用者の居住自治体に応じた翌日のゴミ収集種別を案内するアプリケーション。",
+      "aliases": [],
+      "logicalType": {
+        "kind": "None",
+        "allowedValues": []
+      }
+    },
+    {
+      "id": "TERM-EVT-001",
+      "canonicalName": "AppOpened",
+      "displayName": "アプリ起動・翌日確認",
+      "conceptType": "Event",
+      "description": "利用者がゴミ出し案内アプリを起動して翌日の収集予定を確認する操作イベント。",
+      "aliases": [],
+      "logicalType": {
+        "kind": "None",
+        "allowedValues": []
+      }
+    },
+    {
+      "id": "TERM-LC-001",
+      "canonicalName": "CollectionDisplayState",
+      "displayName": "収集表示状態",
+      "conceptType": "LifecycleState",
+      "description": "翌日ゴミ種別の画面表示状態。先頭の Unknown が FSM 初期状態となる。",
+      "aliases": [],
+      "logicalType": {
+        "kind": "Enum",
+        "allowedValues": [
+          "Unknown",
+          "Resolved",
+          "NoCollection"
+        ],
+        "valueLabels": {
+          "Unknown": "不明表示",
+          "Resolved": "種別確定表示",
+          "NoCollection": "収集なし表示"
+        }
+      }
+    },
+    {
+      "id": "TERM-LC-002",
+      "canonicalName": "MunicipalitySelectionState",
+      "displayName": "自治体選択状態",
+      "conceptType": "LifecycleState",
+      "description": "利用者の対象自治体の確定状態。先頭の Unconfirmed が FSM 初期状態となる。",
+      "aliases": [],
+      "logicalType": {
+        "kind": "Enum",
+        "allowedValues": [
+          "Unconfirmed",
+          "Tentative",
+          "Confirmed"
+        ],
+        "valueLabels": {
+          "Unconfirmed": "未確定",
+          "Tentative": "仮選択",
+          "Confirmed": "確定済み"
+        }
+      }
+    },
+    {
+      "id": "TERM-SV-001",
+      "canonicalName": "ScheduleRuleState",
+      "displayName": "収集ルール状態",
+      "conceptType": "StateVariable",
+      "description": "通常収集・祝日振替・年末年始などのカレンダー適用区分を表す事前条件用状態変数。",
+      "aliases": [],
+      "logicalType": {
+        "kind": "Enum",
+        "allowedValues": [
+          "Regular",
+          "HolidayShift",
+          "YearEndNewYear",
+          "Undefined"
+        ],
+        "valueLabels": {
+          "Regular": "通常収集",
+          "HolidayShift": "祝日振替",
+          "YearEndNewYear": "年末年始特別",
+          "Undefined": "未定義"
+        }
+      }
+    }
+  ],
+  "behaviorCatalog": [],
+  "requirements": [],
+  "escapeRecords": [],
+  "journeys": [
+    {
+      "id": "JRN-001",
+      "title": "翌日ゴミ種別の確認フロー",
+      "description": "自治体が確定済みの状態でアプリを起動し、収集表示状態が不明表示から種別確定表示へ遷移することを確認する。",
+      "initialStates": {
+        "TERM-LC-001": "Unknown",
+        "TERM-LC-002": "Confirmed",
+        "TERM-SV-001": "Regular"
+      },
+      "steps": []
+    },
+    {
+      "id": "JRN-002",
+      "title": "自治体再確定フロー",
+      "description": "自治体選択状態が未確定のときに対象自治体を再確定し、正しい収集カレンダーを参照できることを確認する。",
+      "initialStates": {
+        "TERM-LC-002": "Unconfirmed"
+      },
+      "steps": []
+    }
+  ],
+  "achievementCriteria": [
+    {
+      "id": "AC-001",
+      "rationaleId": "RAT-001",
+      "title": "翌日ゴミ種別表示",
+      "description": "アプリ起動時に翌日のゴミ収集種別を迷わず確認できること。",
+      "linkedCompositeIds": [],
+      "linkedJourneyIds": [
+        "JRN-001"
+      ],
+      "viewpointTags": [
+        "Normal",
+        "Display"
+      ]
+    },
+    {
+      "id": "AC-002",
+      "rationaleId": "RAT-001",
+      "title": "自治体再確定",
+      "description": "自治体が未確定または転居等で変更された場合に対象自治体を再確定できること。",
+      "linkedCompositeIds": [],
+      "linkedJourneyIds": [
+        "JRN-002"
+      ],
+      "viewpointTags": [
+        "Setup",
+        "Municipality"
+      ]
+    }
+  ]
+}
